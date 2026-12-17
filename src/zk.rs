@@ -207,8 +207,9 @@ impl Zk {
         }
         let size = u32::from_le_bytes(data[1..5].try_into().unwrap());
         let mut out = Vec::with_capacity(size as usize);
-        let mut start = 0;
-        while start < size {
+        // CLK-960 sends at most 4096 bytes per read even if asked for more: continue from what arrived.
+        while (out.len() as u32) < size {
+            let start = out.len() as u32;
             let n = MAX_CHUNK.min(size - start);
             let mut req = (start as i32).to_le_bytes().to_vec();
             req.extend((n as i32).to_le_bytes());
@@ -225,7 +226,9 @@ impl Zk {
                 },
                 c => return Err(format!("Respuesta inesperada ({c})")),
             }
-            start += n;
+            if out.len() as u32 == start {
+                return Err("El checador no envió datos".into());
+            }
         }
         self.cmd(CMD_FREE_DATA, &[])?;
         Ok(out)
@@ -311,26 +314,27 @@ impl Zk {
     }
 }
 
-/// CLK-960 fw 6.60: the attendance buffer is a fingerprint-template block ("SS21") followed by
-/// 22-byte records at the end: uid u16, user id text, verify u8 @12, time u32 @13, 5 bytes zero.
-/// Walk back from the end while records are valid. An empty log = template block only.
-// ponytail: layout reverse-engineered from one device; if a record ever fails validation the scan stops early.
+/// CLK-960 fw 6.60: the attendance buffer comes in pages; each page is a fingerprint-template block
+/// ("SS21") followed by 22-byte records and zero padding. Record: uid u16, user id text @2..12,
+/// verify u8 @12, time u32 @13, 5 zero bytes. Scan the whole buffer for valid records.
+// ponytail: layout reverse-engineered from one device; a record must match a known user (uid + id text) to count.
 fn clk960(d: &[u8], users: &[User]) -> Vec<(String, NaiveDateTime)> {
     let mut out = vec![];
-    let mut end = d.len();
-    while end >= 22 {
-        let r = &d[end - 22..end];
+    let mut i = 0;
+    while i + 22 <= d.len() {
+        let r = &d[i..i + 22];
         let uid = u16::from_le_bytes([r[0], r[1]]);
-        let Some(t) = decode_time(&r[13..17]).filter(|t| (2020..2100).contains(&t.year())) else { break };
-        let id = match users.iter().find(|u| u.uid == uid) {
-            Some(u) => u.user_id.clone(),
-            None if texto(&r[2..12]) => cstr(&r[2..12]),
-            None => break,
-        };
-        out.push((id, t));
-        end -= 22;
+        let id = cstr(&r[2..12]);
+        let valido = r[17..22] == [0; 5]
+            && texto(&r[2..12])
+            && users.iter().any(|u| u.uid == uid && u.user_id == id);
+        if let (true, Some(t)) = (valido, decode_time(&r[13..17]).filter(|t| (2020..2100).contains(&t.year()))) {
+            out.push((id, t));
+            i += 22;
+        } else {
+            i += 1;
+        }
     }
-    out.reverse();
     out
 }
 
@@ -396,6 +400,18 @@ mod tests {
         assert_eq!(r, ["1 2026-12-17 12:15:37", "1 2026-12-17 12:22:19"]);
         d.truncate(1670); // empty log: template only
         assert!(clk960(&d, &users).is_empty());
+        // Varias páginas (como manda el reloj con más checadas): huella, registros, relleno, otra huella, más registros.
+        let mut d = hex("66 04 01 00 00 01 4d 23 53 53 32 31");
+        d.resize(1670, 0x5a); // bytes de huella (no ceros)
+        d.extend(hex("01 00 31 00 00 00 09 00 00 00 a0 00 01 e9 7f a6 33 00 00 00 00 00"));
+        d.extend(hex("02 00 32 00 00 00 09 00 00 00 d0 00 01 42 83 a6 33 00 00 00 00 00"));
+        d.resize(1760, 0);
+        d.extend(hex("66 04 02 00 00 01 4d 23 53 53 32 31"));
+        d.resize(3400, 0x5a);
+        d.extend(hex("01 00 31 00 00 00 09 00 00 00 a0 00 01 62 c4 a6 33 00 00 00 00 00"));
+        let users = [User { uid: 1, user_id: "1".into(), name: String::new() }, User { uid: 2, user_id: "2".into(), name: String::new() }];
+        let r: Vec<String> = clk960(&d, &users).iter().map(|(id, t)| format!("{id} {t}")).collect();
+        assert_eq!(r, ["1 2026-12-17 12:15:37", "2 2026-12-17 12:29:54", "1 2026-12-17 17:07:46"]);
     }
 
     #[test]

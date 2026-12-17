@@ -138,3 +138,15 @@
 - **Codex, pantalla principal en "Hoy" (pedido por el usuario):** al abrir, el reporte muestra el día de hoy (botón "Hoy" antes de "Esta semana"). Primero salen quienes ya checaron, ordenados por hora de entrada, y luego "Sin checar" y las ausencias. A medianoche cambia solo al nuevo día. Las demás opciones siguen igual.
 - Verificado: notificación de Windows con la ventana minimizada (confirmado por el usuario), versión 1.3.0 instalada y conectada en tiempo real.
 
+### Versión 1.3.1: corrección de la descarga y borrado de checadas (pedido por el usuario)
+- **Borrado de checadas para empezar de cero (pedido por el usuario):**
+  - Antes se guardaron dos respaldos en `Documentos\Reloj Checador`: `respaldo_antes_de_borrar_checadas_2026-12-17.json` y `respaldo_reloj_checadas_2026-12-17.bin`.
+  - Se borraron las checadas del reloj con `CMD_CLEAR_ATTLOG` (15) y también las del programa.
+  - Los usuarios del reloj quedaron idénticos y las huellas siguen funcionando: el usuario checó después y el reloj lo reconoció. Esa checada de prueba también se borró.
+- **Claude, falla encontrada:** el reloj manda como máximo 4096 bytes por lectura y entrega las checadas en páginas (bloque de huella + registros de 22 bytes + relleno). Con más de 4096 bytes, la descarga automática no veía las checadas nuevas; solo el tiempo real las captaba.
+  - `read_buffer` ahora sigue leyendo desde lo recibido hasta completar.
+  - `clk960` busca registros en todo el bloque y solo acepta los que coinciden con un usuario conocido (uid + id).
+  - Verificado con la copia real del reloj: encuentra las 19 checadas. Prueba de varias páginas en `checadas_clk960`.
+- Comprobado tras reiniciar la computadora: el programa arranca solo con `--oculto` y se conecta en tiempo real.
+- **README y capturas actualizados** con datos inventados: pantalla "Hoy" con avisos, reporte, edición de checadas, resumen, empleados con ausencias, horarios con festivos y checador.
+
