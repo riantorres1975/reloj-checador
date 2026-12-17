@@ -64,6 +64,8 @@
   .status .row { gap: 6px }
   .status svg { width: 16px; height: 16px }
   #ultima { font-weight: 600; color: var(--ink) }
+  #tiempoReal::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #929bad }
+  #tiempoReal.conectado::before { background: #09866e }
   #errorDescarga { display: block; font-weight: 400 }
   #errorDescarga strong { display: block }
   main { padding: 32px 0 56px }
@@ -109,6 +111,34 @@
   .person small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px }
   .avatar { flex: none; display: grid; place-items: center; width: 35px; height: 35px; border-radius: 50%; font-size: 12px }
   .blue { background: #e5f0ff; color: #2857a1 }
+  .cyan { background: #dcf7fb; color: #076779 }
+  .orange { background: #ffeadb; color: #ad410d }
+  .gray { background: #eef0f5; color: #535f75 }
+  .today { padding: 18px 22px; margin-bottom: 24px }
+  .today h3 { gap: 8px; margin-bottom: 14px }
+  .today h3 svg { color: var(--purple) }
+  .today time, .period { font-size: 14px; font-weight: 500; color: var(--muted) }
+  .period { margin: 0 0 10px }
+  #tarjetas { margin: 0; gap: 12px }
+  .card { padding: 12px 14px; border-radius: 11px }
+  .card strong { line-height: 1.2; font-size: 24px; margin-left: auto }
+  .card .row { font-size: 14px; font-weight: 600; gap: 7px }
+  .card ul { list-style: none; padding: 0; margin: 6px 0 0; color: var(--ink); font-size: 14px; max-height: 94px; overflow: auto; overflow-wrap: anywhere }
+  .card li + li { margin-top: 3px }
+  .card li:only-child:empty::after { content: "—" }
+  .table-wrap { overflow-x: auto }
+  .tools .actions { flex-wrap: wrap }
+  .edit { padding: 6px 9px; min-height: 34px; gap: 5px; font-size: 13px }
+  .edit svg { width: 16px }
+  @media screen and (min-width: 821px) {
+    #tabla { min-width: 970px }
+    #tabla :is(th,td) { padding-inline: 9px }
+    #tabla :is(th,td):first-child { padding-left: 20px; min-width: 158px; width: 19% }
+    #tabla :is(th,td):last-child { padding-right: 18px; width: auto }
+    #tabla:not(.summary) :is(th,td):nth-last-child(2) { width: 22% }
+    #tabla.summary { min-width: 1150px }
+    #tabla.summary :is(th,td):last-child { width: 16% }
+  }
   .badges { display: flex; flex-wrap: wrap; gap: 4px }
   .badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; max-width: 100% }
   .badge::before, .pending::before { content: ""; display: inline-block; width: 7px; height: 7px; background: currentColor; border-radius: 50%; flex: none }
@@ -139,7 +169,61 @@
   .vacaciones .sec { min-height: 34px; padding: 5px 11px; font-size: 13px }
   .vacaciones [data-periodo] { align-items: end }
   .vacaciones label { flex: 1 1 124px; max-width: 165px }
-  .vacaciones input { margin-top: 5px }
+  .vacaciones :is(input,select) { margin-top: 5px }
+  .vacaciones label:last-of-type { max-width: none; flex: 2 1 180px }
+  #diasFestivos { margin-top: 18px }
+  #diasFestivos .heading { margin-bottom: 12px }
+  #tFestivos .row, .form-row { align-items: end; flex-wrap: wrap; gap: 12px }
+  #tFestivos .row { margin-top: 14px }
+  #estadoClave:not(:empty) { margin-top: 10px; font-weight: 600 }
+  #estadoClave.error { color: var(--red) }
+  #tFestivos label:first-child { flex: 0 1 180px }
+  #tFestivos label + label, .form-row label { flex: 1 1 170px }
+  #formClave .form-row { margin-top: 14px }
+  #sonido { appearance: none; width: 38px; height: 22px; padding: 2px; background: #838da4; border: none; border-radius: 20px }
+  #sonido::before { content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; background: white; transition: transform .2s }
+  #sonido:checked { background: var(--purple) }
+  #sonido:checked::before { transform: translateX(16px) }
+  body.inicio :is(header,main), body:has(#acceso:not([hidden])) :is(header,main) { display: none }
+  #acceso { min-height: 100dvh; display: grid; place-items: center; padding: 18px; background: radial-gradient(ellipse at top, #eae5ff, transparent 70%) }
+  #entrar { width: min(100%,390px); display: grid; gap: 20px; padding: 30px; box-shadow: 0 12px 48px #25165812 }
+  #entrar .brand { justify-content: center }
+  #entrar h2 { font-size: 23px }
+  #entrar button { min-height: 46px }
+  .error { font-weight: 500; font-size: 14px; color: var(--red) }
+  .error:empty { display: none }
+  dialog.panel { color: inherit; padding: 22px; width: min(94%,540px); max-height: 92dvh; box-shadow: 0 18px 80px #19203840 }
+  dialog::backdrop { background: #17203b66 }
+  dialog h2 { font-size: 22px }
+  #formChecada { display: grid; gap: 16px; margin-top: 14px }
+  #listaChecadas { border-block: 1px solid var(--line); max-height: 28dvh; overflow: auto; padding-block: 8px }
+  #listaChecadas time { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums }
+  #listaChecadas button { margin-left: auto; min-height: 34px; padding-block: 6px }
+  #listaChecadas .row + .row { margin-top: 5px }
+  .close { background: transparent; color: var(--muted); min-height: 34px; width: 34px; padding: 0; flex: none }
+  .close:hover { color: var(--ink); background: #eff1f7 }
+  #avisos { position: fixed; z-index: 5; bottom: 22px; right: 22px; width: min(420px,calc(100% - 44px)); display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; pointer-events: none }
+  .toast {
+    position: relative; overflow: hidden; pointer-events: auto; background: white;
+    box-shadow: 0 10px 36px #1b20452b, 0 2px 6px #1b20450d; border-radius: 18px; border: 1px solid var(--line);
+    animation: aparecer .32s cubic-bezier(.2,.8,.25,1); --accent: #12835f;
+  }
+  .toast.amber { --accent: #b76008 }
+  .toast.blue { --accent: #3c68c9 }
+  .toast.violet { --accent: var(--purple) }
+  .toast.gray { --accent: #6a7589 }
+  .toast .row { gap: 12px; padding: 16px 14px 0 18px }
+  .toast .avatar { display: grid; width: 44px; height: 44px; font-size: 21px; font-weight: 700; background: var(--accent); color: white }
+  .toast strong { color: var(--ink); font-size: 20px; line-height: 1.25; letter-spacing: -.4px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical }
+  .toast .close { margin-left: auto; align-self: start }
+  .toast .bar { margin: 8px 18px 14px; gap: 6px }
+  .toast time { font-size: 30px; letter-spacing: -.8px; line-height: 1.3; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums }
+  .kind { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; border-radius: 10px; padding: 7px 10px; line-height: 1.25 }
+  .toast .badges { margin: -3px 18px 16px; overflow-wrap: anywhere }
+  .toast::after { content: ""; display: block; height: 4px; background: var(--accent); transform-origin: left; animation: cuenta 8s linear forwards }
+  @keyframes aparecer { from { opacity: 0; transform: translate(22px,12px) scale(.97) } }
+  @keyframes cuenta { to { transform: scaleX(0) } }
+  @media (prefers-reduced-motion: reduce) { .toast, .toast::after { animation: none } }
   .settings .fields { grid-template-columns: 1fr .6fr 1.4fr; margin-bottom: 8px }
   #clave { font-size: 14px; margin-bottom: 20px }
   .settings .bar { flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 20px }
@@ -173,6 +257,7 @@
   @keyframes giro { to { transform: rotate(1turn) } }
   @media (prefers-reduced-motion: reduce) { .spinner { animation: none } }
   @media screen and (max-width: 1120px) {
+    #bloquear { font-size: 0; gap: 0; padding-inline: 10px }
     .wrap { width: 94% }
     nav { gap: 3px }
     nav button { padding-inline: 10px }
@@ -195,6 +280,8 @@
     .heading { align-items: flex-start }
   }
   @media screen and (max-width: 820px) {
+    #tabla:not(.summary) td:nth-last-child(2) { grid-column: 1/-1 }
+    #tabla .edit { width: 100% }
     .stats { grid-template-columns: 1fr 1fr }
     .stat { padding: 14px 18px }
     .filters { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 16px }
@@ -223,6 +310,27 @@
     .foot { flex-wrap: wrap; padding: 14px 16px; font-size: 13px }
   }
   @media screen and (max-width: 640px) {
+    #tFestivos .row, .vacaciones [data-periodo] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px }
+    #tFestivos .row + .row, .vacaciones [data-periodo] + [data-periodo] { border-top: 1px solid var(--line); padding-top: 12px }
+    #tFestivos label + label, .vacaciones [data-periodo] label:last-of-type { grid-column: 1/-1 }
+    #tFestivos .remove, .vacaciones [data-periodo] .remove { grid-row: 1; grid-column: 2; width: auto; justify-self: end }
+    .vacaciones [data-periodo] label { max-width: none }
+    #bloquear { order: 0; font-size: 12px; gap: 4px; min-height: 34px }
+    header .status { order: 1 }
+    .today { padding: 12px; margin-bottom: 16px }
+    #tarjetas { gap: 7px }
+    .card { padding: 9px }
+    .card .row, .card ul { font-size: 13px }
+    .card svg { display: none }
+    .card strong { font-size: 20px }
+    #avisos { width: calc(100% - 20px); bottom: 10px; right: 10px; gap: 7px }
+    .toast .row { padding: 10px 10px 0 12px; gap: 9px }
+    .toast .avatar { width: 35px; height: 35px; font-size: 16px }
+    .toast strong { font-size: 17px }
+    .toast .bar, .toast .badges { margin: 6px 12px 10px }
+    .toast time { font-size: 24px }
+    .kind { font-size: 13px; padding: 6px }
+    dialog.panel { padding: 16px }
     .wrap { width: calc(100% - 28px) }
     .brand { margin: auto }
     .status { width: 100%; justify-items: center }
@@ -261,6 +369,10 @@
     .fields, .edit-grid { grid-template-columns: minmax(0,1fr) }
   }
   @media print {
+    #avisos, .today, .period, #tabla:not(.summary) tr > :last-child { display: none !important }
+    .table-wrap { overflow: visible }
+    #tabla.summary :is(th,td) { font-size: 7pt; width: auto; overflow-wrap: anywhere }
+    #tabla.summary th { max-width: 55pt }
     @page { margin: 12mm }
     body { color: black; background: white }
     main.wrap { width: 100%; padding: 0 }
@@ -282,8 +394,15 @@
 </style>
 
 </head>
-<body>
+<body class="inicio">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="candado" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+  <symbol id="lapiz" viewBox="0 0 24 24"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zm10-10 4 4"/></symbol>
+  <symbol id="cruz" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="entrada" viewBox="0 0 24 24"><path d="M13 3h6q2 0 2 2v14q0 2-2 2h-6M3 12h13m-5-5 5 5-5 5"/></symbol>
+  <symbol id="salida" viewBox="0 0 24 24"><path d="M11 3H5Q3 3 3 5v14q0 2 2 2h6M8 12h13m-5-5 5 5-5 5"/></symbol>
+  <symbol id="comida" viewBox="0 0 24 24"><path d="M4 3v5a4 4 0 0 0 8 0V3M8 3v18m12 0V3q-5 3-4 11h4"/></symbol>
+  <symbol id="regreso" viewBox="0 0 24 24"><path d="M4 11h10a6 6 0 0 1 0 12" transform="translate(0 -3)"/><path d="M9 3 4 8l5 5"/></symbol>
   <symbol id="huella" viewBox="0 0 24 24"><path d="M5 5a10 10 0 0 1 14 0M2 12a10 10 0 0 1 1-4m18 0a10 10 0 0 1 1 4v3M5 17c1-2 0-5 1-7a6.5 6.5 0 0 1 12.5 2q0 5 1.5 6M8 20c1.5-3 1-6 1-8a3 3 0 0 1 6 0q0 5 2 9M12 12q.3 5-1 10m2.8-2 .6 2"/></symbol>
   <symbol id="reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/></symbol>
   <symbol id="grafica" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></symbol>
@@ -308,6 +427,14 @@
       <path d="M77 53v9l6 4" stroke="#fff"/></g>
   </symbol>
 </svg>
+<div id="acceso" hidden>
+  <form id="entrar" class="panel">
+    <div class="brand"><img src="/logo.png" alt="" width="48" height="48"><h2>Reloj Checador</h2></div>
+    <label>Contraseña<input type="password" autocomplete="current-password" id="claveAcceso" required></label>
+    <p class="error" id="errorAcceso" role="alert"></p>
+    <button><svg aria-hidden="true"><use href="#candado"/></svg>Entrar</button>
+  </form>
+</div>
 <header>
   <div class="wrap bar">
     <div class="brand"><img src="/logo.png" alt="" width="40" height="40" style="display:block"><h1>Reloj Checador</h1></div>
@@ -320,7 +447,9 @@
     <div class="status">
       <div id="hoy" class="row"><svg aria-hidden="true"><use href="#calendario"/></svg><time></time></div>
       <div class="row" role="status"><svg aria-hidden="true"><use href="#sync"/></svg><span id="ultima">Última descarga: —</span></div>
+      <span id="tiempoReal" class="row" role="status" hidden></span>
     </div>
+    <button class="sec" id="bloquear" title="Bloquear" hidden><svg aria-hidden="true"><use href="#candado"/></svg>Bloquear</button>
   </div>
 </header>
 <main class="wrap">
@@ -344,6 +473,11 @@
       <h2 id="tituloReporte">Reporte de asistencia</h2>
       <button class="sincronizar"><svg aria-hidden="true"><use href="#sync"/></svg>Descargar checadas</button>
     </div>
+    <section class="panel today" aria-labelledby="tituloHoy">
+      <h3 class="row" id="tituloHoy"><svg aria-hidden="true"><use href="#calendario"/></svg>Hoy <time id="fechaHoy"></time></h3>
+      <div class="stats" id="tarjetas" aria-live="polite">Consultando asistencia…</div>
+    </section>
+    <h3 class="period" id="periodoReporte">Resumen del periodo</h3>
     <div class="stats" aria-label="Resumen del reporte" role="group" aria-live="polite" aria-atomic="true">
       <div class="stat"><span class="tile violet"><svg aria-hidden="true"><use href="#asiste"/></svg></span><div><p>Asistencias</p><strong id="asistencias">—</strong></div></div>
       <div class="stat"><span class="tile amber"><svg aria-hidden="true"><use href="#alarma"/></svg></span><div><p>Retardos</p><strong id="retardos">—</strong></div></div>
@@ -358,6 +492,7 @@
         <button id="consultar"><svg aria-hidden="true"><use href="#buscar"/></svg>Ver reporte</button>
       </form>
       <div id="rangos" class="row" role="group" aria-label="Rangos rápidos">
+        <button data-rango="hoy">Hoy</button>
         <button data-rango="semana">Esta semana</button>
         <button data-rango="anterior">Semana pasada</button>
         <button data-rango="quincena">Esta quincena</button>
@@ -370,14 +505,18 @@
           <button id="resumen" aria-pressed="false">Resumen por empleado</button>
         </div>
         <div class="actions">
+          <button id="nuevaChecada" disabled><svg aria-hidden="true"><use href="#mas"/></svg>Agregar checada</button>
           <button id="imprimir" class="sec" disabled><svg aria-hidden="true"><use href="#impresora"/></svg>Imprimir</button>
           <button id="exportar" class="sec" disabled><svg aria-hidden="true"><use href="#bajar"/></svg>Exportar CSV</button>
+          <button id="excel" class="sec" disabled><svg aria-hidden="true"><use href="#bajar"/></svg>Excel</button>
         </div>
       </div>
+      <div class="table-wrap">
       <table id="tabla" aria-labelledby="detalle">
         <thead><tr id="columnas"></tr></thead>
         <tbody id="tReporte"></tbody>
       </table>
+      </div>
       <div class="empty" id="sinFilas" role="status" hidden>
         <svg aria-hidden="true"><use href="#vacio"/></svg>
         <h3></h3><p></p>
@@ -406,6 +545,14 @@
       <button id="agregarHorario"><svg aria-hidden="true"><use href="#mas"/></svg>Agregar horario</button>
     </div>
     <div id="tHorarios"></div>
+    <div class="panel settings" id="diasFestivos">
+      <div class="heading">
+        <div><h3>Días festivos</h3><p>Estos días no generan faltas para ningún empleado.</p></div>
+        <button class="sec" id="cargarFestivos"></button>
+      </div>
+      <div id="tFestivos"></div>
+      <div class="actions"><button id="agregarFestivo"><svg aria-hidden="true"><use href="#mas"/></svg>Agregar festivo</button></div>
+    </div>
   </section>
   <section id="config" aria-labelledby="tituloConfig" hidden>
     <div class="heading"><h2 id="tituloConfig">Checador</h2><p id="version"></p></div>
@@ -430,8 +577,23 @@
           minutos <small id="apagado">(0 = apagado)</small>
         </label>
         <label class="row"><input id="iniciar_con_windows" type="checkbox">Iniciar automáticamente con Windows</label>
+        <label class="row"><input type="checkbox" role="switch" id="sonido">Sonido al checar</label>
       </div>
     </div>
+    <form class="panel settings" id="formClave">
+      <h3>Contraseña</h3>
+      <p>Protege el acceso a la aplicación. Usa letras sin acentos ni ñ, números o símbolos del teclado inglés.</p>
+      <div class="row form-row">
+        <label hidden>Contraseña actual<input type="password" id="actual" autocomplete="current-password"></label>
+        <label>Nueva contraseña<input type="password" id="nueva" autocomplete="new-password" required></label>
+        <label>Confirmar contraseña<input type="password" id="confirmar" autocomplete="new-password" required></label>
+      </div>
+      <div class="actions">
+        <button id="ponerClave">Guardar contraseña</button>
+        <button id="quitarClave" type="button" class="remove" hidden>Quitar contraseña</button>
+      </div>
+      <p role="status" id="estadoClave"></p>
+    </form>
     <div class="panel settings">
       <h3>Hora del checador</h3>
       <p>Compara la fecha y hora del reloj con la hora local de esta computadora.</p>
@@ -449,6 +611,26 @@
     </div>
   </section>
 </main>
+<aside id="avisos" aria-label="Checadas en tiempo real" aria-live="polite" aria-relevant="additions"></aside>
+<dialog id="editor" class="panel" aria-labelledby="tituloEditor">
+  <div class="bar">
+    <h2 id="tituloEditor">Editar checadas</h2>
+    <button class="close" id="cerrarEditor" aria-label="Cerrar"><svg aria-hidden="true"><use href="#cruz"/></svg></button>
+  </div>
+  <form id="formChecada">
+    <div class="row form-row">
+      <label>Empleado<select id="personaDia" required></select></label>
+      <label>Fecha<input type="date" id="fechaDia" required></label>
+    </div>
+    <div id="listaChecadas" aria-live="polite"></div>
+    <div class="row form-row">
+      <label>Hora<input type="time" step="1" id="horaDia" required></label>
+      <label>Nota<input id="notaDia" placeholder="Olvidó checar" required pattern=".*\S.*"></label>
+    </div>
+    <p id="errorDia" role="alert" class="error"></p>
+    <button><svg aria-hidden="true"><use href="#mas"/></svg>Agregar checada</button>
+  </form>
+</dialog>
 <div class="wrap panel" id="final" tabindex="-1" hidden>
   <h2>Reloj Checador se cerró</h2>
   <p>Ya puedes cerrar esta página. Para volver a abrirlo, abre Reloj Checador desde el escritorio o reinicia la computadora si está activado el inicio con Windows.</p>
@@ -466,10 +648,14 @@ const filtro = $('filtroEmpleado');
 const rangos = document.querySelectorAll('[data-rango]');
 const camposConexion = ['ip','puerto','password'];
 const porPagina = 25;
-let D = {config:{}, horarios:[], empleados:[]};
+let D = {config:{}, horarios:[], empleados:[], festivos:[]};
 let guardado = '', ocupado = false, consultando = false;
 let filas = [], visibles = [], pagina = 0, resumen = false;
+let totalReporte;
 let temporizador, revisionEstado = 0;
+let ultimoEvento, sondeando = false, pendienteReporte = false, revisionHoy = 0;
+let sesion = 0, clave = sessionStorage.getItem('clave') || '';
+const icono = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const dos = n => String(n).padStart(2,'0');
 const iso = d => [d.getFullYear(), dos(d.getMonth()+1), dos(d.getDate())].join('-');
 const horaLocal = d => iso(d) + ' ' + [d.getHours(),d.getMinutes(),d.getSeconds()].map(dos).join(':');
@@ -481,31 +667,126 @@ function abrir(id) {
     if (activo) boton.setAttribute('aria-current', 'page');
     else boton.removeAttribute('aria-current');
   }
+  if (id === 'reporte') actualizarReporte();
 }
 for (const boton of tabs) boton.onclick = () => abrir(boton.dataset.tab);
 
-function aviso(texto, error = false) {
+function aviso(texto, error = false, desplazar = true) {
   clearTimeout(temporizador);
   const m = $('msg');
   m.className = 'notice ' + (error ? 'rose' : 'green');
   m.querySelector('span').textContent = texto;
   m.hidden = false;
-  if (m.getBoundingClientRect().bottom < 0) m.scrollIntoView({block:'center'});
+  if (desplazar && m.getBoundingClientRect().bottom < 0) m.scrollIntoView({block:'center'});
   if (!error) temporizador = setTimeout(() => m.hidden = true, 6500);
 }
 $('cerrar').onclick = () => $('msg').hidden = true;
 
-async function api(url, cuerpo) {
+async function api(url, cuerpo, acceso = clave) {
+  const turno = sesion;
+  const opciones = {cache:'no-store', headers:{'X-Clave':acceso}};
+  if (cuerpo !== undefined) Object.assign(opciones, {method:'POST', body:JSON.stringify(cuerpo)});
   let r, datos;
   try {
-    r = await fetch(url, cuerpo === undefined ? {cache:'no-store'} : {method:'POST', body:JSON.stringify(cuerpo)});
+    r = await fetch(url, opciones);
     datos = await r.json();
   } catch {
     throw new Error('No se pudo leer la respuesta. Comprueba que Reloj Checador esté abierto e inténtalo de nuevo.');
   }
+  if (turno !== sesion) throw new Error('La sesión cambió.');
+  if (r.status === 401 && datos.clave) {
+    if ($('acceso').hidden && acceso === clave) bloquear();
+    throw new Error('Contraseña incorrecta.');
+  }
   if (!r.ok || datos.error) throw new Error(datos.error || 'No se pudo completar la operación.');
   return datos;
 }
+
+function recordarClave(valor) {
+  clave = valor;
+  if (valor) sessionStorage.setItem('clave', valor);
+  else sessionStorage.removeItem('clave');
+}
+function pintarClave() {
+  $('bloquear').hidden = $('quitarClave').hidden = $('actual').parentElement.hidden = !D.con_clave;
+  $('actual').required = !!D.con_clave;
+  $('ponerClave').textContent = D.con_clave ? 'Cambiar contraseña' : 'Guardar contraseña';
+  if (!D.con_clave) recordarClave('');
+}
+function bloquear() {
+  sesion++;
+  revisionEstado++;
+  revisionHoy++;
+  ultimoEvento = undefined;
+  recordarClave('');
+  $('formClave').reset();
+  $('editor').close();
+  cola.length = 0;
+  $('avisos').replaceChildren();
+  $('errorAcceso').textContent = '';
+  $('acceso').hidden = false;
+  $('claveAcceso').focus();
+}
+$('bloquear').onclick = bloquear;
+$('entrar').onsubmit = async evento => {
+  evento.preventDefault();
+  const boton = $('entrar').querySelector('button'), valor = $('claveAcceso').value;
+  if (/[^ -~]/.test(valor)) {
+    $('errorAcceso').textContent = 'Contraseña incorrecta.';
+    $('claveAcceso').select();
+    return;
+  }
+  boton.disabled = true;
+  $('errorAcceso').textContent = '';
+  try {
+    const datos = await api('/api/datos', undefined, valor);
+    recordarClave(datos.con_clave ? valor : '');
+    $('entrar').reset();
+    $('acceso').hidden = true;
+    $('msg').hidden = true;
+    // El bloqueo también puede ocurrir mientras se edita un borrador.
+    if (guardado && !$('pendiente').hidden) {
+      Object.assign(D, {estado:datos.estado, total_checadas:datos.total_checadas, con_clave:datos.con_clave});
+      ultimoEvento = datos.ultimo_evento ?? 0;
+      pintarEstado();
+      pintarClave();
+    } else if (!await cargar(datos)) return;
+    await verReporte();
+  } catch (e) {
+    $('errorAcceso').textContent = e.message;
+    $('claveAcceso').select();
+  } finally { boton.disabled = false; }
+};
+async function cambiarClave(quitar) {
+  $('estadoClave').className = 'error';
+  const nueva = quitar ? '' : $('nueva').value, actual = $('actual').value;
+  if (D.con_clave && !$('actual').reportValidity()) return;
+  // El servidor lee X-Clave como ASCII y recorta los espacios de los extremos.
+  if (/[^ -~]/.test(nueva) || nueva !== nueva.trim()) {
+    $('estadoClave').textContent = 'Usa caracteres ASCII imprimibles sin espacios al inicio o al final.';
+    return;
+  }
+  if (!quitar && nueva !== $('confirmar').value) {
+    $('estadoClave').textContent = 'Las contraseñas nuevas no coinciden.';
+    return;
+  }
+  if (quitar && !confirm('¿Quitar la contraseña de acceso a Reloj Checador?')) return;
+  ocupado = true;
+  controles();
+  try {
+    await api('/api/clave', {actual, nueva});
+    revisionEstado++;
+    recordarClave(nueva);
+    D.con_clave = !!nueva;
+    pintarClave();
+    $('formClave').reset();
+    $('estadoClave').className = '';
+    $('estadoClave').textContent = nueva ? 'Contraseña guardada.' : 'Contraseña eliminada.';
+  } catch (e) { $('estadoClave').textContent = e.message; }
+  finally { ocupado = false; controles(); }
+}
+$('formClave').onsubmit = e => { e.preventDefault(); cambiarClave(false); };
+$('quitarClave').onclick = () => cambiarClave(true);
 
 function controles() {
   for (const id of ['empleados','horarios']) $(id).inert = ocupado || !guardado;
@@ -517,6 +798,9 @@ function controles() {
   $('guardar').disabled = ocupado || consultando;
   $('descartar').disabled = ocupado;
   $('consultar').disabled = ocupado || consultando;
+  $('nuevaChecada').disabled = ocupado || consultando || !filtro.options[1];
+  $('ponerClave').disabled = $('quitarClave').disabled = ocupado || !guardado;
+  $('bloquear').disabled = ocupado;
   for (const b of rangos) b.disabled = ocupado || consultando;
   $('desde').disabled = $('hasta').disabled = consultando;
 }
@@ -533,8 +817,8 @@ function progreso(texto = '') {
 
 // El borrador cubre las tres pestañas de edición. Solo se envían estos campos.
 function borrador() {
-  const {config, horarios, empleados} = D;
-  return {config, horarios, empleados};
+  const {config, horarios, empleados, festivos} = D;
+  return {config, horarios, empleados, festivos};
 }
 function cambios() {
   $('pendiente').hidden = JSON.stringify(borrador()) === guardado;
@@ -572,19 +856,32 @@ function quitar(tipo, i) {
   return `<button class="remove" data-quitar="${i}" aria-label="Quitar ${tipo} ${i+1}">
     <svg aria-hidden="true"><use href="#papelera"/></svg>Quitar</button>`;
 }
-function deVacaciones(e) {
+const ausencias = {
+  Vacaciones:['vacaciones','violet','De vacaciones'],
+  Permiso:['permisos','cyan','Con permiso'],
+  Incapacidad:['incapacidades','orange','Incapacitado']
+};
+function justificacion(texto) {
+  return texto?.startsWith('Festivo:') ? 'festivos' : ausencias[texto]?.[0];
+}
+function insigniaHoy(e) {
   const hoy = iso(new Date());
-  return e.vacaciones.some(v => v.desde && v.desde <= hoy && hoy <= v.hasta);
+  const periodo = e.vacaciones.find(v => v.desde && v.desde <= hoy && hoy <= v.hasta);
+  const tipo = ausencias[periodo?.tipo];
+  return tipo ? `<span class="badge ${tipo[1]}">${tipo[2]}</span>` : '';
 }
 function vacacionesHTML(e) {
   return `<div class="row">
-    <span class="column-label">Vacaciones</span>
-    <span class="badge violet" ${deVacaciones(e) ? '' : 'hidden'}>De vacaciones</span>
-    <button class="sec" data-agregar><svg aria-hidden="true"><use href="#mas"/></svg>Agregar vacaciones</button>
+    <span class="column-label">Vacaciones y permisos</span>
+    <span data-ausencia>${insigniaHoy(e)}</span>
+    <button class="sec" data-agregar>${icono('mas')}Agregar ausencia</button>
   </div>` + e.vacaciones.map((v,j) => `<div class="row" data-periodo="${j}">
+    <label>Tipo<select data-key="tipo">${Object.keys(ausencias).map(tipo =>
+      `<option ${tipo === v.tipo ? 'selected' : ''}>${tipo}</option>`).join('')}</select></label>
     <label>Desde<input type="date" data-key="desde" value="${esc(v.desde)}" required></label>
     <label>Hasta<input type="date" data-key="hasta" value="${esc(v.hasta)}" required></label>
-    ${quitar('periodo de vacaciones',j)}
+    <label>Nota (opcional)<input data-key="nota" value="${esc(v.nota)}"></label>
+    ${quitar('ausencia',j)}
   </div>`).join('');
 }
 function pintarEmpleados() {
@@ -596,7 +893,7 @@ function pintarEmpleados() {
       <fieldset><legend>Horarios</legend><div class="days">${opciones(e)}</div>
         <p class="amber" role="status">${esc(avisoHorarios(e))}</p></fieldset>
       ${quitar('empleado',i)}
-      <div class="vacaciones" role="group" aria-label="Vacaciones">${vacacionesHTML(e)}</div>
+      <div class="vacaciones" role="group" aria-label="Vacaciones y permisos">${vacacionesHTML(e)}</div>
     </div>`).join('') :
     '<div class="empty"><h3>Aún no hay empleados</h3><p>Agrega un empleado o descarga las checadas desde Reporte.</p></div>';
 }
@@ -623,6 +920,45 @@ function pintarHorarios() {
     </div>`;
   }).join('') || '<div class="empty panel"><h3>Aún no hay horarios</h3><p>Agrega un horario y asígnalo en Empleados.</p></div>';
 }
+function pintarFestivos() {
+  $('tFestivos').innerHTML = D.festivos.map((f,i) => `<div class="row" data-festivo="${i}">
+    <label>Fecha<input type="date" required data-key="fecha" value="${esc(f.fecha)}"></label>
+    <label>Nombre<input required pattern=".*\\S.*" data-key="nombre" value="${esc(f.nombre)}"></label>
+    ${quitar('festivo',i)}</div>`).join('');
+}
+$('tFestivos').oninput = ({target:t}) => {
+  D.festivos[t.closest('[data-festivo]').dataset.festivo][t.dataset.key] = t.value;
+  cambios();
+};
+$('tFestivos').onclick = e => {
+  const boton = e.target.closest('[data-quitar]');
+  if (!boton) return;
+  D.festivos.splice(+boton.dataset.quitar,1);
+  pintarFestivos();
+  cambios();
+};
+$('agregarFestivo').onclick = () => {
+  D.festivos.push({fecha:'', nombre:''});
+  pintarFestivos();
+  cambios();
+  $('tFestivos').lastElementChild.querySelector('input').focus();
+};
+$('cargarFestivos').onclick = () => {
+  const anio = new Date().getFullYear();
+  const lunes = (mes,n) => 1 + (8 - new Date(anio,mes-1,1).getDay()) % 7 + 7*(n-1);
+  const oficiales = [
+    [1,1,'Año Nuevo'], [2,lunes(2,1),'Día de la Constitución'],
+    [3,lunes(3,3),'Natalicio de Benito Juárez'], [5,1,'Día del Trabajo'],
+    [9,16,'Día de la Independencia'], [11,lunes(11,3),'Revolución Mexicana'], [12,25,'Navidad']
+  ];
+  for (const [mes,dia,nombre] of oficiales) {
+    const fecha = `${anio}-${dos(mes)}-${dos(dia)}`;
+    if (!D.festivos.some(f => f.fecha === fecha)) D.festivos.push({fecha,nombre});
+  }
+  D.festivos.sort((a,b) => a.fecha.localeCompare(b.fecha));
+  pintarFestivos();
+  cambios();
+};
 function pintar() {
   for (const id of [...camposConexion,'auto_minutos']) $(id).value = D.config[id];
   $('iniciar_con_windows').checked = D.config.iniciar_con_windows;
@@ -630,32 +966,139 @@ function pintar() {
   pintarEstado();
   pintarEmpleados();
   pintarHorarios();
+  pintarFestivos();
+  pintarClave();
 }
 function pintarEstado() {
-  const {ultima_sync = 0, ultimo_error = ''} = D.estado || {};
+  const {ultima_sync = 0, ultimo_error = '', tiempo_real = false} = D.estado || {};
   const minutos = Math.max(0, Math.floor((Date.now() - ultima_sync * 1000) / 60000));
   const texto = 'Última descarga: ' + (ultima_sync ? `hace ${minutos} min` : 'nunca');
   if ($('ultima').textContent !== texto) $('ultima').textContent = texto;
   $('ultima').title = ultima_sync ? new Date(ultima_sync * 1000).toLocaleString('es-MX') : '';
+  const indicador = $('tiempoReal');
+  if (indicador.hidden || indicador.classList.contains('conectado') !== tiempo_real) {
+    indicador.hidden = false;
+    indicador.classList.toggle('conectado', tiempo_real);
+    indicador.textContent = tiempo_real ? 'En tiempo real' : 'Tiempo real desconectado';
+    indicador.title = tiempo_real ? '' : 'La descarga automática de respaldo sigue activa.';
+  }
   if ($('motivo').textContent !== ultimo_error) $('motivo').textContent = ultimo_error;
   $('errorDescarga').hidden = !ultimo_error;
   $('total').textContent = `Checadas guardadas: ${D.total_checadas ?? 0}`;
 }
+const tiposChecada = {
+  'Entrada':['green','entrada'], 'Salida a comer':['amber','comida'],
+  'Regreso de comida':['amber','regreso'], 'Salida':['blue','salida'],
+  'Checada extra':['violet','mas'], 'Checada repetida':['gray','sync']
+};
+let audio;
+$('sonido').checked = localStorage.getItem('sonido') === '1';
+function activarAudio() {
+  if (!$('sonido').checked || !window.AudioContext) return;
+  audio ??= new AudioContext();
+  if (audio.state === 'suspended') audio.resume().catch(() => {});
+}
+for (const evento of ['pointerdown','keydown']) document.addEventListener(evento, activarAudio);
+$('sonido').onchange = () => {
+  localStorage.setItem('sonido', $('sonido').checked ? '1' : '0');
+  activarAudio();
+};
+function sonar() {
+  if (!$('sonido').checked || audio?.state !== 'running') return;
+  const tono = audio.createOscillator(), volumen = audio.createGain(), t = audio.currentTime;
+  tono.frequency.value = 660;
+  tono.frequency.setValueAtTime(880,t+.09);
+  volumen.gain.setValueAtTime(0,t);
+  volumen.gain.linearRampToValueAtTime(.09,t+.015);
+  volumen.gain.exponentialRampToValueAtTime(.001,t+.32);
+  tono.connect(volumen).connect(audio.destination);
+  tono.start(t);
+  tono.stop(t+.33);
+}
+const cola = [];
+function mostrarAvisos() {
+  const zona = $('avisos');
+  while (cola.length && zona.childElementCount < 4) {
+    const e = cola.shift(), nombre = e.nombre.trim() || 'Empleado ' + e.empleado;
+    const [color, icon] = tiposChecada[e.tipo] || ['violet','reloj'];
+    const tarjeta = document.createElement('article');
+    tarjeta.className = 'toast ' + color;
+    tarjeta.innerHTML = `<div class="row">
+      <span class="avatar" aria-hidden="true">${esc(Array.from(nombre)[0].toUpperCase())}</span>
+      <strong>${esc(nombre)}</strong><button class="close" aria-label="Cerrar aviso">${icono('cruz')}</button>
+      </div><div class="bar"><span class="kind ${color}">${icono(icon)}${esc(e.tipo)}</span>
+      <time>${esc(e.hora.slice(11,19))}</time></div>
+      ${e.incidencias ? `<div class="badges">${incidencias(e.incidencias)}</div>` : ''}`;
+    zona.append(tarjeta);
+    if (zona.childElementCount > 1 && zona.offsetHeight > innerHeight - 32) {
+      tarjeta.remove();
+      cola.unshift(e);
+      break;
+    }
+    const cerrar = () => {
+      clearTimeout(reloj);
+      tarjeta.remove();
+      mostrarAvisos();
+    };
+    const reloj = setTimeout(cerrar,8000);
+    tarjeta.querySelector('button').onclick = cerrar;
+  }
+}
+async function consultarEventos() {
+  if (sondeando || ultimoEvento === undefined || !guardado || !$('final').hidden) return;
+  sondeando = true;
+  try {
+    const eventos = await api('/api/eventos?desde=' + ultimoEvento + (document.visibilityState === 'visible' && document.hasFocus() ? '&visible=1' : ''));
+    if (!eventos.some(e => e.seq > ultimoEvento)) return;
+    for (const e of eventos) {
+      if (e.seq <= ultimoEvento) continue;
+      ultimoEvento = e.seq;
+      cola.push(e);
+    }
+    mostrarAvisos();
+    sonar();
+    // Una repetida genera un evento aunque el total de checadas no cambie.
+    pendienteReporte = true;
+    consultarHoy();
+    refrescarEstado();
+  } catch { /* El siguiente sondeo retoma la última secuencia recibida. */ }
+  finally { sondeando = false; }
+}
 async function refrescarEstado() {
-  if (!guardado) return;
+  if (!guardado || !$('acceso').hidden || !$('final').hidden) return;
   const revision = ++revisionEstado;
   try {
-    const {estado, total_checadas} = await api('/api/datos');
+    const {estado, total_checadas, con_clave, ultimo_evento} = await api('/api/datos');
     // Una carga completa o un cierre puede haberse adelantado a esta respuesta.
     if (revision !== revisionEstado) return;
+    if (ultimo_evento < D.ultimo_evento) ultimoEvento = 0; // Reinicio del servidor.
+    D.ultimo_evento = ultimo_evento;
+    if (D.con_clave !== con_clave) {
+      D.con_clave = con_clave;
+      pintarClave();
+    }
+    if (D.total_checadas !== total_checadas && !pendienteReporte) consultarHoy();
     D.estado = estado;
     D.total_checadas = total_checadas;
     $('sinConexion').hidden = true;
   } catch {
     if (revision !== revisionEstado) return;
     $('sinConexion').hidden = false;
+    actualizarReporte();
+    return;
   }
   pintarEstado();
+  actualizarReporte();
+}
+function actualizarReporte() {
+  // Comparar con el último reporte permite retomar una actualización aplazada.
+  if (totalReporte !== undefined && (pendienteReporte || totalReporte !== D.total_checadas) && puedeActualizarReporte()) {
+    verReporte(true);
+  }
+}
+function puedeActualizarReporte() {
+  return !ocupado && !consultando && $('acceso').hidden && !$('editor').open && $('pendiente').hidden && !$('reporte').hidden &&
+    !document.activeElement.matches('input');
 }
 function actualizarFiltro() {
   const seleccionado = filtro.value;
@@ -664,6 +1107,7 @@ function actualizarFiltro() {
   if (D.empleados.some(e => e.id === seleccionado)) filtro.value = seleccionado;
 }
 $('config').oninput = ({target:t}) => {
+  if (t.closest('#formClave') || t.id === 'sonido') return;
   if (camposConexion.includes(t.id)) $('lectura').replaceChildren();
   if (t.type === 'checkbox') D.config[t.id] = t.checked;
   else D.config[t.id] = t.type === 'number' ? (t.value === '' ? null : +t.value) : t.value.trim();
@@ -677,10 +1121,10 @@ $('tEmpleados').oninput = ({target:t}) => {
     if (t.checked) e.horarios.push(id);
     else e.horarios = e.horarios.filter(h => h !== id);
     fila.querySelector('[role="status"]').textContent = avisoHorarios(e);
-  } else if (t.type === 'date') {
+  } else if (t.closest('[data-periodo]')) {
     const j = t.closest('[data-periodo]').dataset.periodo;
     e.vacaciones[j][t.dataset.key] = t.value;
-    fila.querySelector('.vacaciones .badge').hidden = !deVacaciones(e);
+    fila.querySelector('[data-ausencia]').innerHTML = insigniaHoy(e);
   } else {
     const k = t.dataset.key;
     e[k] = k === 'id' ? t.value.trim() : t.value;
@@ -726,7 +1170,7 @@ $('tEmpleados').onclick = evento => {
   const grupo = boton.closest('.vacaciones');
   if (grupo) {
     const agregar = boton.hasAttribute('data-agregar');
-    if (agregar) e.vacaciones.push({desde:'', hasta:''});
+    if (agregar) e.vacaciones.push({desde:'', hasta:'', tipo:'Vacaciones', nota:''});
     else e.vacaciones.splice(+boton.dataset.quitar,1);
     grupo.innerHTML = vacacionesHTML(e);
     cambios();
@@ -756,8 +1200,8 @@ $('tHorarios').onclick = evento => {
 };
 
 function validar() {
-  const ids = new Set();
-  for (const t of document.querySelectorAll('#empleados input, #horarios input, #config input')) {
+  const ids = new Set(), fechas = new Set();
+  for (const t of document.querySelectorAll('#empleados input, #horarios input, #config input:not([type=password])')) {
     t.setCustomValidity('');
     if (t.dataset.key === 'id') {
       const id = t.value.trim();
@@ -765,10 +1209,14 @@ function validar() {
       else if (ids.has(id)) t.setCustomValidity('Este ID ya pertenece a otro empleado.');
       ids.add(id);
     }
+    if (t.dataset.key === 'fecha') {
+      if (fechas.has(t.value)) t.setCustomValidity('Ya hay un festivo en esta fecha.');
+      fechas.add(t.value);
+    }
     if (t.dataset.key === 'hasta') {
       const desde = t.closest('[data-periodo]').querySelector('[data-key="desde"]');
       if (desde.valueAsNumber > t.valueAsNumber) {
-        t.setCustomValidity('La fecha final de vacaciones debe ser igual o posterior a la inicial.');
+        t.setCustomValidity('La fecha final de la ausencia debe ser igual o posterior a la inicial.');
       }
     }
     if (t.dataset.key?.startsWith('comida_')) {
@@ -787,10 +1235,12 @@ function validar() {
   return true;
 }
 
-async function cargar() {
+async function cargar(datos) {
   progreso('Cargando datos…');
   try {
-    D = await api('/api/datos');
+    D = datos || await api('/api/datos');
+    ultimoEvento ??= D.ultimo_evento ?? 0;
+    D.festivos ??= [];
     revisionEstado++;
     $('sinConexion').hidden = true;
     D.config.auto_minutos ??= 15;
@@ -798,6 +1248,10 @@ async function cargar() {
     for (const e of D.empleados) {
       if (!Array.isArray(e.horarios)) e.horarios = typeof e.horario === 'number' ? [e.horario] : [];
       if (!Array.isArray(e.vacaciones)) e.vacaciones = [];
+      for (const v of e.vacaciones) {
+        v.tipo ||= 'Vacaciones';
+        v.nota ??= '';
+      }
       delete e.horario;
     }
     guardado = JSON.stringify(borrador());
@@ -806,12 +1260,13 @@ async function cargar() {
     cambios();
     return true;
   } catch (e) {
+    if (!$('acceso').hidden) return false;
     guardado = '';
     vaciarReporte('Datos no disponibles', 'Pulsa «Ver reporte» para volver a cargar los datos.');
     aviso('No se pudieron cargar los datos. Pulsa «Ver reporte» para reintentar. ' + e.message, true);
     abrir('reporte');
     return false;
-  } finally { progreso(); }
+  } finally { document.body.classList.remove('inicio'); progreso(); }
 }
 async function guardar() {
   if (ocupado || consultando || !guardado || !validar()) return false;
@@ -905,6 +1360,10 @@ $('salir').onclick = async () => {
   try {
     await api('/api/cerrar', {});
     clearInterval(sondeo);
+    clearInterval(sondeoEventos);
+    sesion++;
+    cola.length = 0;
+    $('avisos').replaceChildren();
     revisionEstado++;
     $('pendiente').hidden = true;
     document.querySelector('main').hidden = document.querySelector('header').hidden = true;
@@ -918,10 +1377,12 @@ $('salir').onclick = async () => {
 
 
 function vaciarReporte(titulo, ayuda = '') {
+  totalReporte = undefined;
   filas = visibles = [];
   $('tReporte').replaceChildren();
   $('pie').hidden = true;
-  $('imprimir').disabled = $('exportar').disabled = true;
+  $('imprimir').disabled = $('exportar').disabled = $('excel').disabled = true;
+  $('periodoReporte').textContent = 'Resumen del periodo';
   $('tituloImpresion').textContent = '';
   for (const s of document.querySelectorAll('.stat strong')) s.textContent = '—';
   estadoReporte(titulo, ayuda);
@@ -944,6 +1405,7 @@ function revisarFechas() {
 }
 function periodo(tipo) {
   const hoy = new Date();
+  if (tipo === 'hoy') return [iso(hoy), iso(hoy)];
   const anio = hoy.getFullYear(), mes = hoy.getMonth(), dia = hoy.getDate();
   const fecha = (mes, dia) => iso(new Date(anio, mes, dia, 12));
   if (tipo === 'semana' || tipo === 'anterior') {
@@ -969,19 +1431,52 @@ $('filtros').onsubmit = async evento => {
   $('msg').hidden = true;
   if (guardado || await cargar()) await verReporte();
 };
-async function verReporte() {
+const consultarDia = fecha => api(`/api/reporte?desde=${fecha}&hasta=${fecha}&hoy=${iso(new Date())}`);
+let reintentarHoy = false;
+async function consultarHoy() {
+  const revision = ++revisionHoy;
+  try {
+    const registros = await consultarDia(iso(new Date()));
+    if (revision !== revisionHoy) return;
+    const grupos = [
+      ['Presentes','green','asiste', f => f.entrada],
+      ['Sin checar','gray','ausente', f => f.incidencias === 'Sin checar'],
+      ['Retardos de hoy','amber','alarma', f => f.retardo > 0],
+      ['Ausencias justificadas','violet','calendario', f => justificacion(f.incidencias)]
+    ];
+    $('tarjetas').innerHTML = grupos.map(([titulo,color,icon,incluir]) => {
+      const lista = registros.filter(incluir);
+      return `<div class="card ${color}"><div class="row">${icono(icon)}${titulo}<strong>${lista.length}</strong></div>
+        <ul>${lista.map(f => `<li>${esc(f.nombre.trim() || 'ID ' + f.empleado)}</li>`).join('') || '<li></li>'}</ul></div>`;
+    }).join('');
+    reintentarHoy = false;
+  } catch {
+    if (revision !== revisionHoy) return;
+    $('tarjetas').textContent = 'No se pudo consultar la asistencia de hoy. Se reintentará en unos segundos.';
+    reintentarHoy = true;
+  }
+}
+async function verReporte(automatico = false) {
   if (consultando || ocupado) return;
+  if (!automatico) consultarHoy();
   if (!revisarFechas()) {
     vaciarReporte('Revisa las fechas del reporte', 'Selecciona un periodo válido.');
     return;
   }
+  const total = D.total_checadas;
+  pendienteReporte = false;
   consultando = true;
   controles();
-  vaciarReporte('Consultando reporte…');
+  if (!automatico) vaciarReporte('Consultando reporte…');
   try {
     filas = await api(`/api/reporte?desde=${$('desde').value}&hasta=${$('hasta').value}&hoy=${iso(new Date())}`);
-    filtrar();
+    filtrar(automatico ? pagina : 0);
+    totalReporte = total;
   } catch (e) {
+    if (automatico) {
+      pendienteReporte = true;
+      return;
+    }
     vaciarReporte('No se pudo consultar el reporte', 'Pulsa «Ver reporte» para volver a intentarlo.');
     aviso(e.message, true);
   } finally {
@@ -999,8 +1494,8 @@ function cambiarVista(esResumen) {
   $('tabla').classList.toggle('summary', resumen);
   $('tabla').setAttribute('aria-labelledby', resumen ? 'resumen' : 'detalle');
   const titulos = resumen
-    ? ['Empleado','Días trabajados','Faltas','Vacaciones','Retardos','Minutos de retardo','Horas trabajadas','Incidencias']
-    : ['Empleado','Fecha','Entrada','Sale a comer','Regreso','Salida','Horas','Incidencias'];
+    ? ['Empleado','Días trabajados','Faltas','Vacaciones','Permisos','Incapacidades','Festivos','Retardos','Minutos de retardo','Horas trabajadas','Horas extra','Incidencias']
+    : ['Empleado','Fecha','Entrada','Sale a comer','Regreso','Salida','Horas','Extra','Incidencias','Acción'];
   $('columnas').innerHTML = titulos.map(t => `<th scope="col">${t}</th>`).join('');
   if (filas.length) filtrar();
 }
@@ -1013,13 +1508,17 @@ function resumir(detalle) {
   for (const f of detalle) {
     if (!personas.has(f.empleado)) {
       personas.set(f.empleado, {empleado:f.empleado, nombre:f.nombre, dias_trabajados:0,
-        faltas:0, vacaciones:0, retardos:0, minutos_retardo:0, minutos:0, incidencias:0, tipos:new Map()});
+        faltas:0, vacaciones:0, permisos:0, incapacidades:0, festivos:0, retardos:0,
+        minutos_retardo:0, minutos:0, extra:0, incidencias:0, tipos:new Map()});
     }
     const p = personas.get(f.empleado);
-    if (f.incidencias === 'Vacaciones') {
-      p.vacaciones++;
+    const motivo = justificacion(f.incidencias);
+    if (motivo) {
+      p[motivo]++;
       continue;
     }
+    if (f.incidencias === 'Sin checar') continue;
+    p.extra += f.extra || 0;
     // El reporte devuelve una fila por empleado y fecha, aun si faltó la salida.
     if (f.entrada) p.dias_trabajados++;
     if (f.retardo > 0) {
@@ -1033,7 +1532,7 @@ function resumir(detalle) {
     if (f.incidencias) for (const inc of f.incidencias.split(/,\s*/)) {
       if (inc === 'Falta') p.faltas++;
       p.incidencias++;
-      const tipo = inc.replace(/ \d+ min$/, '').replace(/^\d+ checadas extra$/, 'Checadas extra');
+      const tipo = inc.replace(/ (\d+ min|\d+:\d\d)$/, '').replace(/^\d+ checadas extra$/, 'Checadas extra');
       p.tipos.set(tipo, (p.tipos.get(tipo) || 0) + 1);
     }
   }
@@ -1042,27 +1541,34 @@ function resumir(detalle) {
     desglose:Array.from(p.tipos, ([tipo,n]) => `${tipo} (${n})`).join(', ')
   }));
 }
-function filtrar() {
+function filtrar(paginaInicial = 0) {
   const detalle = filtro.value ? filas.filter(f => f.empleado === filtro.value) : filas;
   const empleados = resumir(detalle);
   visibles = resumen ? empleados : detalle;
+  if (!resumen && esHoy()) {
+    const hora = f => f.entrada || f.checadas?.[0]?.[0] || '24:00';
+    visibles = detalle.slice().sort((a,b) => hora(a).localeCompare(hora(b)));
+  }
   const total = campo => empleados.reduce((suma,p) => suma + p[campo], 0);
   $('asistencias').textContent = total('dias_trabajados');
   $('retardos').textContent = total('retardos');
   $('faltas').textContent = total('faltas');
   $('horas').textContent = duracion(total('minutos'));
-  $('imprimir').disabled = $('exportar').disabled = !visibles.length;
+  $('imprimir').disabled = $('exportar').disabled = $('excel').disabled = !visibles.length;
   $('pie').hidden = !visibles.length;
   $('sinFilas').hidden = !!visibles.length;
   const vista = resumen ? 'Resumen por empleado' : 'Detalle de asistencia';
-  $('tituloImpresion').textContent = `${vista} · ${fechaLegible($('desde').value)} al ${fechaLegible($('hasta').value)}`;
+  const desde = fechaLegible($('desde').value);
+  const periodo = esHoy() ? desde : `${desde} al ${fechaLegible($('hasta').value)}`;
+  $('tituloImpresion').textContent = `${vista} · ${periodo}`;
+  $('periodoReporte').textContent = 'Resumen del periodo · ' + periodo;
   if (!visibles.length) {
     estadoReporte('Sin registros en este periodo', filtro.value ?
       'Selecciona otro empleado o cambia las fechas.' : 'Prueba con otras fechas o descarga las checadas del reloj.');
     $('tReporte').replaceChildren();
     return;
   }
-  mostrarPagina(0);
+  mostrarPagina(Math.min(paginaInicial, Math.ceil(visibles.length / porPagina) - 1));
 }
 
 const fechaCorta = new Intl.DateTimeFormat('es-MX', {day:'numeric', month:'short', year:'numeric'});
@@ -1079,31 +1585,39 @@ function persona(f) {
 }
 function incidencias(texto) {
   if (!texto) return '<span class="badge green">Sin incidencias</span>';
-  return texto.split(', ').map(inc => {
-    const color = inc === 'Vacaciones' ? 'violet' : inc === 'Falta' ? 'rose' :
-      inc.startsWith('Día no laboral') ? 'blue' : 'amber';
+  const lista = texto.startsWith('Festivo:') ? [texto] : texto.split(', ');
+  return lista.map(inc => {
+    const color = ausencias[inc]?.[1] || (inc === 'Falta' ? 'rose' :
+      /^(Día no laboral|Festivo:)/.test(inc) ? 'blue' : /^Horas extra /.test(inc) ? 'green' :
+      ['Checada manual','Sin checar'].includes(inc) ? 'gray' : 'amber');
     return `<span class="badge ${color}">${esc(inc)}</span>`;
   }).join('');
 }
-function filaHTML(f) {
+function filaHTML(f,i) {
   if (resumen) return `<tr>
     <td>${persona(f)}</td>
     <td data-label="Días trabajados">${f.dias_trabajados}</td>
     <td data-label="Faltas">${f.faltas}</td>
     <td data-label="Vacaciones">${f.vacaciones}</td>
+    <td data-label="Permisos">${f.permisos}</td>
+    <td data-label="Incapacidades">${f.incapacidades}</td>
+    <td data-label="Festivos">${f.festivos}</td>
     <td data-label="Retardos">${f.retardos}</td>
     <td data-label="Minutos de retardo">${f.minutos_retardo}</td>
     <td data-label="Horas trabajadas" class="duration">${esc(f.horas)}</td>
+    <td data-label="Horas extra" class="duration">${duracion(f.extra)}</td>
     <td data-label="Incidencias">${f.incidencias}<small>${esc(f.desglose)}</small></td>
   </tr>`;
   return `<tr>
-    <td>${persona(f)}</td><td>${esc(fechaLegible(f.fecha))}</td>
+    <td>${persona(f)}</td><td>${esHoy() ? 'Hoy' : esc(fechaLegible(f.fecha))}</td>
     <td data-label="Entrada">${esc(f.entrada || '—')}</td>
     <td data-label="Sale a comer">${esc(f.salida_comida || '—')}</td>
     <td data-label="Regreso">${esc(f.regreso_comida || '—')}</td>
     <td data-label="Salida">${esc(f.salida || '—')}</td>
     <td data-label="Horas" class="duration">${esc(f.horas || '—')}</td>
+    <td data-label="Extra" class="duration">${duracion(f.extra || 0)}</td>
     <td><div class="badges">${incidencias(f.incidencias)}</div></td>
+    <td><button class="sec edit" data-editar="${i}">${icono('lapiz')}Editar</button></td>
   </tr>`;
 }
 function mostrarPagina(n) {
@@ -1126,6 +1640,80 @@ function cambiarPagina(delta) {
 $('anterior').onclick = () => cambiarPagina(-1);
 $('siguiente').onclick = () => cambiarPagina(1);
 
+const editor = $('editor');
+let revisionDia = 0, corrigiendo = false;
+function abrirEditor(f) {
+  if (ocupado || consultando) return;
+  $('formChecada').reset();
+  $('tituloEditor').textContent = f ? 'Editar checadas' : 'Agregar checada';
+  $('personaDia').replaceChildren(...Array.from(filtro.options).slice(1).map(o => o.cloneNode(true)));
+  if (f && !Array.from(filtro.options).some(o => o.value === f.empleado)) {
+    $('personaDia').add(new Option(`${f.nombre} · ID ${f.empleado}`, f.empleado));
+  }
+  if (f || filtro.value) $('personaDia').value = f?.empleado || filtro.value;
+  $('fechaDia').value = f?.fecha || iso(new Date());
+  editor.showModal();
+  listarChecadas(f);
+  if (f) $('horaDia').focus();
+}
+$('nuevaChecada').onclick = () => abrirEditor();
+$('tReporte').onclick = evento => {
+  const boton = evento.target.closest('[data-editar]');
+  if (boton) abrirEditor(visibles[pagina * porPagina + Number(boton.dataset.editar)]);
+};
+$('cerrarEditor').onclick = () => editor.close();
+editor.oncancel = e => { if (corrigiendo) e.preventDefault(); };
+editor.onclose = () => { revisionDia++; actualizarReporte(); };
+$('personaDia').onchange = $('fechaDia').onchange = () => listarChecadas();
+async function listarChecadas(fila) {
+  const revision = ++revisionDia, lista = $('listaChecadas');
+  const fecha = $('fechaDia').value, empleado = $('personaDia').value;
+  $('errorDia').textContent = '';
+  lista.textContent = '';
+  if (!fecha || !empleado) return;
+  try {
+    if (!fila) {
+      lista.textContent = 'Consultando checadas…';
+      const dia = await consultarDia(fecha);
+      if (revision !== revisionDia) return;
+      fila = dia.find(f => f.empleado === empleado);
+    }
+    lista.innerHTML = (fila?.checadas || []).map(([hora,manual]) => `<div class="row">
+      <time>${esc(hora)}</time>${manual ? '<span class="badge gray">Manual</span>' : ''}
+      <button type="button" class="remove" data-hora="${esc(hora)}">${icono('papelera')}Quitar</button>
+    </div>`).join('') || '<p>Sin checadas este día.</p>';
+  } catch (e) {
+    if (revision === revisionDia) lista.textContent = 'No se pudo actualizar la lista. ' + e.message;
+  }
+}
+async function corregir(hora, quitar) {
+  const empleado = $('personaDia').value, fecha = $('fechaDia').value;
+  const nota = quitar ? '' : $('notaDia').value.trim();
+  if (corrigiendo || !empleado || !fecha || (!quitar && !nota)) return;
+  if (quitar && !confirm(`¿Quitar la checada de las ${hora} del ${fechaLegible(fecha)}?`)) return;
+  if (hora.length === 5) hora += ':00';
+  corrigiendo = true;
+  editor.inert = true;
+  $('errorDia').textContent = '';
+  try {
+    await api('/api/checada', {empleado, hora:fecha+' '+hora, nota, quitar});
+    if (!quitar) $('horaDia').value = $('notaDia').value = '';
+    consultarHoy();
+    await Promise.all([listarChecadas(), verReporte(true)]);
+    if (pendienteReporte) $('errorDia').textContent = 'Cambio guardado. La actualización del reporte está pendiente.';
+    refrescarEstado();
+  } catch (e) { $('errorDia').textContent = e.message; }
+  finally { editor.inert = false; corrigiendo = false; }
+}
+$('listaChecadas').onclick = e => {
+  const boton = e.target.closest('[data-hora]');
+  if (boton) corregir(boton.dataset.hora,true);
+};
+$('formChecada').onsubmit = e => {
+  e.preventDefault();
+  corregir($('horaDia').value,false);
+};
+
 $('imprimir').onclick = () => window.print();
 window.addEventListener('beforeprint', () => {
   if (!$('reporte').hidden && visibles.length > porPagina) {
@@ -1136,45 +1724,163 @@ window.addEventListener('afterprint', () => {
   if (!$('reporte').hidden && visibles.length > porPagina) mostrarPagina(pagina);
 });
 
+// La exportación usa todas las filas filtradas, incluidas las demás páginas.
+function columnasExportacion() {
+  const comunes = [['empleado','ID',14],['nombre','Empleado',30]];
+  return comunes.concat(resumen ? [
+    ['dias_trabajados','Días trabajados',19],['faltas','Faltas',11],['vacaciones','Vacaciones',15],
+    ['permisos','Permisos',13],['incapacidades','Incapacidades',18],['festivos','Festivos',12],
+    ['retardos','Retardos',13],['minutos_retardo','Minutos de retardo',23],
+    ['horas','Horas trabajadas',21],['horas_extra','Horas extra',16],
+    ['incidencias','Incidencias',15],['desglose','Desglose',52]
+  ] : [
+    ['fecha','Fecha',15],['entrada','Entrada',12],['salida_comida','Sale a comer',17],
+    ['regreso_comida','Regreso',12],['salida','Salida',12],['horas','Horas',12],
+    ['extra','Extra',12],['retardo','Retardo (min)',17],['incidencias','Incidencias',55]
+  ]);
+}
+function valorCampo(f,k) {
+  return k === 'extra' || k === 'horas_extra' ? duracion(f.extra || 0) : f[k];
+}
+function descargar(blob, nombre) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nombre;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 function exportar() {
   if (!visibles.length) return;
-  const cols = resumen
-    ? ['empleado','nombre','dias_trabajados','faltas','vacaciones','retardos','minutos_retardo','horas','incidencias','desglose']
-    : ['empleado','nombre','fecha','entrada','salida_comida','regreso_comida','salida','horas','retardo','incidencias'];
+  const cols = columnasExportacion().map(([k]) => k);
   const celda = valor => {
     let texto = String(valor ?? '');
     // Evita que una hoja de cálculo interprete el texto del reloj como fórmula.
     if (/^\s*[=+@-]/.test(texto)) texto = "'" + texto;
     return '"' + texto.replace(/"/g,'""') + '"';
   };
-  const csv = [cols.join(','), ...visibles.map(f => cols.map(c => celda(f[c])).join(','))].join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'}));
-  a.download = `${resumen ? 'resumen' : 'checadas'}_${$('desde').value}_${$('hasta').value}.csv`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const csv = [cols.join(','), ...visibles.map(f => cols.map(c => celda(valorCampo(f,c))).join(','))].join('\r\n');
+  descargar(new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'}),
+    `${resumen ? 'resumen' : 'checadas'}_${$('desde').value}_${$('hasta').value}.csv`);
 }
 $('exportar').onclick = exportar;
 
-const hoy = new Date(), inicio = new Date(hoy);
-inicio.setDate(inicio.getDate() - 6);
-$('hasta').value = iso(hoy);
-$('desde').value = iso(inicio);
+// ZIP sin compresión. Los nombres de las partes son ASCII y el contenido es UTF-8.
+function zipExcel(archivos) {
+  const utf8 = new TextEncoder(), datos = [], directorio = [];
+  const tabla = Uint32Array.from({length:256}, (_,c) => {
+    for (let i=0; i<8; i++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+    return c;
+  });
+  const u16 = n => [n & 255, (n >>> 8) & 255];
+  const u32 = n => [...u16(n), ...u16(n >>> 16)];
+  let offset = 0, longitud = 0;
+  for (const [ruta,xml] of Object.entries(archivos)) {
+    const nombre = utf8.encode(ruta), bytes = utf8.encode(xml);
+    let crc = -1;
+    for (const b of bytes) crc = (crc >>> 8) ^ tabla[(crc ^ b) & 255];
+    // Versión, banderas, método, hora y fecha DOS, CRC, tamaños y longitudes.
+    const campos = [20,0, 0,0, 0,0, 0,0, 33,0, ...u32(~crc), ...u32(bytes.length),
+      ...u32(bytes.length), ...u16(nombre.length), 0,0];
+    const local = new Uint8Array([80,75,3,4, ...campos, ...nombre]);
+    const central = new Uint8Array([80,75,1,2, 20,0, ...campos, 0,0, 0,0, 0,0, 0,0,0,0, ...u32(offset), ...nombre]);
+    datos.push(local,bytes);
+    directorio.push(central);
+    offset += local.length + bytes.length;
+    longitud += central.length;
+  }
+  const n = directorio.length;
+  const fin = new Uint8Array([80,75,5,6, 0,0,0,0, ...u16(n), ...u16(n), ...u32(longitud), ...u32(offset), 0,0]);
+  return new Blob([...datos,...directorio,fin], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function libroExcel() {
+  const cols = columnasExportacion();
+  const ns = 'http://schemas.openxmlformats.org';
+  const hoja = ns + '/spreadsheetml/2006/main', rel = ns + '/officeDocument/2006/relationships';
+  const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const relaciones = partes => `<Relationships xmlns="${ns}/package/2006/relationships">${partes.map(([tipo,ruta],i) =>
+    `<Relationship Id="rId${i+1}" Type="${rel}/${tipo}" Target="${ruta}"/>`).join('')}</Relationships>`;
+  const texto = v => esc(String(v ?? '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'')
+    .replace(/_x[\da-f]{4}_/gi, s => '_x005F' + s).slice(0,32767));
+  const totales = {};
+  function fila(f,n,final = false) {
+    const encabezado = n === 1;
+    const celdas = cols.map(([k,titulo],i) => {
+      let v = encabezado ? titulo : final ? (i === 0 ? 'Totales' : totales[k]) : valorCampo(f,k);
+      const tiempo = ['horas','extra','horas_extra'].includes(k);
+      const reloj = ['entrada','salida','salida_comida','regreso_comida'].includes(k);
+      if (!encabezado && !final) {
+        if ((tiempo || reloj) && v) {
+          const [h,m,s=0] = v.split(':').map(Number);
+          v = (h*3600 + m*60 + s) / 86400;
+        }
+        if (resumen && typeof v === 'number') totales[k] = (totales[k] || 0) + v;
+      }
+      const estilo = encabezado ? 1 : final ? (tiempo ? 4 : 1) : tiempo ? 2 : reloj ? 3 : 0;
+      const celda = `<c r="${String.fromCharCode(65+i)}${n}" s="${estilo}"`;
+      return typeof v === 'number' ? `${celda}><v>${v}</v></c>` :
+        `${celda} t="inlineStr"><is><t xml:space="preserve">${texto(v)}</t></is></c>`;
+    }).join('');
+    return `<row r="${n}" ht="${encabezado || final ? 24 : 18}" customHeight="1">${celdas}</row>`;
+  }
+  const filasXML = [fila(null,1), ...visibles.map((f,i) => fila(f,i+2))];
+  if (resumen) filasXML.push(fila(null,visibles.length+2,true));
+  const estilos = [[0,0,0],[1,2,0],[0,0,164],[0,0,165],[1,2,164]];
+  return zipExcel({
+    '[Content_Types].xml':`<Types xmlns="${ns}/package/2006/content-types">
+      <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+      <Default Extension="xml" ContentType="application/xml"/>
+      <Override PartName="/xl/workbook.xml" ContentType="${mime}sheet.main+xml"/>
+      <Override PartName="/xl/worksheets/sheet1.xml" ContentType="${mime}worksheet+xml"/>
+      <Override PartName="/xl/styles.xml" ContentType="${mime}styles+xml"/></Types>`,
+    '_rels/.rels':relaciones([['officeDocument','xl/workbook.xml']]),
+    'xl/workbook.xml':`<workbook xmlns="${hoja}" xmlns:r="${rel}"><sheets>
+      <sheet name="${resumen ? 'Resumen' : 'Detalle'}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels':relaciones([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),
+    'xl/styles.xml':`<styleSheet xmlns="${hoja}">
+      <numFmts count="2"><numFmt numFmtId="164" formatCode="[h]:mm"/><numFmt numFmtId="165" formatCode="hh:mm"/></numFmts>
+      <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
+      <fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>
+        <fill><patternFill patternType="solid"><fgColor rgb="FF6044D7"/><bgColor indexed="64"/></patternFill></fill></fills>
+      <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+      <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+      <cellXfs count="5">${estilos.map(([font,fill,fmt]) =>
+        `<xf numFmtId="${fmt}" fontId="${font}" fillId="${fill}" borderId="0" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/>`).join('')}</cellXfs>
+      <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+    'xl/worksheets/sheet1.xml':`<worksheet xmlns="${hoja}">
+      <sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>
+        <selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>
+      <cols>${cols.map(([,,ancho],i) => `<col min="${i+1}" max="${i+1}" width="${ancho}" customWidth="1"/>`).join('')}</cols>
+      <sheetData>${filasXML.join('')}</sheetData></worksheet>`
+  });
+}
+$('excel').onclick = () => descargar(libroExcel(), `reporte_${$('desde').value}_${$('hasta').value}.xlsx`);
+
+const fechaActual = document.querySelector('#hoy time');
+const esHoy = () => $('desde').value === fechaActual.dateTime && $('hasta').value === fechaActual.dateTime;
 function actualizarFecha() {
-  const fecha = document.querySelector('#hoy time');
   const ahora = new Date();
-  if (fecha.dateTime === iso(ahora)) return;
-  fecha.dateTime = iso(ahora);
-  fecha.textContent = ahora.toLocaleDateString('es-MX', {day:'numeric', month:'long', year:'numeric'});
-  document.querySelectorAll('#tEmpleados .vacaciones .badge').forEach((b,i) => b.hidden = !deVacaciones(D.empleados[i]));
+  const fecha = iso(ahora);
+  if (fechaActual.dateTime === fecha) return;
+  if (!fechaActual.dateTime || esHoy()) $('desde').value = $('hasta').value = fecha;
+  fechaActual.dateTime = fecha;
+  fechaActual.textContent = ahora.toLocaleDateString('es-MX', {day:'numeric', month:'long', year:'numeric'});
+  $('fechaHoy').textContent = fechaLegible(fecha);
+  $('cargarFestivos').textContent = 'Cargar festivos de México · ' + ahora.getFullYear();
+  document.querySelectorAll('[data-ausencia]').forEach((b,i) => b.innerHTML = insigniaHoy(D.empleados[i]));
+  if (guardado && $('acceso').hidden) {
+    consultarHoy();
+    pendienteReporte = true;
+  }
   revisarFechas();
 }
 actualizarFecha();
 cambiarVista(false);
 const sondeo = setInterval(() => {
   actualizarFecha();
+  if (reintentarHoy && $('acceso').hidden) consultarHoy();
   refrescarEstado();
-}, 60000);
+}, 10000);
+const sondeoEventos = setInterval(consultarEventos, 3000);
 cargar().then(ok => { if (ok) verReporte(); });
 </script>
 </body>

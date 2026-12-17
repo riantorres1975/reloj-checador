@@ -6,9 +6,13 @@ Programa para controlar la asistencia de los empleados con el checador **Steren 
 
 - Un solo `RelojChecador.exe` para Windows, sin instalar nada.
 - Se abre en su propia ventana, sin pestañas ni barra de direcciones. Sigue trabajando en segundo plano y arranca solo al encender la computadora.
-- Descarga las checadas del reloj de forma automática (cada 15 minutos por defecto) y guarda un respaldo diario.
+- Recibe las checadas **en tiempo real**: aparecen en el reporte segundos después de checar. Además descarga todo de forma automática (cada 15 minutos por defecto) como respaldo y guarda un respaldo diario.
 - Horarios con entrada y salida, comida opcional, tolerancia y días laborales. Cada empleado puede tener varios horarios, por ejemplo "Lunes a viernes" y "Sábado".
-- Vacaciones por empleado: los días de vacaciones aparecen como "Vacaciones" y no como falta.
+- Al checar aparece un aviso con nombre, hora y tipo de checada (entrada, comida, salida). Con la ventana minimizada o cerrada sale como notificación de Windows.
+- La pantalla principal muestra el día de hoy: quién ya llegó, quién no ha checado, retardos y ausencias.
+- Vacaciones, permisos, incapacidades y días festivos: esos días no cuentan como falta.
+- Corrección de checadas a mano (agregar una olvidada con nota, o quitar una), horas extra y exportación a Excel (.xlsx) con formato.
+- Contraseña opcional para abrir el programa.
 - Reporte por fechas con entrada, comida, salida, horas trabajadas, retardos, faltas, salidas anticipadas, comida excedida y checadas incompletas. Tiene resumen por empleado, se puede imprimir y exporta a CSV para Excel.
 - Ajusta la hora del reloj con la hora de la computadora.
 
@@ -56,7 +60,7 @@ Requisitos: [Rust](https://rustup.rs) y Node.js. Node.js se usa para `rcedit`, q
 
 ## Notas técnicas
 
-- `src/zk.rs` contiene el protocolo ZKTeco por TCP (puerto 4370): conexión, contraseña de comunicación, usuarios, checadas y hora. El único comando que escribe en el reloj es el ajuste de hora.
+- `src/zk.rs` contiene el protocolo ZKTeco por TCP (puerto 4370): conexión, contraseña de comunicación, usuarios, checadas y hora. El único comando que escribe en el reloj es el ajuste de hora. El tiempo real usa `CMD_REG_EVENT` (500): el reloj avisa cada checada por una conexión que queda abierta.
 - El CLK-960 (firmware 6.60) no informa cuántos registros tiene. Además, entrega las checadas en registros de 22 bytes, después de un bloque de huella. El programa reconoce este formato y también los formatos estándar de 40, 16 y 8 bytes.
 - La ventana es Google Chrome en modo aplicación (`--app`, con perfil propio). Si no hay Chrome se usa Microsoft Edge (viene con Windows) y, si tampoco está, el navegador predeterminado.
 - `src/main.rs` contiene el servidor web local (solo `127.0.0.1`), los datos en JSON y el cálculo del reporte.

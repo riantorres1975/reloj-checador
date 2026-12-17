@@ -20,6 +20,8 @@ const CMD_PREPARE_BUFFER: u16 = 1503;
 const CMD_READ_BUFFER: u16 = 1504;
 const CMD_GET_TIME: u16 = 201;
 const CMD_SET_TIME: u16 = 202;
+const CMD_REG_EVENT: u16 = 500;
+const EF_ATTLOG: u32 = 1;
 const FCT_USER: i32 = 5;
 const MAX_CHUNK: u32 = 0xFFC0;
 
@@ -81,6 +83,19 @@ fn decode_time(b: &[u8]) -> Option<NaiveDateTime> {
     chrono::NaiveDate::from_ymd_opt(t as i32 + 2000, month, day)?.and_hms_opt(hour, min, sec)
 }
 
+/// Aviso de checada en tiempo real: id de texto (24 bytes), estado, tipo y la hora en 6 bytes
+/// (año-2000, mes, día, hora, min, seg) al final. CLK-960 manda 32 bytes.
+// ponytail: only the text-id format (>= 32 bytes); the old 10/12/14-byte numeric-id events are ignored and caught by the regular download.
+fn evento_checada(d: &[u8]) -> Option<(String, NaiveDateTime)> {
+    if d.len() < 32 {
+        return None;
+    }
+    let id = cstr(&d[..24]);
+    let t = &d[26..32];
+    let fecha = chrono::NaiveDate::from_ymd_opt(2000 + t[0] as i32, t[1] as u32, t[2] as u32)?;
+    Some((id, fecha.and_hms_opt(t[3] as u32, t[4] as u32, t[5] as u32)?)).filter(|(id, _)| !id.is_empty())
+}
+
 fn cstr(b: &[u8]) -> String {
     let end = b.iter().position(|&c| c == 0).unwrap_or(b.len());
     String::from_utf8_lossy(&b[..end]).trim().to_string()
@@ -114,6 +129,10 @@ impl Zk {
         self.reply = ((self.reply as u32 + 1) % 65535) as u16;
         buf[2..4].copy_from_slice(&ck.to_le_bytes());
         buf[6..8].copy_from_slice(&self.reply.to_le_bytes());
+        self.write_packet(buf)
+    }
+
+    fn write_packet(&mut self, buf: Vec<u8>) -> R<()> {
         let mut pkt = vec![0x50, 0x50, 0x82, 0x7d];
         pkt.extend((buf.len() as u32).to_le_bytes());
         pkt.extend(buf);
@@ -141,6 +160,36 @@ impl Zk {
     fn cmd(&mut self, cmd: u16, data: &[u8]) -> R<(u16, Vec<u8>)> {
         self.send(cmd, data)?;
         self.recv()
+    }
+
+    /// Tiempo real: el reloj avisa cada checada por esta conexión. Llama `f(id, hora)` por cada una.
+    /// Regresa (con Err) cuando se corta la conexión o pasan `espera` sin avisos; el que llama reconecta.
+    pub fn escuchar(&mut self, espera: Duration, mut f: impl FnMut(String, NaiveDateTime)) -> R<()> {
+        let (c, _) = self.cmd(CMD_REG_EVENT, &EF_ATTLOG.to_le_bytes())?;
+        if c != CMD_ACK_OK {
+            return Err(format!("El checador no acepta tiempo real ({c})"));
+        }
+        self.s.set_read_timeout(Some(espera)).ok();
+        loop {
+            // El aviso trae su propia sesión: se conserva la nuestra para el ACK.
+            let session = self.session;
+            let (cmd, data) = self.recv()?;
+            let rep = self.reply;
+            self.session = session;
+            if cmd != CMD_REG_EVENT {
+                continue;
+            }
+            let mut ack = vec![];
+            for v in [CMD_ACK_OK, 0, self.session, rep] {
+                ack.extend(v.to_le_bytes());
+            }
+            let ck = checksum(&ack);
+            ack[2..4].copy_from_slice(&ck.to_le_bytes());
+            self.write_packet(ack)?;
+            if let Some((id, t)) = evento_checada(&data) {
+                f(id, t);
+            }
+        }
     }
 
     /// Reads a data block; the device either sends it inline or announces a size to read in chunks.
@@ -315,6 +364,16 @@ mod tests {
 
     fn enc(y: u32, mo: u32, d: u32, h: u32, mi: u32, s: u32) -> [u8; 4] {
         ((((((y - 2000) * 12 + mo - 1) * 31 + d - 1) * 24 + h) * 60 + mi) * 60 + s).to_le_bytes()
+    }
+
+    #[test]
+    fn evento_tiempo_real_clk960() {
+        // Aviso real del CLK-960 al checar el ID 1 (2026-12-17 16:29:48).
+        let hex = "3100000009000000a03f000000000000000000000000000001001a0c11101d30";
+        let d: Vec<u8> = (0..hex.len()).step_by(2).map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap()).collect();
+        let (id, t) = evento_checada(&d).unwrap();
+        assert_eq!((id.as_str(), t.to_string().as_str()), ("1", "2026-12-17 16:29:48"));
+        assert!(evento_checada(&d[..12]).is_none());
     }
 
     #[test]

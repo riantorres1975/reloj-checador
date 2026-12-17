@@ -112,3 +112,29 @@
 - **Codex:** sección de vacaciones en la pestaña Empleados, insignia "Vacaciones" en el reporte y columna de vacaciones en el resumen.
 - Se corrigieron los acentos dañados (mojibake) en la primera parte de esta bitácora.
 
+### Versión 1.3.0: tiempo real y ventana maximizada (pedido por el usuario)
+- **Claude:** la ventana se abre maximizada (`--start-maximized`). Verificado.
+- **Claude:** prueba con el reloj: el CLK-960 acepta `CMD_REG_EVENT` (500) y avisa cada checada al instante (aviso de 32 bytes: id de texto, estado, tipo y hora en 6 bytes). Se recibieron 4 checadas de prueba del ID 1.
+- **Claude:** `zk.rs` `escuchar()` y `evento_checada()`; hilo `tiempo_real` en `main.rs` que se queda conectado, guarda cada checada al momento y reconecta si se corta (o tras 5 min sin avisos). La descarga automática sigue como respaldo. `estado.tiempo_real` indica si está conectado. Prueba `evento_tiempo_real_clk960` con los bytes reales del reloj.
+- **Codex:** indicador "En tiempo real" en la barra de estado; la pantalla consulta cada 10 s y recarga el reporte cuando llega una checada nueva.
+- **Claude (backend de mejoras pedidas por el usuario):**
+  - **Aviso al checar:** cada checada en tiempo real genera un evento con nombre, hora, tipo (Entrada, Salida a comer, Regreso de comida, Salida, Checada extra, Checada repetida) e incidencias del día. Nuevo `GET /api/eventos?desde=N`.
+  - **Días festivos** (`festivos`): ese día nadie tiene falta ("Festivo: nombre").
+  - **Permisos e incapacidades:** las ausencias del empleado tienen `tipo` (Vacaciones, Permiso, Incapacidad) y `nota`. Los datos de la versión 1.2 se leen como "Vacaciones".
+  - **Checadas a mano:** `POST /api/checada` agrega una checada olvidada (con nota) o quita una. Las quitadas del reloj se guardan en `ignoradas` para que no regresen en la siguiente descarga. El día lleva la incidencia "Checada manual".
+  - **Horas extra:** minutos después de la salida cuando pasan de la tolerancia (`extra`), o todo el tiempo en día no laboral.
+  - **"Sin checar":** día laboral de hoy sin checadas (no es falta).
+  - **Contraseña** opcional (`POST /api/clave`); con contraseña, las consultas a `/api/*` requieren el encabezado `X-Clave`.
+  - Prueba nueva `festivo_manuales_y_aviso`; 8 de 8 pruebas pasan.
+- **Codex:** aviso tipo notificación al checar, festivos, permisos, edición de checadas, horas extra, Excel con formato, panel "Hoy" y pantalla de contraseña.
+- **Claude, notificación de Windows:** cuando la ventana está minimizada, en segundo plano o cerrada, cada checada muestra una notificación de Windows con el ícono del programa (notificación nativa de Windows (WinRT vía PowerShell, registrada como "Reloj Checador"; el texto va en variables de entorno y se escapa como XML)). Si la ventana está a la vista, solo sale el aviso de la pantalla (`/api/eventos?visible=1`).
+- **Claude, revisión del horario con comida (pedida por el usuario):** con datos reales se vio que las checadas se asignaban solo por orden. Con 3 checadas en un día en curso (entrada, salida a comer, regreso), el regreso se tomaba como salida y marcaba "Salida anticipada". Ahora:
+  - Cada checada va al momento del horario más cercano (entrada, salida a comer, regreso, salida), respetando el orden.
+  - La primera checada siempre es la entrada, aunque llegue tarde.
+  - Si alguien olvida una checada, las demás no se recorren.
+  - Hoy, sin salida todavía, no se marca "incompletas" ni "salida anticipada".
+  - El aviso al checar usa la misma asignación.
+  - Pruebas con los casos reales; 8 de 8 pasan.
+- **Codex, pantalla principal en "Hoy" (pedido por el usuario):** al abrir, el reporte muestra el día de hoy (botón "Hoy" antes de "Esta semana"). Primero salen quienes ya checaron, ordenados por hora de entrada, y luego "Sin checar" y las ausencias. A medianoche cambia solo al nuevo día. Las demás opciones siguen igual.
+- Verificado: notificación de Windows con la ventana minimizada (confirmado por el usuario), versión 1.3.0 instalada y conectada en tiempo real.
+
