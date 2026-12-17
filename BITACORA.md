@@ -1,0 +1,107 @@
+﻿# BitÃ¡cora de cambios â€” Reloj Checador
+
+## 2026-12-17
+
+- **Inicio del proyecto.** Programa en Rust, multiplataforma (Windows / Mac / Linux), para el checador Steren CLK-960 (IP 192.168.68.101, puerto 4370).
+- Se verificÃ³ que el checador responde en el puerto 4370, que es el protocolo ZKTeco.
+- **`src/zk.rs`** (Claude): conexiÃ³n directa al checador con el protocolo ZKTeco. Lee los usuarios y las checadas. Soporta contraseÃ±a de comunicaciÃ³n. No requiere la licencia de Steren.
+- **`src/main.rs`** (Claude):
+  - Servidor web local en http://localhost:8080 que abre el navegador solo.
+  - Datos guardados en `checador.json`, junto al ejecutable. Se escribe de forma segura para que el archivo no se corrompa.
+  - Horarios con entrada y salida, comida opcional (salida y regreso), tolerancia y dÃ­as laborales.
+  - Reporte por rango de fechas con entrada, comida, salida, horas trabajadas, retardos, faltas, salida anticipada, comida excedida y checadas incompletas o dobles.
+  - Pruebas unitarias del cÃ¡lculo del reporte.
+- **`src/index.html`** (Claude, versiÃ³n inicial): pestaÃ±as Reporte, Empleados, Horarios y Checador, mÃ¡s exportaciÃ³n a CSV para Excel.
+- Rust instalado (rustup, toolchain `stable-x86_64-pc-windows-gnu` 1.100.1).
+- **CorrecciÃ³n (Claude):** la compilaciÃ³n fallaba por falta de `dlltool` en la funciÃ³n de reloj de `chrono`. Se quitÃ³ esa funciÃ³n. Ahora la fecha de "hoy" la manda el navegador (`/api/reporte?...&hoy=`).
+- `cargo test`: 2 de 2 pruebas pasan.
+- **Interfaz grÃ¡fica (Codex), terminada.** Cambios en `src/index.html`:
+  - DiseÃ±o moderno y adaptable al celular.
+  - Filtro por empleado.
+  - Resumen arriba del reporte: asistencias, retardos, faltas y horas.
+  - Indicador mientras sincroniza.
+  - Aviso de cambios sin guardar.
+  - Formularios accesibles.
+  - El CSV exporta solo lo que estÃ¡ filtrado.
+  - Sin dependencias externas.
+  - Codex la probÃ³ en Chrome con datos simulados.
+- **CorrecciÃ³n (Claude):** la interfaz ahora envÃ­a `hoy` en `/api/reporte`.
+- **Pruebas de funcionamiento** con el checador real asignadas a un agente: terminadas (resultado abajo). Solo lectura, sin modificar nada del reloj.
+
+### Resultado de las pruebas con el checador real (agente de pruebas)
+- ConexiÃ³n exitosa con el CLK-960 (firmware Ver 6.60, plataforma AK3750WIFI_TFT) en unos 1.2 s.
+- Se leyeron los **6 empleados** con nombre e ID correctos. Al sincronizar dos veces no se duplica nada.
+- **No hay checadas en el reloj**: el registro de asistencias aparece vacÃ­o. Al principio el reloj anunciÃ³ unos 10 KB y minutos despuÃ©s estaba vacÃ­o. Hay que confirmar si otro programa (por ejemplo, el de Steren) estÃ¡ descargando y borrando las checadas.
+- Errores con mensajes claros. Si la IP no responde, el aviso llega en 5 s.
+- **Correcciones del agente:**
+  - `zk.rs`: el firmware no reporta cuÃ¡ntos registros tiene; ahora el tamaÃ±o de cada registro se detecta solo.
+  - Checadas de 8 bytes: el nÃºmero interno se traduce al ID del empleado.
+  - `main.rs`: acentos daÃ±ados en los mensajes.
+  - `main.rs`: acepta `checador.json` con BOM.
+  - `main.rs`: las respuestas se envÃ­an con charset utf-8.
+  - Prueba nueva en `zk.rs`.
+- **Correcciones (Claude), a partir de lo que encontrÃ³ el agente:**
+  - El reporte acepta un rango mÃ¡ximo de 1 aÃ±o.
+  - Si no se checÃ³ la comida, se descuenta la comida del horario en las horas trabajadas.
+  - No se puede guardar un horario con la comida a medias.
+- `cargo test`: 3 de 3 pruebas pasan. Ejecutable final en `target\release\reloj-checador.exe`.
+
+### Reloj restaurado de fÃ¡brica (pedido por el usuario)
+- Respaldo previo de los 6 empleados (ID y nombre) en `respaldo_reloj_2026-12-17.json`. No habÃ­a checadas. **Las huellas no se pudieron respaldar** con este firmware.
+- Borrado por red (comandos ZKTeco CLEAR_DATA y CLEAR_ATTLOG), no desde el menÃº, para que el reloj conserve su IP 192.168.68.101.
+- Verificado: el reloj quedÃ³ con 0 empleados y 0 checadas, reactivado, y su hora es correcta. Ya no tiene administrador, asÃ­ que el menÃº queda abierto.
+- Los nombres de los empleados se conservan en `checador.json` (lista vaciada para la verificaciÃ³n; se recuperan con el respaldo).
+
+
+### Primera descarga después del registro de empleados
+- **Problema:** "Formato de checadas desconocido (1692 bytes)". Al analizar los datos crudos se vio que no eran checadas sino una **plantilla de huella** (firma "SS21").
+- **Causa:** con el registro de asistencias vacío, el firmware 6.60 del CLK-960 devuelve la última huella en lugar de una lista vacía. Esto también explica los "10 KB que desaparecían" en las pruebas anteriores.
+- **Corrección (Claude), `src/zk.rs`:** si los datos son una plantilla de huella, se toma como "sin checadas".
+- **Resultado:** la descarga funciona; hay 0 checadas porque nadie ha checado todavía. Según el reloj, solo hay 1 empleado registrado.
+- **Pendiente:** confirmar el formato de checadas reales cuando alguien cheque.
+
+### Primeras checadas reales leídas
+- El usuario registró solo su empleado (ID 1) para pruebas y quitó a un empleado que ya no trabaja.
+- **Hallazgo:** el CLK-960 manda las checadas al final de los datos, después del bloque de la huella, en registros de **22 bytes**: uid en los bytes 0-1, ID en texto, tipo de verificación en el byte 12 y hora en los bytes 13-16. La corrección anterior ("si hay huella, no hay checadas") las descartaba.
+- **Corrección (Claude), `src/zk.rs`:** nueva función `clk960()` que lee esos registros desde el final de los datos. Prueba nueva `checadas_clk960` con los bytes reales del reloj.
+- **Verificado con el reloj:** se descargaron 2 checadas, del empleado de prueba (ID 1) a las 12:15:37 y 12:22:19, y el reporte las muestra. `cargo test`: 4 de 4 pruebas pasan.
+
+### Varios horarios por empleado (pedido por el usuario)
+- **Necesidad:** horario de lunes a viernes de 9 a 14 y de 16 a 19, y los sábados de 9 a 15.
+- **Cambio (Claude), `src/main.rs`:** el empleado ahora tiene `horarios` (una lista) en lugar de un solo `horario`. Cada día se usa el horario que incluye ese día de la semana. Los datos guardados con el formato anterior se siguen leyendo.
+- Prueba nueva `varios_horarios_por_empleado` con este horario real. `cargo test`: 5 de 5 pruebas pasan.
+- **Interfaz** asignada a Codex: elegir varios horarios por empleado. En curso.
+- **Interfaz (Codex), terminada:** casillas para elegir varios horarios por empleado, advertencia si dos horarios comparten un día, al borrar un horario se quita de los empleados, y texto de ayuda para el sábado. Codex la probó en Chromium con datos simulados.
+- **Correcciones (Claude):**
+  - Al abrir el programa, el formato anterior (un solo `horario`) se convierte a la lista `horarios`, para que la pantalla lo muestre.
+  - Horas negativas: con una jornada corta se descontaban 2 h de comida y salía "-1:-53". Ahora la comida del horario solo se descuenta si las checadas cubren el horario de comida, y las horas nunca bajan de 0. Se agregó un caso a la prueba.
+- **Configurado (Claude):** horarios "Lunes a viernes" (09:00-14:00 / 16:00-19:00, L-V) y "Sábado" (09:00-15:00), los dos asignados al empleado de prueba (ID 1).
+- Apareció un empleado nuevo desde el reloj con el ID 2. En el programa ya existía la misma persona con el ID 02, que es otro ID; el usuario debe dejar solo uno.
+
+### Versión 1.0.0: ejecutable para Windows (pedido por el usuario)
+- **Programa (Claude):**
+  - Corre sin ventana negra.
+  - Se registra para arrancar con Windows en `HKCU\...\Run` con `--oculto`, sin abrir el navegador.
+  - Una sola instancia: si ya está abierto, al volver a abrirlo solo se abre la página.
+  - Descarga automática cada 15 minutos, configurable.
+  - Respaldo diario en `respaldos/`; se conservan 30.
+  - Si `checador.json` se daña, se aparta y se recupera el último respaldo.
+  - Consultar y ajustar la hora del reloj (`CMD_GET_TIME` y `CMD_SET_TIME`; es el único comando que escribe en el reloj).
+  - Botón para cerrar el programa.
+  - La descarga ya no bloquea la pantalla mientras espera la red.
+- **Corrección (Claude):** justo después de otra sesión, el CLK-960 a veces contesta la hora vacía. Ahora se reintenta (3 intentos). Verificado 4 de 4 veces con el reloj.
+- **Interfaz (Codex):**
+  - Estado de la última descarga y alertas de conexión.
+  - Pestaña Checador con descarga automática, inicio con Windows, hora del reloj, versión y cierre.
+  - Reporte con resumen por empleado, rangos rápidos (semana, quincena, mes), impresión y CSV de la vista activa.
+- **Ícono (Codex):** reloj en los colores del logo The Full Party (`assets/icono.ico`, `icono.png` y `favicon.png`). Aparece en el `.exe`, en la pestaña del navegador y en el encabezado.
+- **`build.ps1` (Claude):** pruebas, compilación y `dist\RelojChecador.exe` con ícono y datos de la empresa (vía `rcedit`).
+- **Instalado:** `Documentos\Reloj Checador\RelojChecador.exe`, con acceso directo en el escritorio y arranque con Windows. Se conservan los datos existentes.
+- **README** con capturas hechas con datos de ejemplo inventados. Se quitó la compilación para macOS y Linux: será solo para Windows.
+- `cargo test`: 6 de 6 pruebas pasan.
+- **GitHub:** repositorio privado https://github.com/riantorres1975/reloj-checador con el release v1.0.0 (RelojChecador.exe). No se suben los datos de empleados ni los respaldos.
+
+### Versión 1.1.0: ventana propia y repositorio público (pedido por el usuario)
+- **Claude:** el programa se abre en su propia ventana, que es Edge en modo aplicación (`--app`, perfil en `%LOCALAPPDATA%\RelojChecador\ventana`), sin pestañas ni barra de direcciones. Al cerrar la ventana sigue descargando en segundo plano. Si no hay Edge, usa el navegador predeterminado. Verificado: abre la ventana "Reloj Checador".
+- Se eligió esto en lugar de un WebView embebido (wry/WebView2) porque este último necesita `dlltool` o MSVC para compilar.
+- Se quitaron los nombres de empleados de la bitácora y se reescribió el historial de git antes de hacer público el repositorio.

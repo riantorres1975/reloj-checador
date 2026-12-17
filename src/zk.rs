@@ -1,0 +1,362 @@
+//! Minimal ZKTeco TCP protocol (port 4370). Steren CLK-960 is a ZKTeco OEM.
+//! ponytail: only what we need — connect, read users, read attendance logs.
+use chrono::{Datelike, NaiveDateTime};
+use std::io::{Read, Write};
+use std::net::TcpStream;
+use std::time::Duration;
+
+const CMD_CONNECT: u16 = 1000;
+const CMD_EXIT: u16 = 1001;
+const CMD_ACK_OK: u16 = 2000;
+const CMD_ACK_UNAUTH: u16 = 2005;
+const CMD_AUTH: u16 = 1102;
+const CMD_GET_FREE_SIZES: u16 = 50;
+const CMD_USERTEMP_RRQ: u16 = 9;
+const CMD_ATTLOG_RRQ: u16 = 13;
+const CMD_PREPARE_DATA: u16 = 1500;
+const CMD_DATA: u16 = 1501;
+const CMD_FREE_DATA: u16 = 1502;
+const CMD_PREPARE_BUFFER: u16 = 1503;
+const CMD_READ_BUFFER: u16 = 1504;
+const CMD_GET_TIME: u16 = 201;
+const CMD_SET_TIME: u16 = 202;
+const FCT_USER: i32 = 5;
+const MAX_CHUNK: u32 = 0xFFC0;
+
+pub struct Zk {
+    s: TcpStream,
+    session: u16,
+    reply: u16,
+}
+
+pub struct User {
+    pub uid: u16,
+    pub user_id: String,
+    pub name: String,
+}
+
+type R<T> = Result<T, String>;
+
+fn checksum(p: &[u8]) -> u16 {
+    // Same arithmetic as the reference implementation (pyzk).
+    let max = 65535i64;
+    let mut c: i64 = 0;
+    for w in p.chunks(2) {
+        c += if w.len() == 2 { u16::from_le_bytes([w[0], w[1]]) as i64 } else { w[0] as i64 };
+        if c > max {
+            c -= max;
+        }
+    }
+    while c > max {
+        c -= max;
+    }
+    c = !c;
+    while c < 0 {
+        c += max;
+    }
+    c as u16
+}
+
+fn make_commkey(key: u32, session: u16) -> [u8; 4] {
+    let k = key.reverse_bits().wrapping_add(session as u32).to_le_bytes();
+    let k = [k[0] ^ b'Z', k[1] ^ b'K', k[2] ^ b'S', k[3] ^ b'O'];
+    let k = [k[2], k[3], k[0], k[1]];
+    let b = 50u8;
+    [k[0] ^ b, k[1] ^ b, b, k[3] ^ b]
+}
+
+fn encode_time(t: NaiveDateTime) -> u32 {
+    use chrono::Timelike;
+    let days = ((t.year() as u32 % 100) * 12 + t.month0()) * 31 + t.day0();
+    days * 86400 + t.num_seconds_from_midnight()
+}
+
+fn decode_time(b: &[u8]) -> Option<NaiveDateTime> {
+    let mut t = u32::from_le_bytes(b[..4].try_into().ok()?);
+    let sec = t % 60; t /= 60;
+    let min = t % 60; t /= 60;
+    let hour = t % 24; t /= 24;
+    let day = t % 31 + 1; t /= 31;
+    let month = t % 12 + 1; t /= 12;
+    chrono::NaiveDate::from_ymd_opt(t as i32 + 2000, month, day)?.and_hms_opt(hour, min, sec)
+}
+
+fn cstr(b: &[u8]) -> String {
+    let end = b.iter().position(|&c| c == 0).unwrap_or(b.len());
+    String::from_utf8_lossy(&b[..end]).trim().to_string()
+}
+
+impl Zk {
+    pub fn connect(ip: &str, port: u16, password: u32) -> R<Zk> {
+        let addr = format!("{ip}:{port}").parse().map_err(|e| format!("IP inválida: {e}"))?;
+        let s = TcpStream::connect_timeout(&addr, Duration::from_secs(5)).map_err(|e| format!("No conecta con el checador: {e}"))?;
+        s.set_read_timeout(Some(Duration::from_secs(15))).ok();
+        let mut zk = Zk { s, session: 0, reply: 65534 };
+        let (cmd, _) = zk.cmd(CMD_CONNECT, &[])?;
+        if cmd == CMD_ACK_UNAUTH {
+            let (cmd, _) = zk.cmd(CMD_AUTH, &make_commkey(password, zk.session))?;
+            if cmd != CMD_ACK_OK {
+                return Err("Contraseña de comunicación incorrecta".into());
+            }
+        } else if cmd != CMD_ACK_OK {
+            return Err(format!("El checador rechazó la conexión ({cmd})"));
+        }
+        Ok(zk)
+    }
+
+    fn send(&mut self, cmd: u16, data: &[u8]) -> R<()> {
+        let mut buf = Vec::with_capacity(8 + data.len());
+        for v in [cmd, 0, self.session, self.reply] {
+            buf.extend(v.to_le_bytes());
+        }
+        buf.extend(data);
+        let ck = checksum(&buf);
+        self.reply = ((self.reply as u32 + 1) % 65535) as u16;
+        buf[2..4].copy_from_slice(&ck.to_le_bytes());
+        buf[6..8].copy_from_slice(&self.reply.to_le_bytes());
+        let mut pkt = vec![0x50, 0x50, 0x82, 0x7d];
+        pkt.extend((buf.len() as u32).to_le_bytes());
+        pkt.extend(buf);
+        self.s.write_all(&pkt).map_err(|e| e.to_string())
+    }
+
+    fn recv(&mut self) -> R<(u16, Vec<u8>)> {
+        let mut h = [0u8; 8];
+        self.s.read_exact(&mut h).map_err(|e| format!("Sin respuesta del checador: {e}"))?;
+        if h[..4] != [0x50, 0x50, 0x82, 0x7d] {
+            return Err("Respuesta inválida del checador".into());
+        }
+        let len = u32::from_le_bytes(h[4..8].try_into().unwrap()) as usize;
+        let mut b = vec![0u8; len];
+        self.s.read_exact(&mut b).map_err(|e| e.to_string())?;
+        if len < 8 {
+            return Err("Paquete corto".into());
+        }
+        let cmd = u16::from_le_bytes([b[0], b[1]]);
+        self.session = u16::from_le_bytes([b[4], b[5]]);
+        self.reply = u16::from_le_bytes([b[6], b[7]]);
+        Ok((cmd, b[8..].to_vec()))
+    }
+
+    fn cmd(&mut self, cmd: u16, data: &[u8]) -> R<(u16, Vec<u8>)> {
+        self.send(cmd, data)?;
+        self.recv()
+    }
+
+    /// Reads a data block; the device either sends it inline or announces a size to read in chunks.
+    fn read_buffer(&mut self, command: u16, fct: i32) -> R<Vec<u8>> {
+        let mut req = vec![1u8];
+        req.extend((command as i16).to_le_bytes());
+        req.extend(fct.to_le_bytes());
+        req.extend(0i32.to_le_bytes());
+        let (cmd, data) = self.cmd(CMD_PREPARE_BUFFER, &req)?;
+        if cmd == CMD_DATA {
+            return Ok(data);
+        }
+        if data.len() < 5 {
+            return Err(format!("Respuesta inesperada ({cmd})"));
+        }
+        let size = u32::from_le_bytes(data[1..5].try_into().unwrap());
+        let mut out = Vec::with_capacity(size as usize);
+        let mut start = 0;
+        while start < size {
+            let n = MAX_CHUNK.min(size - start);
+            let mut req = (start as i32).to_le_bytes().to_vec();
+            req.extend((n as i32).to_le_bytes());
+            let (cmd, data) = self.cmd(CMD_READ_BUFFER, &req)?;
+            match cmd {
+                CMD_DATA => out.extend(data),
+                CMD_PREPARE_DATA => loop {
+                    let (cmd, data) = self.recv()?;
+                    match cmd {
+                        CMD_DATA => out.extend(data),
+                        CMD_ACK_OK => break,
+                        c => return Err(format!("Respuesta inesperada ({c})")),
+                    }
+                },
+                c => return Err(format!("Respuesta inesperada ({c})")),
+            }
+            start += n;
+        }
+        self.cmd(CMD_FREE_DATA, &[])?;
+        Ok(out)
+    }
+
+    /// (users, attendance records) counts, or (0, 0) if the firmware doesn't report them (CLK-960 answers 4 zero bytes).
+    fn sizes(&mut self) -> R<(usize, usize)> {
+        let (_, d) = self.cmd(CMD_GET_FREE_SIZES, &[])?;
+        if d.len() < 80 {
+            return Ok((0, 0));
+        }
+        let f = |i: usize| i32::from_le_bytes(d[i * 4..i * 4 + 4].try_into().unwrap()).max(0) as usize;
+        Ok((f(4), f(8)))
+    }
+
+    pub fn time(&mut self) -> R<NaiveDateTime> {
+        // CLK-960: right after another session it sometimes answers ACK with no data; asking again works.
+        for _ in 0..3 {
+            let (_, d) = self.cmd(CMD_GET_TIME, &[])?;
+            if let Some(t) = d.get(..4).and_then(decode_time) {
+                return Ok(t);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(300));
+        }
+        Err("No se pudo leer la hora del checador; intente de nuevo".into())
+    }
+
+    /// The only write command: sets the device clock (clocks drift a few minutes a month).
+    pub fn set_time(&mut self, t: NaiveDateTime) -> R<()> {
+        let (cmd, _) = self.cmd(CMD_SET_TIME, &encode_time(t).to_le_bytes())?;
+        if cmd != CMD_ACK_OK {
+            return Err(format!("El checador no aceptó la hora ({cmd})"));
+        }
+        Ok(())
+    }
+
+    pub fn users(&mut self) -> R<Vec<User>> {
+        let (count, _) = self.sizes()?;
+        let d = self.read_buffer(CMD_USERTEMP_RRQ, FCT_USER)?;
+        if d.len() <= 4 {
+            return Ok(vec![]);
+        }
+        let d = &d[4..];
+        let size = record_size(d, count, &[72, 28], |u, s| s == 28 || texto(&u[48..72]))
+            .ok_or_else(|| format!("Formato de usuarios desconocido ({} bytes)", d.len()))?;
+        Ok(d.chunks_exact(size).map(|u| {
+            let uid = u16::from_le_bytes([u[0], u[1]]);
+            match size {
+                72 => User { uid, name: cstr(&u[11..35]), user_id: cstr(&u[48..72]) },
+                _ => User { uid, name: cstr(&u[8..16]), user_id: u32::from_le_bytes(u[24..28].try_into().unwrap()).to_string() },
+            }
+        }).collect())
+    }
+
+    /// `users` maps the internal uid to the user id for firmwares with 8-byte records.
+    pub fn attendance(&mut self, users: &[User]) -> R<Vec<(String, NaiveDateTime)>> {
+        let (_, count) = self.sizes()?;
+        let d = self.read_buffer(CMD_ATTLOG_RRQ, 0)?;
+        if d.len() <= 4 {
+            return Ok(vec![]);
+        }
+        let d = &d[4..];
+        let size = record_size(d, count, &[40, 16, 8], |r, s| match s {
+            40 => texto(&r[2..26]) && fecha_ok(&r[27..31]),
+            16 => fecha_ok(&r[4..8]),
+            _ => fecha_ok(&r[3..7]),
+        });
+        let Some(size) = size else {
+            if d.len() > 12 && &d[8..12] == b"SS21" {
+                return Ok(clk960(d, users));
+            }
+            return Err(format!("Formato de checadas desconocido ({} bytes)", d.len()));
+        };
+        Ok(d.chunks_exact(size).filter_map(|r| match size {
+            40 => Some((cstr(&r[2..26]), decode_time(&r[27..31])?)),
+            16 => Some((u32::from_le_bytes(r[..4].try_into().ok()?).to_string(), decode_time(&r[4..8])?)),
+            _ => {
+                let uid = u16::from_le_bytes([r[0], r[1]]);
+                let id = users.iter().find(|u| u.uid == uid).map_or(uid.to_string(), |u| u.user_id.clone());
+                Some((id, decode_time(&r[3..7])?))
+            }
+        }).collect())
+    }
+}
+
+/// CLK-960 fw 6.60: the attendance buffer is a fingerprint-template block ("SS21") followed by
+/// 22-byte records at the end: uid u16, user id text, verify u8 @12, time u32 @13, 5 bytes zero.
+/// Walk back from the end while records are valid. An empty log = template block only.
+// ponytail: layout reverse-engineered from one device; if a record ever fails validation the scan stops early.
+fn clk960(d: &[u8], users: &[User]) -> Vec<(String, NaiveDateTime)> {
+    let mut out = vec![];
+    let mut end = d.len();
+    while end >= 22 {
+        let r = &d[end - 22..end];
+        let uid = u16::from_le_bytes([r[0], r[1]]);
+        let Some(t) = decode_time(&r[13..17]).filter(|t| (2020..2100).contains(&t.year())) else { break };
+        let id = match users.iter().find(|u| u.uid == uid) {
+            Some(u) => u.user_id.clone(),
+            None if texto(&r[2..12]) => cstr(&r[2..12]),
+            None => break,
+        };
+        out.push((id, t));
+        end -= 22;
+    }
+    out.reverse();
+    out
+}
+
+/// Record size: the device's count when it reports one, else the first candidate that fits and parses.
+fn record_size(d: &[u8], count: usize, cands: &[usize], ok: impl Fn(&[u8], usize) -> bool) -> Option<usize> {
+    if count > 0 && d.len() % count == 0 && cands.contains(&(d.len() / count)) {
+        return Some(d.len() / count);
+    }
+    cands.iter().copied().find(|&s| d.len() % s == 0 && d.chunks_exact(s).all(|r| ok(r, s)))
+}
+
+/// Non-empty printable ASCII up to the first NUL.
+fn texto(b: &[u8]) -> bool {
+    let t = &b[..b.iter().position(|&c| c == 0).unwrap_or(b.len())];
+    !t.is_empty() && t.iter().all(|c| c.is_ascii_graphic() || *c == b' ')
+}
+
+fn fecha_ok(b: &[u8]) -> bool {
+    decode_time(b).map_or(false, |t| t.year() < 2100)
+}
+
+impl Drop for Zk {
+    fn drop(&mut self) {
+        let _ = self.send(CMD_EXIT, &[]);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn enc(y: u32, mo: u32, d: u32, h: u32, mi: u32, s: u32) -> [u8; 4] {
+        ((((((y - 2000) * 12 + mo - 1) * 31 + d - 1) * 24 + h) * 60 + mi) * 60 + s).to_le_bytes()
+    }
+
+    #[test]
+    fn hora_ida_y_vuelta() {
+        let t = NaiveDateTime::parse_from_str("2026-12-17 12:22:19", "%Y-%m-%d %H:%M:%S").unwrap();
+        assert_eq!(encode_time(t), 0x33a6817b); // same bytes the device sent for that punch
+        assert_eq!(decode_time(&encode_time(t).to_le_bytes()), Some(t));
+    }
+
+    #[test]
+    fn checadas_clk960() {
+        // Real bytes from the device (template header, padding, 2 records), after the 4-byte size.
+        let hex = |s: &str| s.split(' ').map(|b| u8::from_str_radix(b, 16).unwrap()).collect::<Vec<u8>>();
+        let mut d = hex("66 04 01 00 00 01 4d 23 53 53 32 31");
+        d.resize(1670, 0);
+        d.extend(hex("01 00 31 00 00 00 09 00 00 00 a0 00 01 e9 7f a6 33 00 00 00 00 00"));
+        d.extend(hex("01 00 31 00 00 00 09 00 00 00 a0 00 01 7b 81 a6 33 00 00 00 00 00"));
+        let users = [User { uid: 1, user_id: "1".into(), name: "Jose".into() }];
+        let r: Vec<String> = clk960(&d, &users).iter().map(|(id, t)| format!("{id} {t}")).collect();
+        assert_eq!(r, ["1 2026-12-17 12:15:37", "1 2026-12-17 12:22:19"]);
+        d.truncate(1670); // empty log: template only
+        assert!(clk960(&d, &users).is_empty());
+    }
+
+    #[test]
+    fn detecta_tamano_de_checadas() {
+        // Dos registros de 40 bytes (80 bytes también es múltiplo de 16 y 8: debe elegir 40).
+        let mut d = vec![];
+        for id in [b"02", b"05"] {
+            let mut r = [0u8; 40];
+            r[2..4].copy_from_slice(id);
+            r[27..31].copy_from_slice(&enc(2026, 12, 16, 8, 3, 0));
+            d.extend(r);
+        }
+        let ok = |r: &[u8], s: usize| match s {
+            40 => texto(&r[2..26]) && fecha_ok(&r[27..31]),
+            16 => fecha_ok(&r[4..8]),
+            _ => fecha_ok(&r[3..7]),
+        };
+        assert_eq!(record_size(&d, 0, &[40, 16, 8], ok), Some(40));
+        assert_eq!(decode_time(&d[27..31]).unwrap().to_string(), "2026-12-16 08:03:00");
+        assert_eq!(record_size(&d, 2, &[40, 16, 8], ok), Some(40));
+        assert_eq!(record_size(&d[..30], 0, &[40, 16, 8], ok), None);
+    }
+}

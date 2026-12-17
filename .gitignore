@@ -1,0 +1,11 @@
+/target
+# Datos reales de empleados y checadas: nunca al repositorio
+checador.json
+checador.tmp
+*.danado-*.json
+respaldos/
+respaldo_reloj_*.json
+*.bin
+/dist
+/.herramientas
+debug.log
