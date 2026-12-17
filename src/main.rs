@@ -79,9 +79,23 @@ struct Empleado {
     /// Formato anterior (un solo horario); se lee para no perder datos viejos.
     #[serde(default, skip_serializing)]
     horario: Option<u32>,
+    /// Periodos de vacaciones (fechas "YYYY-MM-DD", ambos días incluidos).
+    #[serde(default)]
+    vacaciones: Vec<Vacacion>,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+struct Vacacion {
+    desde: String,
+    hasta: String,
 }
 
 impl Empleado {
+    fn de_vacaciones(&self, fecha: NaiveDate) -> bool {
+        let f = fecha.to_string(); // "YYYY-MM-DD" se compara bien como texto
+        self.vacaciones.iter().any(|v| v.desde <= f && f <= v.hasta)
+    }
+
     fn horario_del_dia<'a>(&self, todos: &'a [Horario], fecha: NaiveDate) -> Option<&'a Horario> {
         let dia = fecha.weekday().number_from_monday();
         let mios: Vec<&Horario> = self.horarios.iter().chain(&self.horario).filter_map(|id| todos.iter().find(|h| h.id == *id)).collect();
@@ -194,7 +208,7 @@ struct Fila {
 
 /// One report row for an employee on a day. `p` = that day's punches, sorted.
 // ponytail: punches are assigned by order on the same calendar day; night shifts that cross midnight need pairing logic.
-fn calcular_dia(fecha: NaiveDate, p: &[NaiveDateTime], h: Option<&Horario>, hoy: NaiveDate) -> Option<Fila> {
+fn calcular_dia(fecha: NaiveDate, p: &[NaiveDateTime], h: Option<&Horario>, hoy: NaiveDate, vacaciones: bool) -> Option<Fila> {
     // Drop double-taps (same person checking twice within 2 minutes).
     let mut c: Vec<NaiveDateTime> = vec![];
     for &t in p {
@@ -207,6 +221,10 @@ fn calcular_dia(fecha: NaiveDate, p: &[NaiveDateTime], h: Option<&Horario>, hoy:
     let mut inc: Vec<String> = vec![];
 
     if c.is_empty() {
+        if laboral && vacaciones {
+            f.incidencias = "Vacaciones".into();
+            return Some(f);
+        }
         if laboral && fecha < hoy {
             f.incidencias = "Falta".into();
             return Some(f);
@@ -283,7 +301,7 @@ fn reporte(db: &Db, desde: NaiveDate, hasta: NaiveDate, hoy: NaiveDate) -> Vec<F
                 .range((e.id.clone(), dia.clone())..(e.id.clone(), format!("{dia} 99")))
                 .filter_map(|(_, t)| NaiveDateTime::parse_from_str(t, FMT).ok())
                 .collect();
-            if let Some(mut f) = calcular_dia(d, &p, e.horario_del_dia(&db.horarios, d), hoy) {
+            if let Some(mut f) = calcular_dia(d, &p, e.horario_del_dia(&db.horarios, d), hoy, e.de_vacaciones(d)) {
                 f.empleado = e.id.clone();
                 f.nombre = e.nombre.clone();
                 filas.push(f);
@@ -326,7 +344,7 @@ fn combinar(db: &mut Db, usuarios: Vec<zk::User>, registros: Vec<(String, NaiveD
     for u in usuarios {
         if !db.empleados.iter().any(|e| e.id == u.user_id) {
             let nombre = if u.name.is_empty() { format!("Empleado {}", u.user_id) } else { u.name };
-            db.empleados.push(Empleado { id: u.user_id, nombre, horarios: vec![], horario: None });
+            db.empleados.push(Empleado { id: u.user_id, nombre, horarios: vec![], horario: None, vacaciones: vec![] });
             nuevos_emp += 1;
         }
     }
@@ -388,6 +406,14 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
                     return Err(format!("Horario '{}': llene salida y regreso de comida, o deje ambos vacíos", h.nombre));
                 }
             }
+            for e in &i.empleados {
+                for v in &e.vacaciones {
+                    let ok = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").is_ok();
+                    if !ok(&v.desde) || !ok(&v.hasta) || v.desde > v.hasta {
+                        return Err(format!("Vacaciones de '{}': fechas inválidas o 'desde' después de 'hasta'", e.nombre));
+                    }
+                }
+            }
             let cambio_inicio = db.config.iniciar_con_windows != i.config.iniciar_con_windows;
             (db.config, db.horarios, db.empleados) = (i.config, i.horarios, i.empleados);
             guardar(&db)?;
@@ -418,19 +444,25 @@ fn comando(programa: &str) -> std::process::Command {
     c
 }
 
-/// Abre el programa en su propia ventana (Edge en modo aplicación: sin pestañas ni barra de
-/// direcciones, con perfil aparte). Si no hay Edge, usa el navegador predeterminado.
-// ponytail: Edge --app instead of an embedded WebView (wry/WebView2 needs dlltool/MSVC to build).
+/// Abre el programa en su propia ventana (Chrome, o si no Edge, en modo aplicación: sin pestañas
+/// ni barra de direcciones, con perfil aparte). Si no hay ninguno, usa el navegador predeterminado.
+// ponytail: --app window instead of an embedded WebView (wry/WebView2 needs dlltool/MSVC to build).
 fn abrir_ventana(url: &str) {
     if cfg!(windows) {
-        let edge = ["ProgramFiles(x86)", "ProgramFiles"]
-            .iter()
-            .filter_map(|v| std::env::var(v).ok())
-            .map(|p| PathBuf::from(p).join(r"Microsoft\Edge\Application\msedge.exe"))
-            .find(|p| p.exists());
-        if let Some(edge) = edge {
-            let perfil = std::env::var("LOCALAPPDATA").map(|p| PathBuf::from(p).join(r"RelojChecador\ventana")).unwrap_or_default();
-            let ok = comando(&edge.display().to_string())
+        // Chrome primero (instalado para todos o solo para el usuario), luego Edge.
+        let rutas = [
+            ("ProgramFiles", r"Google\Chrome\Application\chrome.exe"),
+            ("ProgramFiles(x86)", r"Google\Chrome\Application\chrome.exe"),
+            ("LOCALAPPDATA", r"Google\Chrome\Application\chrome.exe"),
+            ("ProgramFiles(x86)", r"Microsoft\Edge\Application\msedge.exe"),
+            ("ProgramFiles", r"Microsoft\Edge\Application\msedge.exe"),
+        ];
+        let navegador = rutas.iter().filter_map(|(v, r)| std::env::var(v).ok().map(|p| PathBuf::from(p).join(r))).find(|p| p.exists());
+        if let Some(nav) = navegador {
+            // Un perfil por navegador: Chrome y Edge no comparten el formato del perfil.
+            let nombre = nav.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+            let perfil = std::env::var("LOCALAPPDATA").map(|p| PathBuf::from(p).join(format!(r"RelojChecador\ventana-{nombre}"))).unwrap_or_default();
+            let ok = comando(&nav.display().to_string())
                 .args([&format!("--app={url}"), "--window-size=1300,900", "--no-first-run", "--no-default-browser-check"])
                 .arg(format!("--user-data-dir={}", perfil.display()))
                 .spawn();
@@ -539,22 +571,27 @@ mod tests {
         let d = t("00:00").date();
         let hoy = d + Duration::days(1);
         // Retardo + doble checada + comida de 75 min.
-        let f = calcular_dia(d, &[t("08:15"), t("08:16"), t("13:00"), t("14:15"), t("17:05")], Some(&h), hoy).unwrap();
+        let f = calcular_dia(d, &[t("08:15"), t("08:16"), t("13:00"), t("14:15"), t("17:05")], Some(&h), hoy, false).unwrap();
         assert_eq!((f.entrada.as_str(), f.salida_comida.as_str(), f.regreso_comida.as_str(), f.salida.as_str()), ("08:15", "13:00", "14:15", "17:05"));
         assert_eq!(f.horas, "7:35");
         assert_eq!(f.incidencias, "Retardo 15 min, Comida excedida 15 min");
         // Dentro de tolerancia, sin incidencias.
-        let f = calcular_dia(d, &[t("08:05"), t("13:00"), t("14:00"), t("17:00")], Some(&h), hoy).unwrap();
+        let f = calcular_dia(d, &[t("08:05"), t("13:00"), t("14:00"), t("17:00")], Some(&h), hoy, false).unwrap();
         assert_eq!(f.incidencias, "");
         // No checó comida: se descuenta la hora de comida del horario.
-        let f = calcular_dia(d, &[t("08:00"), t("17:00")], Some(&h), hoy).unwrap();
+        let f = calcular_dia(d, &[t("08:00"), t("17:00")], Some(&h), hoy, false).unwrap();
         assert_eq!((f.horas.as_str(), f.incidencias.as_str()), ("8:00", "Checadas incompletas"));
         // Falta en día laboral pasado; nada en día futuro.
-        assert_eq!(calcular_dia(d, &[], Some(&h), hoy).unwrap().incidencias, "Falta");
-        assert!(calcular_dia(d, &[], Some(&h), d).is_none());
+        assert_eq!(calcular_dia(d, &[], Some(&h), hoy, false).unwrap().incidencias, "Falta");
+        assert!(calcular_dia(d, &[], Some(&h), d, false).is_none());
+        // Vacaciones: en lugar de falta (también en días futuros); si checó, se calcula normal.
+        assert_eq!(calcular_dia(d, &[], Some(&h), d, true).unwrap().incidencias, "Vacaciones");
+        assert_eq!(calcular_dia(d, &[t("08:00"), t("13:00"), t("14:00"), t("17:00")], Some(&h), hoy, true).unwrap().incidencias, "");
+        let e = Empleado { id: "1".into(), nombre: String::new(), horarios: vec![], horario: None, vacaciones: vec![Vacacion { desde: "2026-12-14".into(), hasta: "2026-12-18".into() }] };
+        assert!(e.de_vacaciones(d) && e.de_vacaciones(d + Duration::days(4)) && !e.de_vacaciones(d + Duration::days(5)));
         // Sin comida: 2 checadas, salida anticipada.
         let h2 = Horario { comida_salida: "".into(), comida_entrada: "".into(), ..h };
-        let f = calcular_dia(d, &[t("07:55"), t("16:30")], Some(&h2), hoy).unwrap();
+        let f = calcular_dia(d, &[t("07:55"), t("16:30")], Some(&h2), hoy, false).unwrap();
         assert_eq!(f.incidencias, "Salida anticipada 30 min");
     }
 
@@ -564,20 +601,20 @@ mod tests {
             id, nombre: String::new(), entrada: e.into(), salida: s.into(), comida_salida: cs.into(), comida_entrada: ce.into(), tolerancia: 10, dias,
         };
         let todos = [h(1, "09:00", "14:00", "16:00", "19:00", vec![1, 2, 3, 4, 5]), h(2, "09:00", "", "", "15:00", vec![6])];
-        let e = Empleado { id: "1".into(), nombre: "Jose".into(), horarios: vec![1, 2], horario: None };
+        let e = Empleado { id: "1".into(), nombre: "Jose".into(), horarios: vec![1, 2], horario: None, vacaciones: vec![] };
         let d = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
         let at = |f: &str, s: &str| NaiveDateTime::parse_from_str(&format!("{f} {s}:00"), FMT).unwrap();
         // Viernes 18-dic: horario Lun-Vie, 4 checadas, 8 horas.
-        let f = calcular_dia(d("2026-12-18"), &[at("2026-12-18", "09:00"), at("2026-12-18", "14:00"), at("2026-12-18", "16:00"), at("2026-12-18", "19:00")], e.horario_del_dia(&todos, d("2026-12-18")), d("2026-12-31")).unwrap();
+        let f = calcular_dia(d("2026-12-18"), &[at("2026-12-18", "09:00"), at("2026-12-18", "14:00"), at("2026-12-18", "16:00"), at("2026-12-18", "19:00")], e.horario_del_dia(&todos, d("2026-12-18")), d("2026-12-31"), false).unwrap();
         assert_eq!((f.horas.as_str(), f.incidencias.as_str()), ("8:00", ""));
         // Sábado 19-dic: horario de sábado, 2 checadas, sale 14:30 -> salida anticipada.
-        let f = calcular_dia(d("2026-12-19"), &[at("2026-12-19", "09:05"), at("2026-12-19", "14:30")], e.horario_del_dia(&todos, d("2026-12-19")), d("2026-12-31")).unwrap();
+        let f = calcular_dia(d("2026-12-19"), &[at("2026-12-19", "09:05"), at("2026-12-19", "14:30")], e.horario_del_dia(&todos, d("2026-12-19")), d("2026-12-31"), false).unwrap();
         assert_eq!((f.horas.as_str(), f.incidencias.as_str()), ("5:25", "Salida anticipada 30 min"));
         // Jornada corta sin cubrir la comida (caso real 12:15-12:22): no descuenta comida, sin horas negativas.
-        let f = calcular_dia(d("2026-12-17"), &[at("2026-12-17", "12:15"), at("2026-12-17", "12:22")], e.horario_del_dia(&todos, d("2026-12-17")), d("2026-12-31")).unwrap();
+        let f = calcular_dia(d("2026-12-17"), &[at("2026-12-17", "12:15"), at("2026-12-17", "12:22")], e.horario_del_dia(&todos, d("2026-12-17")), d("2026-12-31"), false).unwrap();
         assert_eq!(f.horas, "0:07");
         // Domingo sin checadas: no es falta.
-        assert!(calcular_dia(d("2026-12-20"), &[], e.horario_del_dia(&todos, d("2026-12-20")), d("2026-12-31")).is_none());
+        assert!(calcular_dia(d("2026-12-20"), &[], e.horario_del_dia(&todos, d("2026-12-20")), d("2026-12-31"), false).is_none());
         // Formato viejo (un solo horario) sigue funcionando.
         let viejo: Empleado = serde_json::from_str(r#"{"id":"1","nombre":"x","horario":2}"#).unwrap();
         assert_eq!(viejo.horario_del_dia(&todos, d("2026-12-19")).unwrap().id, 2);

@@ -102,7 +102,7 @@
   :is(th,td):first-child { padding-left: 24px; width: 22% }
   :is(th,td):last-child { padding-right: 24px; width: 21% }
   .duration { font-weight: 600 }
-  .summary :is(th,td):last-child { width: 26% }
+  .summary th { overflow-wrap: normal }
   .summary td small { display: block; color: var(--muted) }
   tbody tr:hover { background: #fcfbff }
   .person { line-height: 1.4; text-align: left; font-weight: 600 }
@@ -134,6 +134,12 @@
   .edit-grid .days span { overflow-wrap: anywhere }
   .edit-grid .days small { display: block; font-weight: 400 }
   .edit-grid .amber:not(:empty) { margin-top: 7px; padding: 6px 10px; border-radius: 9px; font-size: 13px }
+  .vacaciones { grid-column: 1/-1; display: grid; gap: 10px }
+  .vacaciones .row { flex-wrap: wrap }
+  .vacaciones .sec { min-height: 34px; padding: 5px 11px; font-size: 13px }
+  .vacaciones [data-periodo] { align-items: end }
+  .vacaciones label { flex: 1 1 124px; max-width: 165px }
+  .vacaciones input { margin-top: 5px }
   .settings .fields { grid-template-columns: 1fr .6fr 1.4fr; margin-bottom: 8px }
   #clave { font-size: 14px; margin-bottom: 20px }
   .settings .bar { flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 20px }
@@ -566,6 +572,21 @@ function quitar(tipo, i) {
   return `<button class="remove" data-quitar="${i}" aria-label="Quitar ${tipo} ${i+1}">
     <svg aria-hidden="true"><use href="#papelera"/></svg>Quitar</button>`;
 }
+function deVacaciones(e) {
+  const hoy = iso(new Date());
+  return e.vacaciones.some(v => v.desde && v.desde <= hoy && hoy <= v.hasta);
+}
+function vacacionesHTML(e) {
+  return `<div class="row">
+    <span class="column-label">Vacaciones</span>
+    <span class="badge violet" ${deVacaciones(e) ? '' : 'hidden'}>De vacaciones</span>
+    <button class="sec" data-agregar><svg aria-hidden="true"><use href="#mas"/></svg>Agregar vacaciones</button>
+  </div>` + e.vacaciones.map((v,j) => `<div class="row" data-periodo="${j}">
+    <label>Desde<input type="date" data-key="desde" value="${esc(v.desde)}" required></label>
+    <label>Hasta<input type="date" data-key="hasta" value="${esc(v.hasta)}" required></label>
+    ${quitar('periodo de vacaciones',j)}
+  </div>`).join('');
+}
 function pintarEmpleados() {
   $('tEmpleados').innerHTML = D.empleados.length ?
     `<div class="edit-grid column-label" aria-hidden="true"><span>ID en el reloj</span><span>Nombre</span><span>Horarios</span></div>` +
@@ -575,6 +596,7 @@ function pintarEmpleados() {
       <fieldset><legend>Horarios</legend><div class="days">${opciones(e)}</div>
         <p class="amber" role="status">${esc(avisoHorarios(e))}</p></fieldset>
       ${quitar('empleado',i)}
+      <div class="vacaciones" role="group" aria-label="Vacaciones">${vacacionesHTML(e)}</div>
     </div>`).join('') :
     '<div class="empty"><h3>Aún no hay empleados</h3><p>Agrega un empleado o descarga las checadas desde Reporte.</p></div>';
 }
@@ -655,6 +677,10 @@ $('tEmpleados').oninput = ({target:t}) => {
     if (t.checked) e.horarios.push(id);
     else e.horarios = e.horarios.filter(h => h !== id);
     fila.querySelector('[role="status"]').textContent = avisoHorarios(e);
+  } else if (t.type === 'date') {
+    const j = t.closest('[data-periodo]').dataset.periodo;
+    e.vacaciones[j][t.dataset.key] = t.value;
+    fila.querySelector('.vacaciones .badge').hidden = !deVacaciones(e);
   } else {
     const k = t.dataset.key;
     e[k] = k === 'id' ? t.value.trim() : t.value;
@@ -678,7 +704,7 @@ $('tHorarios').onchange = ({target:t}) => {
   if (t.dataset.dia || t.dataset.key === 'nombre') pintarEmpleados();
 };
 $('agregarEmpleado').onclick = () => {
-  D.empleados.push({id:'', nombre:'', horarios:[]});
+  D.empleados.push({id:'', nombre:'', horarios:[], vacaciones:[]});
   pintarEmpleados();
   cambios();
   $('tEmpleados').lastElementChild.querySelector('input').focus();
@@ -693,15 +719,25 @@ $('agregarHorario').onclick = () => {
   $('tHorarios').lastElementChild.querySelector('input').select();
 };
 $('tEmpleados').onclick = evento => {
-  const boton = evento.target.closest('[data-quitar]');
+  const boton = evento.target.closest('[data-agregar], [data-quitar]');
   if (!boton) return;
-  const i = +boton.dataset.quitar;
+  const i = +boton.closest('[data-index]').dataset.index;
   const e = D.empleados[i];
+  const grupo = boton.closest('.vacaciones');
+  if (grupo) {
+    const agregar = boton.hasAttribute('data-agregar');
+    if (agregar) e.vacaciones.push({desde:'', hasta:''});
+    else e.vacaciones.splice(+boton.dataset.quitar,1);
+    grupo.innerHTML = vacacionesHTML(e);
+    cambios();
+    grupo.querySelector(agregar ? '[data-periodo]:last-child input' : '[data-agregar]').focus();
+    return;
+  }
   if ((e.id || e.nombre) && !confirm(`¿Quitar a ${e.nombre || e.id} de la lista de empleados?`)) return;
   D.empleados.splice(i,1);
   pintarEmpleados();
   cambios();
-  ($('tEmpleados').querySelectorAll('button')[i] || $('agregarEmpleado')).focus();
+  ($('tEmpleados').querySelectorAll('.edit-grid > [data-quitar]')[i] || $('agregarEmpleado')).focus();
 };
 $('tHorarios').onclick = evento => {
   const boton = evento.target.closest('[data-quitar]');
@@ -729,6 +765,12 @@ function validar() {
       else if (ids.has(id)) t.setCustomValidity('Este ID ya pertenece a otro empleado.');
       ids.add(id);
     }
+    if (t.dataset.key === 'hasta') {
+      const desde = t.closest('[data-periodo]').querySelector('[data-key="desde"]');
+      if (desde.valueAsNumber > t.valueAsNumber) {
+        t.setCustomValidity('La fecha final de vacaciones debe ser igual o posterior a la inicial.');
+      }
+    }
     if (t.dataset.key?.startsWith('comida_')) {
       const h = D.horarios[t.closest('[data-index]').dataset.index];
       if (!t.value && (h.comida_entrada || h.comida_salida)) {
@@ -755,6 +797,7 @@ async function cargar() {
     D.config.iniciar_con_windows ??= true;
     for (const e of D.empleados) {
       if (!Array.isArray(e.horarios)) e.horarios = typeof e.horario === 'number' ? [e.horario] : [];
+      if (!Array.isArray(e.vacaciones)) e.vacaciones = [];
       delete e.horario;
     }
     guardado = JSON.stringify(borrador());
@@ -956,7 +999,7 @@ function cambiarVista(esResumen) {
   $('tabla').classList.toggle('summary', resumen);
   $('tabla').setAttribute('aria-labelledby', resumen ? 'resumen' : 'detalle');
   const titulos = resumen
-    ? ['Empleado','Días trabajados','Faltas','Retardos','Minutos de retardo','Horas trabajadas','Incidencias']
+    ? ['Empleado','Días trabajados','Faltas','Vacaciones','Retardos','Minutos de retardo','Horas trabajadas','Incidencias']
     : ['Empleado','Fecha','Entrada','Sale a comer','Regreso','Salida','Horas','Incidencias'];
   $('columnas').innerHTML = titulos.map(t => `<th scope="col">${t}</th>`).join('');
   if (filas.length) filtrar();
@@ -970,9 +1013,13 @@ function resumir(detalle) {
   for (const f of detalle) {
     if (!personas.has(f.empleado)) {
       personas.set(f.empleado, {empleado:f.empleado, nombre:f.nombre, dias_trabajados:0,
-        faltas:0, retardos:0, minutos_retardo:0, minutos:0, incidencias:0, tipos:new Map()});
+        faltas:0, vacaciones:0, retardos:0, minutos_retardo:0, minutos:0, incidencias:0, tipos:new Map()});
     }
     const p = personas.get(f.empleado);
+    if (f.incidencias === 'Vacaciones') {
+      p.vacaciones++;
+      continue;
+    }
     // El reporte devuelve una fila por empleado y fecha, aun si faltó la salida.
     if (f.entrada) p.dias_trabajados++;
     if (f.retardo > 0) {
@@ -1033,7 +1080,8 @@ function persona(f) {
 function incidencias(texto) {
   if (!texto) return '<span class="badge green">Sin incidencias</span>';
   return texto.split(', ').map(inc => {
-    const color = inc === 'Falta' ? 'rose' : inc.startsWith('Día no laboral') ? 'blue' : 'amber';
+    const color = inc === 'Vacaciones' ? 'violet' : inc === 'Falta' ? 'rose' :
+      inc.startsWith('Día no laboral') ? 'blue' : 'amber';
     return `<span class="badge ${color}">${esc(inc)}</span>`;
   }).join('');
 }
@@ -1042,6 +1090,7 @@ function filaHTML(f) {
     <td>${persona(f)}</td>
     <td data-label="Días trabajados">${f.dias_trabajados}</td>
     <td data-label="Faltas">${f.faltas}</td>
+    <td data-label="Vacaciones">${f.vacaciones}</td>
     <td data-label="Retardos">${f.retardos}</td>
     <td data-label="Minutos de retardo">${f.minutos_retardo}</td>
     <td data-label="Horas trabajadas" class="duration">${esc(f.horas)}</td>
@@ -1090,7 +1139,7 @@ window.addEventListener('afterprint', () => {
 function exportar() {
   if (!visibles.length) return;
   const cols = resumen
-    ? ['empleado','nombre','dias_trabajados','faltas','retardos','minutos_retardo','horas','incidencias','desglose']
+    ? ['empleado','nombre','dias_trabajados','faltas','vacaciones','retardos','minutos_retardo','horas','incidencias','desglose']
     : ['empleado','nombre','fecha','entrada','salida_comida','regreso_comida','salida','horas','retardo','incidencias'];
   const celda = valor => {
     let texto = String(valor ?? '');
@@ -1117,6 +1166,7 @@ function actualizarFecha() {
   if (fecha.dateTime === iso(ahora)) return;
   fecha.dateTime = iso(ahora);
   fecha.textContent = ahora.toLocaleDateString('es-MX', {day:'numeric', month:'long', year:'numeric'});
+  document.querySelectorAll('#tEmpleados .vacaciones .badge').forEach((b,i) => b.hidden = !deVacaciones(D.empleados[i]));
   revisarFechas();
 }
 actualizarFecha();

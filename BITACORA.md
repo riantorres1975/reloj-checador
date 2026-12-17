@@ -1,56 +1,56 @@
-﻿# BitÃ¡cora de cambios â€” Reloj Checador
+# Bitácora de cambios — Reloj Checador
 
 ## 2026-12-17
 
 - **Inicio del proyecto.** Programa en Rust, multiplataforma (Windows / Mac / Linux), para el checador Steren CLK-960 (IP 192.168.68.101, puerto 4370).
-- Se verificÃ³ que el checador responde en el puerto 4370, que es el protocolo ZKTeco.
-- **`src/zk.rs`** (Claude): conexiÃ³n directa al checador con el protocolo ZKTeco. Lee los usuarios y las checadas. Soporta contraseÃ±a de comunicaciÃ³n. No requiere la licencia de Steren.
+- Se verificó que el checador responde en el puerto 4370, que es el protocolo ZKTeco.
+- **`src/zk.rs`** (Claude): conexión directa al checador con el protocolo ZKTeco. Lee los usuarios y las checadas. Soporta contraseña de comunicación. No requiere la licencia de Steren.
 - **`src/main.rs`** (Claude):
   - Servidor web local en http://localhost:8080 que abre el navegador solo.
   - Datos guardados en `checador.json`, junto al ejecutable. Se escribe de forma segura para que el archivo no se corrompa.
-  - Horarios con entrada y salida, comida opcional (salida y regreso), tolerancia y dÃ­as laborales.
+  - Horarios con entrada y salida, comida opcional (salida y regreso), tolerancia y días laborales.
   - Reporte por rango de fechas con entrada, comida, salida, horas trabajadas, retardos, faltas, salida anticipada, comida excedida y checadas incompletas o dobles.
-  - Pruebas unitarias del cÃ¡lculo del reporte.
-- **`src/index.html`** (Claude, versiÃ³n inicial): pestaÃ±as Reporte, Empleados, Horarios y Checador, mÃ¡s exportaciÃ³n a CSV para Excel.
+  - Pruebas unitarias del cálculo del reporte.
+- **`src/index.html`** (Claude, versión inicial): pestañas Reporte, Empleados, Horarios y Checador, más exportación a CSV para Excel.
 - Rust instalado (rustup, toolchain `stable-x86_64-pc-windows-gnu` 1.100.1).
-- **CorrecciÃ³n (Claude):** la compilaciÃ³n fallaba por falta de `dlltool` en la funciÃ³n de reloj de `chrono`. Se quitÃ³ esa funciÃ³n. Ahora la fecha de "hoy" la manda el navegador (`/api/reporte?...&hoy=`).
+- **Corrección (Claude):** la compilación fallaba por falta de `dlltool` en la función de reloj de `chrono`. Se quitó esa función. Ahora la fecha de "hoy" la manda el navegador (`/api/reporte?...&hoy=`).
 - `cargo test`: 2 de 2 pruebas pasan.
-- **Interfaz grÃ¡fica (Codex), terminada.** Cambios en `src/index.html`:
-  - DiseÃ±o moderno y adaptable al celular.
+- **Interfaz gráfica (Codex), terminada.** Cambios en `src/index.html`:
+  - Diseño moderno y adaptable al celular.
   - Filtro por empleado.
   - Resumen arriba del reporte: asistencias, retardos, faltas y horas.
   - Indicador mientras sincroniza.
   - Aviso de cambios sin guardar.
   - Formularios accesibles.
-  - El CSV exporta solo lo que estÃ¡ filtrado.
+  - El CSV exporta solo lo que está filtrado.
   - Sin dependencias externas.
-  - Codex la probÃ³ en Chrome con datos simulados.
-- **CorrecciÃ³n (Claude):** la interfaz ahora envÃ­a `hoy` en `/api/reporte`.
+  - Codex la probó en Chrome con datos simulados.
+- **Corrección (Claude):** la interfaz ahora envía `hoy` en `/api/reporte`.
 - **Pruebas de funcionamiento** con el checador real asignadas a un agente: terminadas (resultado abajo). Solo lectura, sin modificar nada del reloj.
 
 ### Resultado de las pruebas con el checador real (agente de pruebas)
-- ConexiÃ³n exitosa con el CLK-960 (firmware Ver 6.60, plataforma AK3750WIFI_TFT) en unos 1.2 s.
+- Conexión exitosa con el CLK-960 (firmware Ver 6.60, plataforma AK3750WIFI_TFT) en unos 1.2 s.
 - Se leyeron los **6 empleados** con nombre e ID correctos. Al sincronizar dos veces no se duplica nada.
-- **No hay checadas en el reloj**: el registro de asistencias aparece vacÃ­o. Al principio el reloj anunciÃ³ unos 10 KB y minutos despuÃ©s estaba vacÃ­o. Hay que confirmar si otro programa (por ejemplo, el de Steren) estÃ¡ descargando y borrando las checadas.
+- **No hay checadas en el reloj**: el registro de asistencias aparece vacío. Al principio el reloj anunció unos 10 KB y minutos después estaba vacío. Hay que confirmar si otro programa (por ejemplo, el de Steren) está descargando y borrando las checadas.
 - Errores con mensajes claros. Si la IP no responde, el aviso llega en 5 s.
 - **Correcciones del agente:**
-  - `zk.rs`: el firmware no reporta cuÃ¡ntos registros tiene; ahora el tamaÃ±o de cada registro se detecta solo.
-  - Checadas de 8 bytes: el nÃºmero interno se traduce al ID del empleado.
-  - `main.rs`: acentos daÃ±ados en los mensajes.
+  - `zk.rs`: el firmware no reporta cuántos registros tiene; ahora el tamaño de cada registro se detecta solo.
+  - Checadas de 8 bytes: el número interno se traduce al ID del empleado.
+  - `main.rs`: acentos dañados en los mensajes.
   - `main.rs`: acepta `checador.json` con BOM.
-  - `main.rs`: las respuestas se envÃ­an con charset utf-8.
+  - `main.rs`: las respuestas se envían con charset utf-8.
   - Prueba nueva en `zk.rs`.
-- **Correcciones (Claude), a partir de lo que encontrÃ³ el agente:**
-  - El reporte acepta un rango mÃ¡ximo de 1 aÃ±o.
-  - Si no se checÃ³ la comida, se descuenta la comida del horario en las horas trabajadas.
+- **Correcciones (Claude), a partir de lo que encontró el agente:**
+  - El reporte acepta un rango máximo de 1 año.
+  - Si no se checó la comida, se descuenta la comida del horario en las horas trabajadas.
   - No se puede guardar un horario con la comida a medias.
 - `cargo test`: 3 de 3 pruebas pasan. Ejecutable final en `target\release\reloj-checador.exe`.
 
-### Reloj restaurado de fÃ¡brica (pedido por el usuario)
-- Respaldo previo de los 6 empleados (ID y nombre) en `respaldo_reloj_2026-12-17.json`. No habÃ­a checadas. **Las huellas no se pudieron respaldar** con este firmware.
-- Borrado por red (comandos ZKTeco CLEAR_DATA y CLEAR_ATTLOG), no desde el menÃº, para que el reloj conserve su IP 192.168.68.101.
-- Verificado: el reloj quedÃ³ con 0 empleados y 0 checadas, reactivado, y su hora es correcta. Ya no tiene administrador, asÃ­ que el menÃº queda abierto.
-- Los nombres de los empleados se conservan en `checador.json` (lista vaciada para la verificaciÃ³n; se recuperan con el respaldo).
+### Reloj restaurado de fábrica (pedido por el usuario)
+- Respaldo previo de los 6 empleados (ID y nombre) en `respaldo_reloj_2026-12-17.json`. No había checadas. **Las huellas no se pudieron respaldar** con este firmware.
+- Borrado por red (comandos ZKTeco CLEAR_DATA y CLEAR_ATTLOG), no desde el menú, para que el reloj conserve su IP 192.168.68.101.
+- Verificado: el reloj quedó con 0 empleados y 0 checadas, reactivado, y su hora es correcta. Ya no tiene administrador, así que el menú queda abierto.
+- Los nombres de los empleados se conservan en `checador.json` (lista vaciada para la verificación; se recuperan con el respaldo).
 
 
 ### Primera descarga después del registro de empleados
@@ -105,3 +105,10 @@
 - **Claude:** el programa se abre en su propia ventana, que es Edge en modo aplicación (`--app`, perfil en `%LOCALAPPDATA%\RelojChecador\ventana`), sin pestañas ni barra de direcciones. Al cerrar la ventana sigue descargando en segundo plano. Si no hay Edge, usa el navegador predeterminado. Verificado: abre la ventana "Reloj Checador".
 - Se eligió esto en lugar de un WebView embebido (wry/WebView2) porque este último necesita `dlltool` o MSVC para compilar.
 - Se quitaron los nombres de empleados de la bitácora y se reescribió el historial de git antes de hacer público el repositorio.
+
+### Versión 1.2.0: Chrome y vacaciones (pedido por el usuario)
+- **Claude:** la ventana propia usa Google Chrome si está instalado (para todos los usuarios o solo para el usuario), si no Edge y, si no hay ninguno, el navegador predeterminado. Cada navegador tiene su propio perfil (`%LOCALAPPDATA%\RelojChecador\ventana-chrome` / `ventana-msedge`).
+- **Claude:** vacaciones por empleado (`vacaciones: [{desde, hasta}]`, ambos días incluidos). En el reporte, un día laboral sin checadas dentro de las vacaciones aparece como **"Vacaciones"** en lugar de "Falta". Si el empleado checa en vacaciones, el día se calcula normal. El servidor valida las fechas al guardar. Prueba agregada en `dia_con_comida`.
+- **Codex:** sección de vacaciones en la pestaña Empleados, insignia "Vacaciones" en el reporte y columna de vacaciones en el resumen.
+- Se corrigieron los acentos dañados (mojibake) en la primera parte de esta bitácora.
+
