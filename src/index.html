@@ -47,7 +47,7 @@
     font-weight: 600; background: var(--primary); color: white; cursor: pointer;
     transition: background .15s, border-color .15s;
   }
-  button:hover { background: #4930b5 }
+  button:hover:where(:not([data-estado])) { background: #4930b5 }
   button:disabled { opacity: .6; cursor: default }
   button.sec { color: var(--muted); background: var(--surface); border-color: var(--border) }
   button.sec:hover:not(:disabled) { border-color: #9685e7; color: var(--purple); background: var(--pale) }
@@ -135,7 +135,7 @@
     #tabla :is(th,td) { padding-inline: 9px }
     #tabla :is(th,td):first-child { padding-left: 20px; min-width: 158px; width: 19% }
     #tabla :is(th,td):last-child { padding-right: 18px; width: auto }
-    #tabla:not(.summary) :is(th,td):nth-last-child(2) { width: 22% }
+    #tabla:not(.summary) :is(th,td):nth-last-child(2) { width: 17% }
     #tabla.summary { min-width: 1150px }
     #tabla.summary :is(th,td):last-child { width: 16% }
   }
@@ -147,8 +147,9 @@
   .empty p { margin-top: 5px; font-size: 14px }
   .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--muted); padding: 15px 24px; border-top: 1px solid var(--line) }
   .foot button { padding: 6px; min-height: 34px }
-  .edit-grid { display: grid; grid-template-columns: minmax(90px,.6fr) 1.2fr minmax(145px,.95fr) minmax(138px,.9fr) 1.7fr 94px; gap: 18px; align-items: center; padding: 14px 22px }
-  .edit-grid + .edit-grid { border-top: 1px solid var(--line) }
+  .edit-grid { display: grid; grid-template-columns: .6fr 1.5fr 1.1fr 1fr 1fr; align-items: end; padding: 14px 22px; background: var(--base) }
+  .edit-grid fieldset { grid-column: 1/-2 }
+  .edit-grid > .remove { justify-self: end }
   .edit-grid > label span { display: block; margin-bottom: 6px }
   .edit-grid :is(input,select) { margin: 0 }
   #tHorarios { display: grid; gap: 18px }
@@ -246,7 +247,7 @@
   #final { margin: 10vh auto; max-width: 56ch; text-align: center; padding: 32px }
   #final p { margin-top: 12px }
   .notice { padding: 12px 18px; border-radius: 12px; margin-bottom: 20px; flex-wrap: wrap; font-size: 14px; font-weight: 600; overflow-wrap: anywhere }
-  #pendiente { position: sticky; top: 8px; z-index: 1; background: #fff5df; color: #7f4500; border: 1px solid #ebcf96; box-shadow: var(--shadow) }
+  #pendiente { position: sticky; top: 8px; z-index: 4; background: #fff5df; color: #7f4500; border: 1px solid #ebcf96; box-shadow: var(--shadow) }
   .pending::before { margin-right: 9px }
   main:has(#pendiente:not([hidden])) :is(input,select,button,table) { scroll-margin-top: 130px }
   #msg button { padding: 5px 9px; min-height: 34px; background: transparent; color: inherit; border-color: currentColor }
@@ -291,7 +292,7 @@
     tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-top: 1px solid var(--line); padding: 16px; gap: 10px 14px; align-items: center }
     tbody td, tbody td:is(:first-child,:last-child) { border: 0; padding: 0; width: auto }
     tbody td:first-child { grid-column: 1/-1 }
-    table:not(.summary) tbody td:nth-child(2) { color: var(--muted); grid-row: 2; grid-column: 1/-1 }
+    .separador th { grid-column: 1/-1; width: auto }
     .summary tbody td:last-child { width: auto }
     tbody td:last-child { grid-column: 1/-1 }
     td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); font-weight: 500 }
@@ -358,7 +359,7 @@
     .fields, .edit-grid { grid-template-columns: minmax(0,1fr) }
   }
   @media print {
-    #avisos, .today, .period, #tabla:not(.summary) tr > :last-child { display: none !important }
+    #avisos, .today, .period, #tabla:not(.summary) tr:not(.separador) > :last-child { display: none !important }
     .table-wrap { overflow: visible }
     #tabla.summary :is(th,td) { font-size: 7pt; width: auto; overflow-wrap: anywhere }
     #tabla.summary th { max-width: 55pt }
@@ -413,18 +414,57 @@
   #tabla.pagos { min-width: 0 }
   #tabla.pagos .totales { background: var(--pale); font-weight: 700 }
   #tabla.pagos td:last-child { font-weight: 600 }
+  /* Búsqueda y directorio */
+  .busqueda { flex-wrap: wrap; gap: 12px 18px; margin-bottom: 16px }
+  .busqueda .control { flex: 1 1 240px; max-width: 400px }
+  .busqueda label > :is(input,select) { margin-top: 0 }
+  .busqueda input[type=search] { padding-left: 39px }
+  .busqueda label:has(select) { flex: 1 1 170px; max-width: 260px; white-space: nowrap }
+  .busqueda select { text-overflow: ellipsis }
+  #cantidadEmpleados { margin-left: auto; font-size: 14px; color: var(--muted) }
+  .directorio { max-height: max(360px,65dvh); scroll-padding-top: 44px }
+  .columnasEmpleado { display: grid; grid-template-columns: minmax(54px,.45fr) 1.6fr 1fr 1.4fr minmax(120px,1fr) 18px;
+    align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 18px; overflow-wrap: anywhere }
+  .columnasEmpleado > * { min-width: 0 }
+  .directorio > .columnasEmpleado { position: sticky; top: 0; z-index: 1; background: var(--soft); font-weight: 600; color: var(--muted); font-size: 13px }
+  button.columnasEmpleado { border: 0; border-radius: 0; background: var(--surface); color: var(--ink); font-weight: 400; border-top: 1px solid var(--line); outline-offset: -3px }
+  button.columnasEmpleado:is(:hover,[aria-expanded=true]) { background: var(--pale) }
+  .columnasEmpleado svg { color: var(--muted) }
+  .columnasEmpleado[aria-expanded=true] svg { transform: rotate(180deg); color: var(--purple) }
+  .columnasEmpleado strong { font-weight: 600 }
+  .etiquetaArea { display: inline-block; max-width: 100%; padding: 3px 9px; border-radius: 7px; font-weight: 600; font-size: 12px; overflow-wrap: anywhere }
+  .grupoArea { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 500 }
+  .grupoArea .etiquetaArea { font-size: 14px }
+  .grupoArea::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+  #linea .grupoArea { padding: 6px 0; position: sticky; left: 0; width: fit-content; max-width: 70vw; background: var(--surface); z-index: 1 }
+  @media screen {
+    .table-wrap { max-height: max(325px,58dvh); scroll-padding-top: 65px }
+    #tabla thead th { position: sticky; top: 0; z-index: 1; box-shadow: 0 1px var(--line) }
+    #tabla .separador th { width: auto; padding-block: 7px; background: var(--base) }
+    #tabla .avatar { width: 30px; height: 30px; font-size: 13px }
+  }
+  @media screen and (min-width: 821px) {
+    #tabla td { padding-block: 7px }
+    #tabla th { padding-block: 10px; overflow-wrap: normal }
+    #tabla .edit { white-space: nowrap }
+    #tabla :is(th,td):nth-child(2) { min-width: 92px; max-width: 160px }
+    #tabla:not(.summary) td:nth-child(n+4):nth-child(-n+9) { white-space: nowrap }
+  }
   /* Panel del día */
   #conteo { gap: 8px; margin: 0 0 16px }
-  #conteo span, .situacion { display: flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600 }
-  #conteo span { padding: 5px 12px; border-radius: 20px }
+  #conteo button, .situacion { display: flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600 }
+  #conteo button { padding: 5px 11px; min-height: 36px; border-radius: 20px }
+  #conteo button:hover { border-color: currentColor }
+  #conteo button[aria-pressed=true] { box-shadow: inset 0 0 0 2px currentColor }
   #conteo b { font-size: 16px; margin-left: 3px }
   #conteo svg, .situacion svg { width: 16px; height: 16px; stroke-width: 2 }
-  #tarjetas { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,288px),1fr)); gap: 14px }
+  #tarjetas { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,264px),1fr)); gap: 10px; max-height: max(235px,38dvh); padding: 5px; margin: -5px }
   #tarjetas > p { grid-column: 1/-1 }
-  .vivo { color: var(--ink); text-align: left; padding: 17px 15px; justify-content: start; gap: 13px; min-height: 91px; transition: transform .16s, box-shadow .16s, border-color .16s }
+  .vivo { color: var(--ink); text-align: left; padding: 10px 12px; justify-content: start; gap: 10px; min-height: 68px; transition: transform .16s, box-shadow .16s, border-color .16s }
   .vivo:hover { transform: translateY(-2px); border-color: var(--purple); background: var(--surface); box-shadow: 0 6px 22px #4230881a }
   .vivo .avatar, #nombreFicha .avatar, #presentes .avatar { width: 48px; height: 48px; font-weight: 700; font-size: 21px }
-  .vivo strong { display: block; font-size: 17px; letter-spacing: -.35px; line-height: 1.3; overflow-wrap: anywhere }
+  .vivo .avatar { width: 36px; height: 36px; font-size: 16px }
+  .vivo strong { display: block; font-size: 15px; letter-spacing: -.2px; line-height: 1.3; overflow-wrap: anywhere }
   .vivo .badges { margin-top: 8px }
   .vivo .badge { padding: 2px 7px; font-size: 11px; gap: 4px }
   .situacion { margin-top: 4px; background: none }
@@ -432,6 +472,7 @@
   .descanso .avatar { filter: grayscale(1) }
   .today { margin-bottom: 32px }
   #jornada { margin-top: 20px }
+  #jornada .desliza { max-height: max(265px,43dvh) }
   .leyenda { display: flex; gap: 8px 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted) }
   .leyenda span { display: inline-flex; align-items: center; gap: 6px; background: none; color: var(--muted) }
   .leyenda span::before { content: ""; width: 12px; height: 10px; border-radius: 3px; background: var(--tono) }
@@ -442,18 +483,19 @@
   .marca { --tono: var(--ink) }
   .leyenda .marca::before { width: 2px; height: 13px }
   #linea { --ancho: 170px; position: relative; margin: 0 20px 0 0; min-width: calc(var(--ancho) + var(--horas)*46px); padding-top: 32px }
-  .eje, .cursorHora { margin-left: var(--ancho); position: relative }
-  .eje { height: 26px; color: var(--muted); font-size: 12px }
+  .eje { display: grid; grid-template-columns: var(--ancho) 1fr; position: sticky; top: 0; z-index: 2; height: 26px; background: var(--surface); color: var(--muted); font-size: 12px }
+  .eje::before { content: ""; position: sticky; left: 0; z-index: 1; margin-right: 17px; background: var(--surface) }
+  .eje > div { position: relative }
   .eje span { position: absolute; transform: translateX(-50%) }
-  .renglon { display: grid; grid-template-columns: var(--ancho) 1fr; border-top: 1px solid var(--line); align-items: center; min-height: 38px }
-  .renglon > span { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; padding-right: 24px; font-weight: 600; font-size: 14px }
-  .pista { position: relative; height: 38px; background: linear-gradient(to right,var(--line) 1px, transparent 1px) 0 0 / calc(100% / var(--horas)) 100%; border-right: 1px solid var(--line) }
-  .pista i { position: absolute; top: 13px; border-radius: 4px; height: 12px; background: var(--tono); min-width: 3px }
-  .pista .previsto { height: 20px; top: 9px; border-radius: 6px }
+  .renglon { display: grid; grid-template-columns: var(--ancho) 1fr; border-top: 1px solid var(--line); align-items: center }
+  .renglon > span { position: sticky; left: 0; z-index: 1; background: var(--surface); line-height: 31px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; padding-right: 24px; font-weight: 600; font-size: 13px }
+  .pista { position: relative; height: 31px; background: linear-gradient(to right,var(--line) 1px, transparent 1px) 0 0 / calc(100% / var(--horas)) 100%; border-right: 1px solid var(--line) }
+  .pista i { position: absolute; top: 10px; border-radius: 4px; height: 11px; background: var(--tono); min-width: 3px }
+  .pista .previsto { height: 19px; top: 6px; border-radius: 6px }
   .pista .marca::after { content: ""; position: absolute; inset: -3px -3px }
-  .pista .marca { height: 20px; top: 9px; min-width: 2px; transform: translateX(-1px); box-shadow: 0 0 0 1px var(--surface) }
-  .pista small { color: var(--muted); padding-left: 12px; line-height: 38px }
-  .cursorHora { position: absolute; inset: 0; pointer-events: none }
+  .pista .marca { height: 19px; top: 6px; min-width: 2px; transform: translateX(-1px); box-shadow: 0 0 0 1px var(--surface) }
+  .pista small { color: var(--muted); padding-left: 12px; line-height: 31px }
+  .cursorHora { position: absolute; inset: 0; margin-left: var(--ancho); pointer-events: none }
   .cursorHora i { position: absolute; top: 6px; bottom: 0; border-left: 2px solid var(--now) }
   .cursorHora b { position: absolute; white-space: nowrap; background: var(--now); color: white; font-size: 11px; line-height: 21px; padding-inline: 7px; border-radius: 7px; font-style: normal }
   /* Calendario y ficha */
@@ -532,14 +574,20 @@
     .oscuro #tiempoReal.conectado::before { background: #54e4ac }
   }
   body.kiosco :is(header,main), body.inicio #tele, body:has(#acceso:not([hidden])) #tele { display: none }
-  #tele { background: radial-gradient(ellipse at 50% -12%,#352760,transparent 65%),#0f1020; color: #f6f5ff; min-height: 100dvh; padding: 6vh 5vw; display: grid; align-content: center; text-align: center; overflow-wrap: anywhere }
+  #tele { background: radial-gradient(ellipse at 50% -12%,#352760,transparent 65%),#0f1020; color: #f6f5ff; min-height: 100dvh; padding: 3vh 5vw; display: grid; align-content: center; text-align: center; overflow-wrap: anywhere }
   #tele .brand { justify-content: center; font-size: clamp(20px,2.6vw,38px); font-weight: 600 }
   #tele time { display: block; font-size: clamp(54px,min(15vw,23vh),280px); font-weight: 700; line-height: 1.2; letter-spacing: -.04em }
   #tele p { font-size: clamp(19px,2.8vw,52px) }
   #ampliarTele { position: fixed; top: 12px; right: 12px; background: #ffffff12; padding: 10px; color: #ddd7fc }
   #ampliarTele:hover { background: var(--primary) }
   #tituloPresentes { margin: 6vh auto 3vh; font-size: clamp(19px,2.2vw,36px) }
-  #presentes { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap }
+  #presentes { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; max-height: 48dvh; overflow: auto; scrollbar-width: thin }
+  #presentes .grupoArea { flex-basis: 100%; justify-content: center; font-size: clamp(15px,1.3vw,26px) }
+  #presentes .grupoArea::after { display: none }
+  #presentes .etiquetaArea { font-size: inherit }
+  #reposo:has(#presentes > :nth-child(7)) time { font-size: min(12vh,14vw) }
+  #reposo:has(#presentes > :nth-child(7)) h2 { margin: 2vh auto }
+  #reposo:has(#presentes > :nth-child(7)) #presentes { max-height: 55dvh }
   #presentes > div { text-align: left; padding: 14px 20px; border-radius: 18px; background: #ffffff0c; border: 1px solid #ffffff20; font-size: clamp(18px,1.8vw,40px); font-weight: 600; max-width: 100% }
   #presentes p { font-size: clamp(15px,1.2vw,26px); font-weight: 400 }
   #saludo { animation: aparecer .25s ease-out }
@@ -570,13 +618,22 @@
     .bloque { padding: 16px }
     #cuadricula { --persona: 122px }
     #mensual .desliza { scroll-padding-left: 125px }
-    .eje { margin-left: 0; display: grid; grid-template-columns: var(--ancho) 1fr }
-    .eje::before { content: ""; position: sticky; left: 0; z-index: 1; margin-right: 17px; background: var(--surface) }
-    .eje > div { position: relative }
     .filaMes .avatar { display: none }
     .filaMes .person { font-size: 13px }
     #linea { --ancho: 130px }
-    .renglon > span { position: sticky; left: 0; z-index: 1; background: var(--surface); line-height: 38px; font-size: 13px }
+    .directorio > .columnasEmpleado { display: none }
+    .directorio { scroll-padding-top: 4px }
+    button.columnasEmpleado { grid-template-columns: minmax(0,1fr) auto 18px; padding: 10px 12px; gap: 5px 8px }
+    .columnasEmpleado strong { grid-area: 1/1 }
+    .columnasEmpleado > span:first-child { grid-area: 2/1; color: var(--muted); font-size: 12px }
+    .columnasEmpleado > span:first-child::before { content: "ID " }
+    .columnasEmpleado > span:nth-child(3) { grid-area: 1/2; max-width: 34vw }
+    .columnasEmpleado > span:nth-child(4) { grid-area: 3/1/4/3; color: var(--muted); font-size: 13px }
+    .columnasEmpleado .estadoEmpleado { grid-area: 2/2; max-width: 34vw }
+    .columnasEmpleado svg { grid-area: 1/3/4/4 }
+    #tabla tbody tr { padding: 12px; gap: 6px 12px }
+    #tabla .separador { padding: 0 }
+    #tabla .separador th { width: auto }
     #tabla.pagos tr { grid-template-columns: repeat(2,minmax(0,1fr)) }
     .edit-grid > .remove { grid-column: 1/-1 }
     .meses button { width: auto }
@@ -588,11 +645,14 @@
     .status { flex-wrap: wrap; font-size: 12px; gap: 3px 12px }
     #reporte > .heading { align-items: stretch; gap: 12px }
     #conteo { gap: 6px }
-    #conteo span { font-size: 12px; padding: 4px 8px; gap: 4px }
+    #conteo button { font-size: 12px; padding: 4px 8px; gap: 4px }
+    .busqueda { gap: 10px }
+    .busqueda .control { flex-basis: 100%; max-width: none }
+    .busqueda label:has(select) { flex-basis: 152px; max-width: none }
+    #empleados .busqueda label:has(select) { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; flex-basis: 120px }
+    .busqueda button { min-height: 36px; padding-block: 6px }
     #conteo b { font-size: 14px }
     #tarjetas { gap: 9px }
-    .vivo { min-height: 78px; padding: 12px }
-    .vivo strong { font-size: 16px }
     .situacion { font-size: 13px }
     .leyenda { font-size: 12px; gap: 6px 12px }
     .kpis { grid-template-columns: 1fr 1fr; gap: 10px }
@@ -614,6 +674,9 @@
   }
   @media print {
     .tituloPeriodo, #tele, dialog { display: none !important }
+    .table-wrap.desliza { overflow: visible }
+    .separador { break-after: avoid }
+    .grupoArea, .etiquetaArea { color: black; font-size: 8pt; padding: 0; background: none }
     .person { color: black; font-size: 8pt; min-height: 0 }
     #notaNomina { font-size: 8pt; padding-left: 0 }
   }
@@ -715,8 +778,14 @@
       <button class="sincronizar"><svg aria-hidden="true"><use href="#sync"/></svg>Descargar checadas</button>
     </div>
     <section class="today" aria-label="Estado en vivo">
-      <div id="conteo" class="row" aria-live="polite"></div>
-      <div id="tarjetas">Consultando asistencia…</div>
+      <div class="busqueda row">
+        <label class="control"><svg aria-hidden="true"><use href="#buscar"/></svg><input type="search" id="buscarReporte" aria-label="Buscar en reporte por nombre o ID" placeholder="Buscar por nombre o ID"></label>
+        <label class="row">Área<select id="areaReporte"></select></label>
+        <label class="row"><input type="checkbox" id="agrupar">Agrupar por área</label>
+        <button class="sec" id="limpiarReporte">Limpiar filtros</button>
+      </div>
+      <div id="conteo" class="row" role="group" aria-label="Filtrar por estado de hoy"></div>
+      <div id="tarjetas" class="desliza">Consultando asistencia…</div>
       <div class="panel bloque" id="jornada" hidden>
         <div class="bar"><h3>Línea de tiempo</h3><div class="leyenda">
           <span class="previsto">Horario</span><span class="real">Trabajado</span>
@@ -762,7 +831,7 @@
         </div>
       </div>
       <p id="notaNomina" hidden>Horas extra: las primeras 9 a la semana dobles, las demás triples (LFT art. 67-68). El pago total incluye solo sueldos capturados.</p>
-      <div class="table-wrap">
+      <div class="table-wrap desliza" tabindex="0" role="region" aria-label="Resultados del reporte">
       <table id="tabla" aria-labelledby="detalle">
         <thead><tr id="columnas"></tr></thead>
         <tbody id="tReporte"></tbody>
@@ -805,7 +874,20 @@
       <div><h2 id="tituloEmpleados">Empleados</h2><p>Al descargar las checadas se agregan los empleados nuevos. Usa el mismo ID que en el reloj.</p></div>
       <button id="agregarEmpleado"><svg aria-hidden="true"><use href="#mas"/></svg>Agregar empleado</button>
     </div>
-    <div id="tEmpleados" class="panel"></div>
+    <div class="busqueda row">
+      <label class="control"><svg aria-hidden="true"><use href="#buscar"/></svg><input type="search" id="buscarEmpleados" aria-label="Buscar empleados por nombre o ID" placeholder="Buscar por nombre o ID"></label>
+      <label class="row">Área<select id="areaEmpleados"></select></label>
+      <label class="row">Ordenar por<select id="ordenEmpleados">
+        <option value="nombre">Nombre</option><option value="id">ID</option><option value="area">Área</option>
+      </select></label>
+      <button class="sec" id="limpiarEmpleados">Limpiar filtros</button>
+      <span id="cantidadEmpleados" role="status"></span>
+    </div>
+    <datalist id="areas"></datalist>
+    <div class="panel desliza directorio">
+      <div class="columnasEmpleado" aria-hidden="true"><span>ID</span><span>Nombre</span><span>Área</span><span>Horarios</span><span>Hoy</span></div>
+      <div id="tEmpleados"></div>
+    </div>
   </section>
   <section id="horarios" aria-labelledby="tituloHorarios" hidden>
     <div class="heading">
@@ -1002,6 +1084,103 @@ function pintarReloj() {
 }
 
 const nombreDe = f => f.nombre?.trim() || 'ID ' + f.empleado;
+const normalizar = texto => String(texto ?? '').trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+const comparar = new Intl.Collator('es-MX',{numeric:true,sensitivity:'base'}).compare;
+const areaDe = e => e.area?.trim() || '';
+// Los reportes no incluyen área. Se usa el catálogo guardado, independiente del borrador.
+let areasGuardadas = new Map(), estadosHoy = new Map(), estadoElegido = 'todos';
+const areaReporte = f => areasGuardadas.get(f.empleado) || '';
+const claveArea = area => area ? 'area:' + area : 'sin';
+function etiquetaArea(area) {
+  const colores = ['violet','blue','green','amber','cyan','orange','rose'];
+  let hash = 0;
+  for (const c of normalizar(area)) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+  return `<span class="etiquetaArea ${area ? colores[hash % colores.length] : 'gray'}">${esc(area || 'Sin área')}</span>`;
+}
+function opcionesArea(tab, empleados) {
+  const areas = [...new Set(empleados.map(areaDe).filter(Boolean))].sort(comparar);
+  const select = $('area'+tab);
+  const anterior = select.options.length ? select.value : localStorage.getItem('area'+tab) || '';
+  select.replaceChildren(new Option('Todas',''),new Option('Sin área','sin'),
+    ...areas.map(a=>new Option(a,claveArea(a))));
+  select.value = anterior;
+  if (select.selectedIndex < 0) {
+    select.value = '';
+    if (!esPantalla) localStorage.removeItem('area'+tab);
+  }
+  if (tab === 'Empleados') $('areas').replaceChildren(...areas.map(a=>new Option('',a)));
+}
+function criterio(tab) {
+  const texto = normalizar($('buscar'+tab).value), area = $('area'+tab).value;
+  return (id,nombre,valor) => (!area || area === claveArea(valor)) &&
+    (!texto || normalizar(nombre).includes(texto) || normalizar(id).includes(texto));
+}
+function limpiarFiltros(tab) {
+  $('buscar'+tab).value = $('area'+tab).value = '';
+  if (tab === 'Reporte') {
+    estadoElegido = 'todos';
+    filtro.value = '';
+  }
+}
+function recordarFiltros(tab) {
+  for (const prefijo of ['buscar','area']) localStorage.setItem(prefijo+tab,$(prefijo+tab).value);
+}
+for (const tab of ['Reporte','Empleados']) {
+  const actualizar = () => {
+    recordarFiltros(tab);
+    if (tab === 'Reporte') actualizarVista();
+    else {
+      editando = null;
+      pintarEmpleados();
+      $('tEmpleados').parentElement.scrollTop = 0;
+    }
+  };
+  $('buscar'+tab).value = localStorage.getItem('buscar'+tab) || '';
+  $('buscar'+tab).oninput = $('area'+tab).onchange = actualizar;
+  $('limpiar'+tab).onclick = () => { limpiarFiltros(tab); actualizar(); };
+}
+$('ordenEmpleados').onchange = () => {
+  pintarEmpleados();
+  $('tEmpleados').parentElement.scrollTop = 0;
+};
+$('agrupar').onchange = () => actualizarVista();
+$('conteo').onclick = evento => {
+  const b = evento.target.closest('[data-estado]');
+  if (!b) return;
+  estadoElegido = estadoElegido === b.dataset.estado ? 'todos' : b.dataset.estado;
+  actualizarVista();
+};
+function actualizarVista() {
+  if (!reintentarHoy) mostrarHoy();
+  if (totalReporte !== undefined) filtrar();
+  $('tarjetas').scrollTop = $('linea').parentElement.scrollTop = $('tabla').parentElement.scrollTop = 0;
+}
+function coincideEstado(f) {
+  if (estadoElegido === 'todos') return true;
+  const tipo = estadosHoy.get(f.empleado)?.tipo;
+  return estadoElegido === 'presentes' ? tipo < 2 : tipo === Number(estadoElegido);
+}
+function compararAreas(a,b) {
+  if (!a || !b) return a ? -1 : b ? 1 : 0;
+  return comparar(a,b) || a.localeCompare(b,'es');
+}
+function porArea(lista, dibujar, agrupar) {
+  if (!agrupar) return lista.map(dibujar).join('');
+  const grupos = new Map();
+  for (const f of lista) {
+    const area = areaReporte(f);
+    if (!grupos.has(area)) grupos.set(area,[]);
+    grupos.get(area).push(f);
+  }
+  return [...grupos.keys()].sort(compararAreas).map(area =>
+    encabezadoArea(area) + grupos.get(area).map(dibujar).join('')).join('');
+}
+let conteosArea = new Map();
+function encabezadoArea(area) {
+  const cuenta = conteosArea.get(area);
+  return `<h3 class="grupoArea">${etiquetaArea(area)}${cuenta ?
+    `<span>${cuenta.presentes}/${cuenta.total} presentes hoy</span>` : ''}</h3>`;
+}
 function avatar(f) {
   const colores = ['violet','blue','green','amber','cyan','orange'];
   const tono = colores[String(f.empleado).slice(-1).charCodeAt(0) % colores.length] || 'violet';
@@ -1033,17 +1212,46 @@ function pintarHoy(registros) {
     const [tipo, texto, vencido] = situacion(f,ahora,datos.config.alerta_minutos);
     return {...f,tipo,texto,vencido};
   }).sort((a,b) => a.tipo-b.tipo);
+  estadosHoy = new Map(hoyFilas.map(f=>[f.empleado,f]));
+  mostrarHoy();
+  if (esPantalla) return;
+  actualizarInsignias();
+  if (totalReporte !== undefined && (estadoElegido !== 'todos' || $('agrupar').checked)) filtrar(pagina);
+}
+function mostrarHoy() {
+  const incluir = criterio('Reporte');
+  const base = esPantalla ? hoyFilas : hoyFilas.filter(f=>incluir(f.empleado,f.nombre,areaReporte(f)));
+  conteosArea = new Map();
+  for (const f of base) {
+    const area = areaReporte(f);
+    if (!conteosArea.has(area)) conteosArea.set(area,{presentes:0,total:0});
+    const cuenta = conteosArea.get(area);
+    cuenta.total++;
+    if (f.tipo < 2) cuenta.presentes++;
+  }
   if (esPantalla) {
     $('estadoTele').textContent = D.estado?.tiempo_real ? '' : 'Tiempo real desconectado';
-    const lista = hoyFilas.filter(f => f.tipo < 2);
+    const lista = base.filter(f => f.tipo < 2);
     $('tituloPresentes').textContent = 'Presentes de hoy · ' + lista.length;
-    $('presentes').innerHTML = lista.map(f => `<div class="row">${avatar(f)}<div>${esc(nombreDe(f))}<p>${esc(f.texto)}</p></div></div>`).join('') || '<p>Aún no hay personas presentes.</p>';
+    $('presentes').innerHTML = porArea(lista, f => `<div class="row">${avatar(f)}<div>${esc(nombreDe(f))}<p>${esc(f.texto)}</p></div></div>`,
+      base.some(areaReporte)) || '<p>Aún no hay personas presentes.</p>';
     return;
   }
-  const conteo = estados.slice(0,5).map(([nombre,color,icon],i) =>
-    `<span class="${color}">${icono(icon)}${nombre} <b>${hoyFilas.filter(f => f.tipo === i).length}</b></span>`).join('');
-  if ($('conteo').innerHTML !== conteo) $('conteo').innerHTML = conteo;
-  const tarjetas = hoyFilas.map(f => {
+  const agrupar = $('agrupar').checked;
+  const grupos = [['Todos','gray','grupo','todos',base.length],
+    ['Presentes','green','asiste','presentes',base.filter(f=>f.tipo < 2).length],
+    ...estados.map(([nombre,color,icon],i)=>[nombre,color,icon,String(i),base.filter(f=>f.tipo === i).length])];
+  if (!$('conteo').childElementCount) {
+    $('conteo').innerHTML = grupos.map(([nombre,color,icon,id]) =>
+      `<button class="${color}" data-estado="${id}">${icono(icon)}${nombre} <b></b></button>`).join('');
+  }
+  grupos.forEach(([,,,id,n],i) => {
+    const b = $('conteo').children[i];
+    b.setAttribute('aria-pressed',estadoElegido === id);
+    b.querySelector('b').textContent = n;
+  });
+  const lista = base.filter(coincideEstado);
+  const tarjetas = porArea(lista, f => {
     const [,color,icon] = estados[f.tipo];
     return `<button class="vivo panel ${f.tipo === 5 ? 'descanso' : ''}" data-ficha="${esc(f.empleado)}">
       ${avatar(f)}<span class="datosVivo"><strong>${esc(nombreDe(f))}</strong>
@@ -1052,17 +1260,18 @@ function pintarHoy(registros) {
         ${f.retardo ? `<span class="badge amber">Retardo ${f.retardo} min</span>` : ''}
         ${f.extra ? `<span class="badge green">Horas extra ${duracion(f.extra)}</span>` : ''}</span>` : ''}
       </span></button>`;
-  }).join('') || '<p>Agrega empleados o descarga las checadas para ver la asistencia.</p>';
+  },agrupar) || (hoyFilas.length ? '<p>No hay empleados con estos filtros.</p>' :
+    '<p>Agrega empleados o descarga las checadas para ver la asistencia.</p>');
   const activo = $('tarjetas').contains(document.activeElement) ? document.activeElement.dataset.ficha : null;
   $('tarjetas').innerHTML = tarjetas;
   if (activo != null) Array.from($('tarjetas').children).find(b => b.dataset.ficha === activo)?.focus({preventScroll:true});
-  $('jornada').hidden = !hoyFilas.length;
-  if (hoyFilas.length) pintarLinea(ahora);
+  $('jornada').hidden = !lista.length;
+  if (lista.length) pintarLinea(minutosAhora(),lista,agrupar);
 }
 
-function pintarLinea(ahora) {
+function pintarLinea(ahora,lista,agrupar) {
   let inicio = 420, fin = 1260;
-  for (const f of hoyFilas) {
+  for (const f of lista) {
     for (const h of [...f.horario,...f.checadas.map(c => c[0]),f.entrada,f.salida, f.salida_comida,f.regreso_comida].filter(Boolean)) {
       inicio = Math.min(inicio, minutosDe(h));
       fin = Math.max(fin, minutosDe(h));
@@ -1076,7 +1285,7 @@ function pintarLinea(ahora) {
   const horas = (fin-inicio)/60;
   let eje = '';
   for (let i=0;i<=horas;i++) eje += `<span style="left:${100*i/horas}%">${inicio/60+i}:00</span>`;
-  const filasDia = hoyFilas.map(f => {
+  const filasDia = porArea(lista, f => {
     const hs = f.horario.map(minutosDe);
     let barras = '';
     for (let i=0;i+1<hs.length;i+=2) barras += tramo(hs[i],hs[i+1],'previsto','Horario');
@@ -1092,7 +1301,7 @@ function pintarLinea(ahora) {
     const detalle = [nombreDe(f),f.texto,f.horario.join(' – '),f.checadas.map(c=>c[0]).join(', '),f.incidencias].filter(Boolean).join(' · ');
     return `<div class="renglon"><span title="${esc(nombreDe(f))}">${esc(nombreDe(f))}</span>
       <div class="pista" role="img" aria-label="${esc(detalle)}">${barras || `<small>${esc(f.texto)}</small>`}</div></div>`;
-  }).join('');
+  },agrupar);
   const primerDibujo = !$('linea').childElementCount;
   $('linea').style.setProperty('--horas',horas);
   $('linea').innerHTML = `<div class="eje"><div>${eje}</div></div>${filasDia}
@@ -1221,8 +1430,7 @@ document.addEventListener('click',evento=>{
   if (sueldo) {
     abrir('empleados');
     const i = D.empleados.findIndex(e=>e.id===sueldo.dataset.sueldo);
-    const campo = $('tEmpleados').querySelector(`[data-index="${i}"] [data-key="sueldo_hora"]`);
-    if (campo) { campo.scrollIntoView({block:'center'}); campo.focus(); }
+    if (i >= 0) editarEmpleado(D.empleados[i],'sueldo_hora');
   }
 });
 function medidas(pares) {
@@ -1256,7 +1464,7 @@ async function abrirFicha(id,indice) {
   const mes = lista.filter(f=>f.fecha>=fechas[0]), m = indicadores(mes);
   const ultimas = lista.filter(f=>f.retardo || f.incidencias==='Falta').sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,5);
   const inicio = (new Date(fechas[0]+'T12:00:00').getDay()+6)%7;
-  zona.innerHTML = `<p>ID ${esc(id || 'pendiente')} · Ingreso ${e?.ingreso ? esc(fechaLegible(e.ingreso)) : 'sin registrar'} · ${e?.sueldo_hora ? moneda(e.sueldo_hora)+'/h' : 'Sin sueldo registrado'}</p>
+  zona.innerHTML = `<p>ID ${esc(id || 'pendiente')} · ${etiquetaArea(e?.area || '')} · Ingreso ${e?.ingreso ? esc(fechaLegible(e.ingreso)) : 'sin registrar'} · ${e?.sueldo_hora ? moneda(e.sueldo_hora)+'/h' : 'Sin sueldo registrado'}</p>
     <h3>Horarios</h3>${horarios || '<p>Sin horarios asignados.</p>'}
     <h3>Vacaciones por ley</h3>${saldo ? `
     <p>Antigüedad de ${anios} ${anios===1?'año':'años'} · ${fechaLegible(saldo.periodo_desde)} al ${fechaLegible(saldo.periodo_hasta)}</p>
@@ -1365,7 +1573,7 @@ async function pintarStats() {
 }
 
 // La nómina se solicita solo al abrir esa vista y al actualizar sus fechas o datos.
-let nomina = false, pagos = null, revisionPagos = 0;
+let nomina = false, pagos = null, revisionPagos = 0, consultaPagos = -1;
 const camposPago = ['dias','minutos_normales','minutos_extra','minutos_dobles','minutos_triples','pago_extra'];
 const etiquetasPago = ['Días trabajados','Horas normales','Horas extra','Dobles','Triples','Pago de horas extra'];
 function sumaPagos() {
@@ -1378,12 +1586,13 @@ function sumaPagos() {
 function filaPago(f,final=false) {
   const importe = f.sueldo_hora ? moneda(f.pago_extra) : '—' + (final ? '' :
     ` <button class="capturar" data-sueldo="${esc(f.empleado)}">Capturar sueldo</button>`);
-  return `<tr class="${final?'totales':''}"><td>${final?'Totales':persona(f)}</td>${camposPago.map((k,i)=>
+  return `<tr class="${final?'totales':''}">${final ? '<td colspan="2">Totales</td>' : celdasEmpleado(f)}${camposPago.map((k,i)=>
     `<td data-label="${etiquetasPago[i]}">${k==='pago_extra'?importe:valorCampo(f,k)}</td>`).join('')}</tr>`;
 }
 async function consultarPagos() {
-  if (!nomina || pagos || totalReporte===undefined) return;
+  if (!nomina || pagos || totalReporte===undefined || consultaPagos === revisionPagos) return;
   const rev = ++revisionPagos;
+  consultaPagos = rev;
   $('tReporte').replaceChildren();
   $('pie').hidden = true;
   $('imprimir').disabled = $('exportar').disabled = $('excel').disabled = true;
@@ -1395,7 +1604,7 @@ async function consultarPagos() {
     if (nomina) filtrar();
   } catch(e) {
     if (rev===revisionPagos && nomina) estadoReporte('No se pudo consultar la nómina',e.message);
-  }
+  } finally { if (consultaPagos === rev) consultaPagos = -1; }
 }
 
 function abrir(id) {
@@ -1638,20 +1847,81 @@ function vacacionesHTML(e) {
     ${quitar('ausencia',j)}
   </div>`).join('');
 }
-function pintarEmpleados() {
-  $('tEmpleados').innerHTML = D.empleados.length ?
-    D.empleados.map((e,i) => `<div class="edit-grid" data-index="${i}">
+let editando = null;
+// Se conservan los controles visitados para no perder entradas parciales al filtrar.
+const ediciones = new Map();
+function formularioEmpleado(e,i) {
+  let panel = ediciones.get(e);
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.className = 'edit-grid';
+    panel.innerHTML = `
       ${persona({empleado:e.id,nombre:e.nombre})}
       <label><span>ID en el reloj</span><input data-key="id" value="${esc(e.id)}" required></label>
       <label><span>Nombre</span><input data-key="nombre" value="${esc(e.nombre)}"></label>
+      <label><span>Área / puesto</span><input data-key="area" list="areas" value="${esc(e.area)}" placeholder="Sin área"></label>
       <label><span>Fecha de ingreso</span><input type="date" data-key="ingreso" value="${esc(e.ingreso)}"></label>
       <label><span>Sueldo por hora ($)</span><input type="number" min="0" step="0.01" placeholder="Opcional" data-key="sueldo_hora" value="${esc(e.sueldo_hora || '')}"></label>
-      <fieldset><legend>Horarios</legend><div class="days">${opciones(e)}</div>
-        <p class="amber" role="status">${esc(avisoHorarios(e))}</p></fieldset>
+      <fieldset><legend>Horarios</legend><div class="days"></div>
+        <p class="amber" role="status"></p></fieldset>
       ${quitar('empleado',i)}
-      <div class="vacaciones" role="group" aria-label="Vacaciones y permisos">${vacacionesHTML(e)}</div>
-    </div>`).join('') :
-    '<div class="empty"><h3>Aún no hay empleados</h3><p>Agrega un empleado o descarga las checadas desde Reporte.</p></div>';
+      <div class="vacaciones" role="group" aria-label="Vacaciones y permisos">${vacacionesHTML(e)}</div>`;
+  }
+  panel.dataset.index = i;
+  panel.querySelector('.days').innerHTML = opciones(e);
+  panel.querySelector('[role="status"]').textContent = avisoHorarios(e);
+  panel.querySelector('[data-ausencia]').innerHTML = insigniaHoy(e);
+  return panel;
+}
+function estadoEmpleado(e) {
+  const f = estadosHoy.get(e.id);
+  if (!f) return '—';
+  const [nombre,color] = estados[f.tipo];
+  return `<span class="badge ${f.vencido ? 'rose' : color}" title="${esc(f.texto)}">${esc(f.tipo === 4 ? f.texto : nombre)}</span>`;
+}
+function actualizarInsignias() {
+  for (const b of $('tEmpleados').querySelectorAll('[data-fila]')) {
+    b.querySelector('.estadoEmpleado').innerHTML = estadoEmpleado(D.empleados[b.dataset.fila]);
+  }
+}
+function resumenEmpleado(e) {
+  const turnos = e.horarios.map(id=>D.horarios.find(h=>h.id===id)?.nombre).filter(Boolean).join(', ');
+  return `<span>${esc(e.id || '—')}</span><strong>${esc(e.nombre || 'Sin nombre')}</strong>
+    <span>${etiquetaArea(areaDe(e))}</span><span>${esc(turnos || 'Sin horario')}</span>
+    <span class="estadoEmpleado">${estadoEmpleado(e)}</span>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
+}
+function pintarEmpleados() {
+  opcionesArea('Empleados',D.empleados);
+  const incluir = criterio('Empleados'), orden = $('ordenEmpleados').value;
+  const lista = D.empleados.map((e,i)=>({e,i})).filter(({e})=>incluir(e.id,e.nombre,areaDe(e)));
+  lista.sort(({e:a},{e:b}) => {
+    const id = comparar(a.id,b.id);
+    if (orden === 'id') return id;
+    return (orden === 'area' && compararAreas(areaDe(a),areaDe(b))) || comparar(a.nombre,b.nombre) || id;
+  });
+  $('cantidadEmpleados').textContent = `Mostrando ${lista.length} de ${D.empleados.length}`;
+  $('tEmpleados').innerHTML = lista.map(({e,i})=>
+    `<button class="columnasEmpleado" data-fila="${i}" aria-expanded="${e === editando}">${resumenEmpleado(e)}</button>`
+  ).join('') || (D.empleados.length ? '<p class="empty">No hay empleados con estos filtros.</p>' :
+    '<div class="empty"><h3>Aún no hay empleados</h3><p>Agrega un empleado o descarga las checadas desde Reporte.</p></div>');
+  const boton = $('tEmpleados').querySelector('[aria-expanded=true]');
+  if (boton) {
+    const panel = formularioEmpleado(editando,+boton.dataset.fila);
+    ediciones.set(editando,panel);
+    boton.after(panel);
+  } else editando = null;
+}
+function editarEmpleado(e,campo) {
+  if (!criterio('Empleados')(e.id,e.nombre,areaDe(e))) {
+    limpiarFiltros('Empleados');
+    recordarFiltros('Empleados');
+  }
+  editando = e;
+  pintarEmpleados();
+  const control = ediciones.get(e).querySelector(`[data-key="${campo}"]`);
+  control.scrollIntoView({block:'center'});
+  control.focus({preventScroll:true});
 }
 function pintarHorarios() {
   $('tHorarios').innerHTML = D.horarios.map((h,i) => {
@@ -1716,6 +1986,8 @@ $('cargarFestivos').onclick = () => {
   cambios();
 };
 function pintar() {
+  ediciones.clear();
+  editando = null;
   for (const id of [...camposConexion,'auto_minutos','alerta_minutos']) $(id).value = D.config[id];
   $('iniciar_con_windows').checked = D.config.iniciar_con_windows;
   $('version').textContent = D.version ? 'Versión ' + D.version : '';
@@ -1832,8 +2104,14 @@ async function refrescarEstado() {
     if (revision !== revisionEstado) return;
     sincronizarHora(datos.ahora);
     if (esPantalla) {
+      const cambioAreas = datos.empleados.some(e=>areasGuardadas.get(e.id) !== areaDe(e)) ||
+        areasGuardadas.size !== datos.empleados.length;
       D.empleados = datos.empleados;
       D.config = datos.config;
+      if (cambioAreas) {
+        areasGuardadas = new Map(D.empleados.map(e=>[e.id,areaDe(e)]));
+        consultarHoy();
+      }
       $('estadoTele').textContent = estado?.tiempo_real ? '' : 'Tiempo real desconectado';
     }
     if (ultimo_evento < D.ultimo_evento) ultimoEvento = 0; // Reinicio del servidor.
@@ -1871,6 +2149,8 @@ function puedeActualizarReporte() {
     !document.activeElement.matches('input');
 }
 function actualizarFiltro() {
+  areasGuardadas = new Map(D.empleados.map(e=>[e.id,areaDe(e)]));
+  opcionesArea('Reporte',D.empleados);
   const seleccionado = filtro.value;
   filtro.innerHTML = '<option value="">Todos los empleados</option>' +
     D.empleados.map(e => `<option value="${esc(e.id)}">${esc(e.nombre)} · ID ${esc(e.id)}</option>`).join('');
@@ -1897,10 +2177,14 @@ $('tEmpleados').oninput = ({target:t}) => {
     fila.querySelector('[data-ausencia]').innerHTML = insigniaHoy(e);
   } else {
     const k = t.dataset.key;
-    e[k] = k === 'id' ? t.value.trim() : k === 'sueldo_hora' ? +t.value : t.value;
+    e[k] = k === 'id' || k === 'area' ? t.value.trim() : k === 'sueldo_hora' ? +t.value : t.value;
     if (k==='nombre' || k==='id') fila.querySelector('.person').outerHTML = persona({empleado:e.id,nombre:e.nombre});
   }
+  fila.previousElementSibling.innerHTML = resumenEmpleado(e);
   cambios();
+};
+$('tEmpleados').onchange = ({target:t}) => {
+  if (t.dataset.key === 'area') opcionesArea('Empleados',D.empleados);
 };
 $('tHorarios').oninput = ({target:t}) => {
   const indice = Number(t.closest('[data-index]').dataset.index);
@@ -1919,10 +2203,10 @@ $('tHorarios').onchange = ({target:t}) => {
   if (t.dataset.dia || t.dataset.key === 'nombre') pintarEmpleados();
 };
 $('agregarEmpleado').onclick = () => {
-  D.empleados.push({id:'', nombre:'', ingreso:'', sueldo_hora:0, horarios:[], vacaciones:[]});
-  pintarEmpleados();
+  const e = {id:'', nombre:'', area:'', ingreso:'', sueldo_hora:0, horarios:[], vacaciones:[]};
+  D.empleados.push(e);
   cambios();
-  $('tEmpleados').lastElementChild.querySelector('input').focus();
+  editarEmpleado(e,'id');
 };
 $('agregarHorario').onclick = () => {
   const id = Math.max(0, ...D.horarios.map(h => h.id)) + 1;
@@ -1934,6 +2218,18 @@ $('agregarHorario').onclick = () => {
   $('tHorarios').lastElementChild.querySelector('input').select();
 };
 $('tEmpleados').onclick = evento => {
+  const fila = evento.target.closest('[data-fila]');
+  if (fila) {
+    const i = +fila.dataset.fila;
+    editando = editando === D.empleados[i] ? null : D.empleados[i];
+    pintarEmpleados();
+    const actual = $('tEmpleados').querySelector(`[data-fila="${i}"]`);
+    if (actual) {
+      actual.focus({preventScroll:true});
+      (editando ? actual.nextElementSibling : actual).scrollIntoView({block:'nearest'});
+    }
+    return;
+  }
   const boton = evento.target.closest('[data-agregar], [data-quitar]');
   if (!boton) return;
   const i = +boton.closest('[data-index]').dataset.index;
@@ -1950,9 +2246,10 @@ $('tEmpleados').onclick = evento => {
   }
   if ((e.id || e.nombre) && !confirm(`¿Quitar a ${e.nombre || e.id} de la lista de empleados?`)) return;
   D.empleados.splice(i,1);
+  ediciones.delete(e);
   pintarEmpleados();
   cambios();
-  ($('tEmpleados').querySelectorAll('.edit-grid > [data-quitar]')[i] || $('agregarEmpleado')).focus();
+  ($('tEmpleados').querySelector('[data-fila]') || $('agregarEmpleado')).focus();
 };
 $('tHorarios').onclick = evento => {
   const boton = evento.target.closest('[data-quitar]');
@@ -1970,9 +2267,18 @@ $('tHorarios').onclick = evento => {
   ($('tHorarios').querySelectorAll('button')[i] || $('agregarHorario')).focus();
 };
 
+function* camposValidables() {
+  // Incluye empleados fuera del filtro y formularios plegados sin montarlos en la página.
+  for (const [i,e] of D.empleados.entries()) {
+    const panel = ediciones.get(e) || formularioEmpleado(e,i);
+    panel.dataset.index = i;
+    yield* panel.querySelectorAll('input');
+  }
+  yield* document.querySelectorAll('#horarios input, #config input:not([type=password])');
+}
 function validar() {
   const ids = new Set(), fechas = new Set();
-  for (const t of document.querySelectorAll('#empleados input, #horarios input, #config input:not([type=password])')) {
+  for (const t of camposValidables()) {
     t.setCustomValidity('');
     if (t.dataset.key === 'id') {
       const id = t.value.trim();
@@ -1997,7 +2303,13 @@ function validar() {
       }
     }
     if (!t.checkValidity()) {
-      abrir(t.closest('section').id);
+      const panel = t.closest('.edit-grid');
+      if (panel) {
+        const e = D.empleados[panel.dataset.index];
+        ediciones.set(e,panel);
+        abrir('empleados');
+        editarEmpleado(e,'id');
+      } else abrir(t.closest('section').id);
       t.focus();
       t.reportValidity();
       return false;
@@ -2019,6 +2331,7 @@ async function cargar(datos) {
     sincronizarHora(D.ahora);
     D.config.iniciar_con_windows ??= true;
     for (const e of D.empleados) {
+      e.area ??= '';
       e.ingreso ??= '';
       e.sueldo_hora ??= 0;
       if (!Array.isArray(e.horarios)) e.horarios = typeof e.horario === 'number' ? [e.horario] : [];
@@ -2220,6 +2533,11 @@ async function consultarHoy() {
     reintentarHoy = false;
   } catch {
     if (revision !== revisionHoy) return;
+    estadosHoy.clear();
+    conteosArea.clear();
+    actualizarInsignias();
+    estadoElegido = 'todos';
+    if (totalReporte !== undefined && !esPantalla) filtrar(pagina);
     $('conteo').replaceChildren();
     $('jornada').hidden = true;
     $(esPantalla?'presentes':'tarjetas').textContent = 'No se pudo consultar la asistencia de hoy. Se reintentará en unos segundos.';
@@ -2269,10 +2587,11 @@ function cambiarVista(esResumen,esNomina=false) {
   $('tabla').classList.toggle('summary', resumen || nomina);
   $('tabla').classList.toggle('pagos', nomina);
   $('tabla').setAttribute('aria-labelledby', vista);
-  const titulos = nomina ? ['Empleado',...etiquetasPago] : resumen
-    ? ['Empleado','Días trabajados','Faltas','Vacaciones','Permisos','Incapacidades','Festivos','Retardos','Minutos de retardo','Horas trabajadas','Horas extra','Incidencias']
-    : ['Empleado','Fecha','Entrada','Sale a comer','Regreso','Salida','Horas','Extra','Incidencias','Acción'];
+  const titulos = nomina ? ['Empleado','Área',...etiquetasPago] : resumen
+    ? ['Empleado','Área','Días trabajados','Faltas','Vacaciones','Permisos','Incapacidades','Festivos','Retardos','Minutos de retardo','Horas trabajadas','Horas extra','Incidencias']
+    : ['Empleado','Área','Fecha','Entrada','Sale a comer','Regreso','Salida','Horas','Extra','Incidencias','Acción'];
   $('columnas').innerHTML = titulos.map(t => `<th scope="col">${t}</th>`).join('');
+  $('tabla').parentElement.scrollTop = 0;
   if (totalReporte!==undefined) filtrar();
 }
 $('detalle').onclick = () => cambiarVista(false);
@@ -2320,13 +2639,16 @@ function resumir(detalle) {
 }
 function filtrar(paginaInicial = 0) {
   pintarStats();
-  const detalle = seleccionar(filas);
+  const incluir = criterio('Reporte');
+  const coincide = f => incluir(f.empleado,f.nombre,areaReporte(f)) && coincideEstado(f);
+  const detalle = seleccionar(filas).filter(coincide);
   const empleados = resumir(detalle);
-  visibles = nomina ? seleccionar(pagos || []) : resumen ? empleados : detalle;
+  visibles = nomina ? seleccionar(pagos || []).filter(coincide) : resumen ? empleados : detalle;
   if (!nomina && !resumen && esHoy()) {
     const hora = f => f.entrada || f.checadas?.[0]?.[0] || '24:00';
-    visibles = detalle.slice().sort((a,b) => hora(a).localeCompare(hora(b)));
+    visibles.sort((a,b) => hora(a).localeCompare(hora(b)));
   }
+  if ($('agrupar').checked) visibles.sort((a,b)=>compararAreas(areaReporte(a),areaReporte(b)));
   const total = campo => empleados.reduce((suma,p) => suma + p[campo], 0);
   $('asistencias').textContent = total('dias_trabajados');
   $('retardos').textContent = total('retardos');
@@ -2338,12 +2660,15 @@ function filtrar(paginaInicial = 0) {
   const vista = nomina ? 'Nómina' : resumen ? 'Resumen por empleado' : 'Detalle de asistencia';
   const desde = fechaLegible($('desde').value);
   const periodo = esHoy() ? desde : `${desde} al ${fechaLegible($('hasta').value)}`;
-  $('tituloImpresion').textContent = `${vista} · ${periodo}`;
-  $('periodoReporte').textContent = 'Resumen del periodo · ' + periodo;
-  if (nomina && !pagos) { consultarPagos(); return; }
+  const filtros = [$('buscarReporte').value.trim(), $('areaReporte').value && $('areaReporte').selectedOptions[0].text,
+    estadoElegido !== 'todos' && 'Hoy: ' + (estadoElegido === 'presentes' ? 'Presentes' : estados[estadoElegido][0])];
+  const descripcion = [periodo,...filtros].filter(Boolean).join(' · ');
+  $('tituloImpresion').textContent = `${vista} · ${descripcion}`;
+  $('periodoReporte').textContent = 'Resumen del periodo · ' + descripcion;
+  if (nomina && !pagos) { estadoReporte('Consultando nómina…',''); consultarPagos(); return; }
   if (!visibles.length) {
-    estadoReporte('Sin registros en este periodo', filtro.value ?
-      'Selecciona otro empleado o cambia las fechas.' : 'Prueba con otras fechas o descarga las checadas del reloj.');
+    estadoReporte('Sin registros en este periodo', filtro.value || filtros.some(Boolean) ?
+      'Revisa los filtros de asistencia, el empleado o las fechas.' : 'Prueba con otras fechas o descarga las checadas del reloj.');
     $('tReporte').replaceChildren();
     return;
   }
@@ -2369,10 +2694,13 @@ function incidencias(texto) {
     return `<span class="badge ${color}">${esc(inc)}</span>`;
   }).join('');
 }
+function celdasEmpleado(f) {
+  return `<td>${persona(f)}</td><td data-label="Área">${etiquetaArea(areaReporte(f))}</td>`;
+}
 function filaHTML(f,i) {
   if (nomina) return filaPago(f);
   if (resumen) return `<tr>
-    <td>${persona(f)}</td>
+    ${celdasEmpleado(f)}
     <td data-label="Días trabajados">${f.dias_trabajados}</td>
     <td data-label="Faltas">${f.faltas}</td>
     <td data-label="Vacaciones">${f.vacaciones}</td>
@@ -2386,7 +2714,7 @@ function filaHTML(f,i) {
     <td data-label="Incidencias">${f.incidencias}<small>${esc(f.desglose)}</small></td>
   </tr>`;
   return `<tr>
-    <td>${persona(f)}</td><td>${esHoy() ? 'Hoy' : esc(fechaLegible(f.fecha))}</td>
+    ${celdasEmpleado(f)}<td data-label="Fecha">${esHoy() ? 'Hoy' : esc(fechaLegible(f.fecha))}</td>
     <td data-label="Entrada">${esc(f.entrada || '—')}</td>
     <td data-label="Sale a comer">${esc(f.salida_comida || '—')}</td>
     <td data-label="Regreso">${esc(f.regreso_comida || '—')}</td>
@@ -2397,11 +2725,20 @@ function filaHTML(f,i) {
     <td><button class="sec edit" data-editar="${i}">${icono('lapiz')}Editar</button></td>
   </tr>`;
 }
+function cuerpoTabla(lista) {
+  const agrupar = $('agrupar').checked;
+  return lista.map((f,i) => {
+    const area = areaReporte(f);
+    const grupo = agrupar && (!i || area !== areaReporte(lista[i-1])) ?
+      `<tr class="separador"><th colspan="${$('columnas').childElementCount}">${encabezadoArea(area)}</th></tr>` : '';
+    return grupo + filaHTML(f,i);
+  }).join('') + (nomina ? filaPago(sumaPagos(),true) : '');
+}
 function mostrarPagina(n) {
   pagina = n;
   const inicio = pagina * porPagina, fin = Math.min(inicio + porPagina, visibles.length);
   const paginas = Math.ceil(visibles.length / porPagina);
-  $('tReporte').innerHTML = visibles.slice(inicio,fin).map(filaHTML).join('') + (nomina ? filaPago(sumaPagos(),true) : '');
+  $('tReporte').innerHTML = cuerpoTabla(visibles.slice(inicio,fin));
   const unidad = resumen || nomina ? 'empleado' : 'registro';
   $('cantidad').textContent = (paginas > 1 ? `${inicio+1}–${fin} de ` : '') +
     `${visibles.length} ${unidad}${visibles.length === 1 ? '' : 's'}`;
@@ -2412,7 +2749,8 @@ function mostrarPagina(n) {
 }
 function cambiarPagina(delta) {
   mostrarPagina(pagina + delta);
-  $('tReporte').closest('table').scrollIntoView({block:'start'});
+  $('tabla').parentElement.scrollTop = 0;
+  $('tabla').parentElement.scrollIntoView({block:'nearest'});
 }
 $('anterior').onclick = () => cambiarPagina(-1);
 $('siguiente').onclick = () => cambiarPagina(1);
@@ -2494,7 +2832,7 @@ $('formChecada').onsubmit = e => {
 $('imprimir').onclick = () => window.print();
 window.addEventListener('beforeprint', () => {
   if (!$('reporte').hidden && visibles.length > porPagina) {
-    $('tReporte').innerHTML = visibles.map(filaHTML).join('') + (nomina ? filaPago(sumaPagos(),true) : '');
+    $('tReporte').innerHTML = cuerpoTabla(visibles);
   }
 });
 window.addEventListener('afterprint', () => {
@@ -2503,7 +2841,7 @@ window.addEventListener('afterprint', () => {
 
 // La exportación usa todas las filas filtradas, incluidas las demás páginas.
 function columnasExportacion() {
-  const comunes = [['empleado','ID',14],['nombre','Empleado',30]];
+  const comunes = [['empleado','ID',14],['nombre','Empleado',30],['area','Área',22]];
   if (nomina) return comunes.concat(camposPago.map((k,i)=>[k,etiquetasPago[i],i===5?24:18]));
   return comunes.concat(resumen ? [
     ['dias_trabajados','Días trabajados',19],['faltas','Faltas',11],['vacaciones','Vacaciones',15],
@@ -2518,6 +2856,7 @@ function columnasExportacion() {
   ]);
 }
 function valorCampo(f,k) {
+  if (k === 'area') return areaReporte(f);
   if (nomina && k.startsWith('minutos_')) return duracion(f[k]);
   if (nomina && k==='pago_extra' && !f.sueldo_hora) return '—';
   return k === 'extra' || k === 'horas_extra' ? duracion(f.extra || 0) : f[k];
@@ -2650,7 +2989,7 @@ function actualizarFecha() {
   fechaActual.textContent = ahora.toLocaleDateString('es-MX', {day:'numeric', month:'long', year:'numeric'});
   $('fechaHoy').textContent = ahora.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
   $('cargarFestivos').textContent = 'Cargar festivos de México · ' + ahora.getFullYear();
-  document.querySelectorAll('[data-ausencia]').forEach((b,i) => b.innerHTML = insigniaHoy(D.empleados[i]));
+  if (editando) $('tEmpleados').querySelector('[data-ausencia]').innerHTML = insigniaHoy(editando);
   if (guardado && $('acceso').hidden) {
     consultarHoy();
     cargarMes();
@@ -2667,6 +3006,13 @@ const sondeo = setInterval(() => {
 }, 10000);
 const sondeoEventos = setInterval(consultarEventos, 3000);
 const tic = setInterval(pintarReloj,1000);
+// Avanza con algo de solapamiento para que se lean también las filas del borde.
+if (esPantalla) setInterval(() => {
+  const lista = $('presentes');
+  if (!$('acceso').hidden || $('reposo').hidden || lista.scrollHeight <= lista.clientHeight) return;
+  const final = lista.scrollTop + lista.clientHeight >= lista.scrollHeight - 1;
+  lista.scrollTop = final ? 0 : lista.scrollTop + Math.max(1,lista.clientHeight * .8);
+}, 8000);
 async function iniciar() {
   if (await cargar()) verReporte();
   else if (esPantalla && $('acceso').hidden) {

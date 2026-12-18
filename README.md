@@ -14,6 +14,7 @@ Programa para controlar la asistencia de los empleados con el checador **Steren 
 - **Calendario del mes** con un cuadrito de color por empleado y día, y **estadísticas** (puntualidad, retardos, faltas, horas) comparadas con el periodo anterior.
 - **Ficha de cada empleado** con sus **vacaciones por ley** (Ley Federal del Trabajo, según su antigüedad) y su asistencia del mes.
 - **Nómina:** horas normales y extra por periodo; las primeras 9 horas extra de la semana dobles y las demás triples, con el pago si se captura el sueldo por hora.
+- **Listo para muchos empleados:** cada empleado tiene un **área** (Cocina, Ventas…). En la pantalla principal y en Empleados puedes buscar por nombre o ID, filtrar por área o por estado (presentes, sin llegar…) y agrupar por área con cuántos llegaron. El área sale también en los reportes y en Excel.
 - **Modo oscuro** automático y **modo pantalla** para una tele junto al reloj, que saluda a cada quien al checar.
 - Vacaciones, permisos, incapacidades y días festivos: esos días no cuentan como falta.
 - Corrección de checadas a mano (agregar una olvidada con nota, o quitar una), horas extra y exportación a Excel (.xlsx) con formato.
@@ -21,7 +22,7 @@ Programa para controlar la asistencia de los empleados con el checador **Steren 
 - Reporte por fechas con entrada, comida, salida, horas trabajadas, horas extra, retardos, faltas, salidas anticipadas, comida excedida y checadas incompletas. Tiene resumen por empleado, se puede imprimir y exporta a CSV y Excel.
 - Ajusta la hora del reloj con la hora de la computadora.
 
-![Pantalla principal: estado en vivo, línea de tiempo y avisos de checada](docs/capturas/hoy.png)
+![Pantalla principal: estado en vivo por área, filtros y línea de tiempo](docs/capturas/hoy.png)
 
 ## Instalación
 
@@ -37,9 +38,9 @@ Al cerrar la ventana, el programa sigue descargando checadas en segundo plano. P
 | | |
 |---|---|
 | **1. Horarios y festivos.** Crea un horario por cada grupo de días. Deja la comida vacía si ese horario no tiene comida. Abajo están los días festivos, con un botón para cargar los oficiales de México. | ![Horarios](docs/capturas/horarios.png) |
-| **2. Empleados.** Aparecen solos al descargar las checadas. Marca los horarios de cada uno. El **ID** debe coincidir con el número del empleado en el reloj. Aquí se registran vacaciones, permisos e incapacidades, la fecha de ingreso (para las vacaciones por ley) y el sueldo por hora (para la nómina). | ![Empleados](docs/capturas/empleados.png) |
+| **2. Empleados.** Aparecen solos al descargar las checadas. Haz clic en un empleado para editarlo: horarios, **área**, ausencias. Usa el buscador y el filtro por área cuando sean muchos. El **ID** debe coincidir con el número del empleado en el reloj. Aquí se registran vacaciones, permisos e incapacidades, la fecha de ingreso (para las vacaciones por ley) y el sueldo por hora (para la nómina). | ![Empleados](docs/capturas/empleados.png) |
 | **3. Checador.** IP, descarga automática, inicio con Windows, aviso de "no ha llegado", sonido al checar, contraseña y hora del reloj. | ![Checador](docs/capturas/checador.png) |
-| **4. Hoy.** Al abrir, el programa muestra a cada empleado con su estado en vivo y la línea de tiempo del día: la barra gris es su horario y la de color lo que lleva trabajado. Cada checada aparece al momento con un aviso. | ![Hoy](docs/capturas/hoy.png) |
+| **4. Hoy.** Al abrir, el programa muestra a cada empleado con su estado en vivo y la línea de tiempo del día: la barra gris es su horario y la de color lo que lleva trabajado. Cada checada aparece al momento con un aviso. Toca un estado (Presentes, Sin llegar…) para ver solo a esos, filtra por área o agrupa por área. | ![Hoy](docs/capturas/hoy.png) |
 | **5. Reporte.** Elige el periodo (hoy, semana, quincena, mes o fechas a mano) y el empleado. Se imprime o se exporta a CSV y Excel. | ![Reporte](docs/capturas/reporte.png) |
 | **6. Corregir checadas.** Con **Editar** se agrega una checada olvidada (con nota) o se quita una. | ![Editar checadas](docs/capturas/editar.png) |
 | **7. Resumen por empleado.** Días trabajados, faltas, ausencias, retardos, horas y horas extra del periodo. | ![Resumen](docs/capturas/resumen.png) |

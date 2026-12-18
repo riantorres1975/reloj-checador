@@ -161,3 +161,21 @@
 - **Codex:** estado en vivo por empleado, línea de tiempo del día, calendario del mes, estadísticas con comparación contra el periodo anterior, ficha del empleado con vacaciones por ley, modo oscuro (automático/claro/oscuro), modo pantalla para tele (`/?pantalla`) y vista de nómina con Excel y CSV.
 - **Claude, revisión con capturas de una copia de ejemplo (sin errores en la página):** con un rango que incluía días futuros, las estadísticas comparaban 2 días contra 16. Codex lo corrigió: ahora se usan solo los días transcurridos, contra el mismo número de días anteriores. El servidor ahora también entrega la página en `/?pantalla`.
 - README con 13 capturas nuevas (datos inventados). Instalado y conectado en tiempo real.
+
+## 2026-12-18
+
+### Versión 1.5.0: listo para 50+ empleados y áreas (pedido por el usuario)
+- **Claude (backend, 9 pruebas pasan):** cada empleado tiene ahora un campo `area` (texto libre, por ejemplo "Cocina" o "Ventas"). Los datos guardados antes se leen con el área vacía.
+- **Codex (terminado):**
+  - **Empleados:** buscador sin importar acentos, filtro por área, orden por nombre, ID o área, y contador "Mostrando X de Y". La lista es compacta y se edita al hacer clic en una fila. El campo de área sugiere las áreas que ya existen.
+  - **Pantalla principal:** buscador y filtro por área. Las tarjetas de estado filtran al hacer clic. Se puede agrupar por área con "presentes/total".
+  - **Tablas:** compactas y con encabezado fijo.
+  - **Exportaciones:** el área sale en detalle, resumen, nómina, Excel y CSV.
+  - Los filtros se recuerdan por pestaña. El modo pantalla agrupa por área.
+- **Claude, revisión con una copia de ejemplo de 52 empleados inventados:**
+  - Las capturas en claro, oscuro y modo pantalla salen sin errores en la página.
+  - La búsqueda "garcia" encuentra 3 de 52.
+  - El filtro Cocina da 6/8 presentes.
+  - El área editada en la interfaz se guarda en `checador.json`.
+- Instalado: se respaldaron los datos en `respaldo_antes_v15_2026-12-18.json`. El programa conserva los 5 empleados y las 3 checadas, y sigue en tiempo real.
+- README y capturas `hoy.png`, `empleados.png` y `pantalla.png` actualizados con datos inventados.

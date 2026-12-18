@@ -122,6 +122,9 @@ struct Empleado {
     /// Sueldo por hora (para el pago de horas extra en la nómina); 0 = no se calcula.
     #[serde(default)]
     sueldo_hora: f64,
+    /// Área o puesto (ej. "Cocina", "Ventas"); libre, vacío = sin área.
+    #[serde(default)]
+    area: String,
 }
 
 const TIPOS_AUSENCIA: [&str; 3] = ["Vacaciones", "Permiso", "Incapacidad"];
@@ -593,7 +596,7 @@ fn combinar(db: &mut Db, usuarios: Vec<zk::User>, registros: Vec<(String, NaiveD
     for u in usuarios {
         if !db.empleados.iter().any(|e| e.id == u.user_id) {
             let nombre = if u.name.is_empty() { format!("Empleado {}", u.user_id) } else { u.name };
-            db.empleados.push(Empleado { id: u.user_id, nombre, horarios: vec![], horario: None, vacaciones: vec![], ingreso: String::new(), sueldo_hora: 0.0 });
+            db.empleados.push(Empleado { id: u.user_id, nombre, horarios: vec![], horario: None, vacaciones: vec![], ingreso: String::new(), sueldo_hora: 0.0, area: String::new() });
             nuevos_emp += 1;
         }
     }
@@ -1029,7 +1032,7 @@ mod tests {
         // Vacaciones: en lugar de falta (también en días futuros); si checó, se calcula normal.
         assert_eq!(calcular_dia(d, &[], Some(&h), d, Some("Vacaciones")).unwrap().incidencias, "Vacaciones");
         assert_eq!(calcular_dia(d, &[t("08:00"), t("13:00"), t("14:00"), t("17:00")], Some(&h), hoy, Some("Vacaciones")).unwrap().incidencias, "");
-        let e = Empleado { id: "1".into(), nombre: String::new(), horarios: vec![], horario: None, vacaciones: vec![Vacacion { desde: "2026-12-14".into(), hasta: "2026-12-18".into(), tipo: "Incapacidad".into(), nota: String::new() }], ingreso: String::new(), sueldo_hora: 0.0 };
+        let e = Empleado { id: "1".into(), nombre: String::new(), horarios: vec![], horario: None, vacaciones: vec![Vacacion { desde: "2026-12-14".into(), hasta: "2026-12-18".into(), tipo: "Incapacidad".into(), nota: String::new() }], ingreso: String::new(), sueldo_hora: 0.0, area: String::new() };
         assert_eq!((e.ausencia(d), e.ausencia(d + Duration::days(4)), e.ausencia(d + Duration::days(5))), (Some("Incapacidad"), Some("Incapacidad"), None));
         // Vacaciones guardadas por la versión 1.2 (sin tipo) se leen como "Vacaciones".
         let v: Vacacion = serde_json::from_str(r#"{"desde":"2026-12-14","hasta":"2026-12-15"}"#).unwrap();
@@ -1098,7 +1101,7 @@ mod tests {
             id, nombre: String::new(), entrada: e.into(), salida: s.into(), comida_salida: cs.into(), comida_entrada: ce.into(), tolerancia: 10, dias,
         };
         let todos = [h(1, "09:00", "14:00", "16:00", "19:00", vec![1, 2, 3, 4, 5]), h(2, "09:00", "", "", "15:00", vec![6])];
-        let e = Empleado { id: "1".into(), nombre: "Jose".into(), horarios: vec![1, 2], horario: None, vacaciones: vec![], ingreso: String::new(), sueldo_hora: 0.0 };
+        let e = Empleado { id: "1".into(), nombre: "Jose".into(), horarios: vec![1, 2], horario: None, vacaciones: vec![], ingreso: String::new(), sueldo_hora: 0.0, area: String::new() };
         let d = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
         let at = |f: &str, s: &str| NaiveDateTime::parse_from_str(&format!("{f} {s}:00"), FMT).unwrap();
         // Viernes 18-dic: horario Lun-Vie, 4 checadas, 8 horas.
