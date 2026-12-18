@@ -59,6 +59,10 @@ impl Default for Config {
 /// Estado en memoria (no se guarda): para mostrar en la pantalla.
 #[derive(Serialize, Default, Clone)]
 struct Estado {
+    /// Usuarios del reloj de la última lectura: leerlos deja al CLK-960 en "Procesando" ~1 min, así que solo se releen
+    /// al arrancar, con "Descargar checadas" o si aparece una checada de alguien que no está aquí.
+    #[serde(skip)]
+    usuarios_reloj: Vec<zk::User>,
     /// Segundos Unix de la última descarga correcta (el navegador la muestra en hora local).
     ultima_sync: u64,
     ultimo_error: String,
@@ -831,14 +835,17 @@ fn conectar(db: &Compartido) -> Result<zk::Zk, String> {
 }
 
 /// Descarga del reloj sin bloquear la pantalla (la red puede tardar segundos) y luego guarda.
-fn sincronizar(db: &Compartido) -> Result<Value, String> {
+fn sincronizar(db: &Compartido, releer_usuarios: bool) -> Result<Value, String> {
+    let guardados = bloquear(db).estado.usuarios_reloj.clone();
     let leido = conectar(db).and_then(|mut zk| {
-        let usuarios = zk.users()?;
-        let registros = zk.attendance(&usuarios)?;
+        let (count, d) = zk.attendance_raw()?;
+        let usuarios = if releer_usuarios || guardados.is_empty() || !zk::conocidos(&d, &guardados) { zk.users()? } else { guardados };
+        let registros = zk::parse_attendance(&d, count, &usuarios)?;
         Ok((usuarios, registros))
     });
     let mut db = bloquear(db);
     let (usuarios, registros) = leido.inspect_err(|e| db.estado.ultimo_error = e.clone())?;
+    db.estado.usuarios_reloj = usuarios.clone();
     db.estado.checadas_en_reloj = registros.len();
     let r = combinar(&mut db, usuarios, registros);
     if r.is_ok() {
@@ -878,7 +885,7 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
     let ruta = url.split('?').next().unwrap_or("");
     // Rutas que hablan con el reloj: sin tener tomados los datos mientras esperan la red.
     match (metodo, ruta) {
-        (Method::Post, "/api/sincronizar") => return sincronizar(compartido),
+        (Method::Post, "/api/sincronizar") => return sincronizar(compartido, true),
         (Method::Get, "/api/hora_reloj") => {
             let t = conectar(compartido)?.time()?;
             return Ok(json!({ "hora": t.format(FMT).to_string() }));
@@ -889,7 +896,10 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
             let mut zk = conectar(compartido)?;
             let ms = inicio.elapsed().as_millis() as u64;
             let hora = zk.time()?;
-            let usuarios: Vec<Value> = zk.users()?.into_iter().map(|u| json!({ "id": u.user_id, "nombre": u.name })).collect();
+            let guardados = bloquear(compartido).estado.usuarios_reloj.clone();
+            let lista = if guardados.is_empty() { zk.users()? } else { guardados };
+            bloquear(compartido).estado.usuarios_reloj = lista.clone();
+            let usuarios: Vec<Value> = lista.into_iter().map(|u| json!({ "id": u.user_id, "nombre": u.name })).collect();
             return Ok(json!({ "ms": ms, "hora": hora.format(FMT).to_string(), "usuarios": usuarios }));
         }
         (Method::Get, "/api/actualizacion") => return ultima_version(),
@@ -1161,7 +1171,7 @@ fn descarga_automatica(db: Compartido) {
             (d.config.auto_minutos, d.estado.ultima_sync)
         };
         if min > 0 && ahora_unix().saturating_sub(ultima) >= min * 60 {
-            let _ = sincronizar(&db);
+            let _ = sincronizar(&db, false);
         }
     });
 }
@@ -1235,7 +1245,7 @@ fn alerta_no_llegada(db: Compartido) {
 fn tiempo_real(db: Compartido) {
     std::thread::spawn(move || loop {
         // Al (re)conectar, primero se baja lo que se checó mientras no había conexión (y se avisa si es reciente).
-        let _ = sincronizar(&db); // si falla, el error queda en el estado y el tiempo real sigue
+        let _ = sincronizar(&db, false); // si falla, el error queda en el estado y el tiempo real sigue
         let inicio = std::time::Instant::now();
         if let Ok(mut zk) = conectar(&db) {
             bloquear(&db).estado.tiempo_real = true;

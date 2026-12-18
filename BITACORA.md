@@ -348,3 +348,22 @@
 - **Corrección (zk.rs):** `habilitar()` (ENABLEDEVICE) al terminar cada lectura de datos, y también al cerrar la conexión (por si falla a media descarga). 11 pruebas pasan.
 - **Instalada:** respaldo en `respaldo_antes_v183_2026-12-18.json`. Al arrancar descargó y la checada de 16:16:29 llegó en tiempo real en 4 s.
 - El usuario ya había quitado por su cuenta la checada manual duplicada de ID 1 de las 14:04.
+
+### Versión 1.8.4: cerrar bien la conexión con el reloj
+- Al cerrar, el programa mandaba ENABLEDEVICE y EXIT sin esperar respuesta. Ahora espera cada respuesta, con un límite de 2 s. No era la causa del "Procesando" (ver 1.8.5), pero es lo correcto.
+
+### Versión 1.8.5: el reloj se quedaba en "Procesando" (reportado por el usuario)
+- **Síntoma:** al darle "Probar conexión" (la pestaña Checador también lo hace sola al entrar), la pantalla del CLK-960 mostraba "Procesando" unos 30 a 60 s, aunque el programa respondía en 0.2 s.
+- **Diagnóstico con el reloj real (el usuario miraba la pantalla):**
+  - Leer la hora: no lo provoca.
+  - Leer la lista de usuarios (`CMD_USERTEMP_RRQ`): **sí** lo provoca, siempre.
+  - No lo quitan ni FREE_DATA, ni ENABLEDEVICE, ni REFRESHDATA (1013).
+  - Además el programa leía los usuarios en cada reconexión del tiempo real, cada 5 min.
+- **Corrección:** los usuarios del reloj se guardan en memoria (`estado.usuarios_reloj`). Solo se vuelven a leer:
+  - al arrancar;
+  - con "Descargar checadas";
+  - cuando una checada trae un usuario desconocido (`zk::conocidos`: todo el buffer deben ser registros CLK-960 de usuarios guardados).
+
+  "Probar conexión" usa la lista guardada.
+- **Consecuencia:** un empleado registrado en el reloj aparece en la comparación cuando cheque por primera vez, al dar "Descargar checadas" o al reiniciar el programa.
+- **Verificado por el usuario:** "Probar conexión" ya no pone el reloj en "Procesando" y la notificación de su checada llegó. 11 pruebas pasan; hay prueba nueva de `conocidos`.

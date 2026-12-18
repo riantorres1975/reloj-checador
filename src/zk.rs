@@ -32,6 +32,7 @@ pub struct Zk {
     reply: u16,
 }
 
+#[derive(Clone, Default)]
 pub struct User {
     pub uid: u16,
     pub user_id: String,
@@ -307,21 +308,28 @@ impl Zk {
     }
 
     /// `users` maps the internal uid to the user id for firmwares with 8-byte records.
-    pub fn attendance(&mut self, users: &[User]) -> R<Vec<(String, NaiveDateTime)>> {
+    /// Checadas sin interpretar: (conteo que informa el reloj, registros sin los 4 bytes de tamaño).
+    pub fn attendance_raw(&mut self) -> R<(usize, Vec<u8>)> {
         let (_, count) = self.sizes()?;
         let d = self.read_buffer(CMD_ATTLOG_RRQ, 0)?;
-        if d.len() <= 4 {
-            return Ok(vec![]);
-        }
-        parse_attendance(&d[4..], count, users)
+        Ok((count, d.get(4..).unwrap_or_default().to_vec()))
     }
 }
 
+/// ¿Todos los registros son CLK-960 de usuarios en `users`? Si no, hay que volver a leer los usuarios del reloj
+/// (leerlos deja al CLK-960 un rato en "Procesando", así que el programa los guarda y solo relee si hace falta).
+pub fn conocidos(d: &[u8], users: &[User]) -> bool {
+    d.is_empty() || (d.len() % 22 == 0 && clk960(d, users).len() == d.len() / 22)
+}
+
 /// Attendance buffer (after its 4-byte size) -> (user id, time).
-fn parse_attendance(d: &[u8], count: usize, users: &[User]) -> R<Vec<(String, NaiveDateTime)>> {
+pub fn parse_attendance(d: &[u8], count: usize, users: &[User]) -> R<Vec<(String, NaiveDateTime)>> {
     // CLK-960 primero: no informa el conteo (CMD_GET_FREE_SIZES responde vacío), y 4 registros de 22 bytes
     // (88) también "caben" como 11 de 8: se leía basura. Si todo el buffer son registros CLK-960 válidos
     // (de usuarios conocidos), o trae el bloque de huella "SS21", es CLK-960.
+    if d.is_empty() {
+        return Ok(vec![]);
+    }
     let v = clk960(d, users);
     if (!d.is_empty() && d.len() % 22 == 0 && v.len() == d.len() / 22) || (d.len() > 12 && &d[8..12] == b"SS21") {
         return Ok(v);
@@ -394,8 +402,10 @@ fn fecha_ok(b: &[u8]) -> bool {
 impl Drop for Zk {
     fn drop(&mut self) {
         // También al salir por un error a media descarga, para no dejar el reloj en "Sincronizando".
-        let _ = self.send(CMD_ENABLEDEVICE, &[]);
-        let _ = self.send(CMD_EXIT, &[]);
+        // Se espera la respuesta de cada orden: si se cierra sin esperarla, el CLK-960 se queda ~30 s en "Procesando".
+        self.s.set_read_timeout(Some(Duration::from_secs(2))).ok();
+        let _ = self.cmd(CMD_ENABLEDEVICE, &[]);
+        let _ = self.cmd(CMD_EXIT, &[]);
     }
 }
 
@@ -460,6 +470,9 @@ mod tests {
         let u3 = [User { uid: 1, user_id: "1".into(), name: String::new() }, User { uid: 2, user_id: "2".into(), name: String::new() }, User { uid: 3, user_id: "6".into(), name: String::new() }];
         let r: Vec<String> = parse_attendance(&d4, 0, &u3).unwrap().iter().map(|(id, t)| format!("{id} {t}")).collect();
         assert_eq!(r, ["1 2026-12-18 09:07:02", "2 2026-12-18 09:07:13", "6 2026-12-18 11:02:31", "1 2026-12-18 14:00:56"]);
+        // Usuarios guardados: sirven si todos los registros son suyos; con uno desconocido hay que releer.
+        assert!(conocidos(&d4, &u3) && conocidos(&[], &[]));
+        assert!(!conocidos(&d4, &u3[..2]));
         // 8 registros = 176 bytes, múltiplo de 8 y 16: el conteo del reloj decide que son de 22.
         let d8: Vec<u8> = d.iter().copied().cycle().take(22 * 8).collect();
         assert_eq!(parse_attendance(&d8, 8, &users).unwrap().len(), 8);
