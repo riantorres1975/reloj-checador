@@ -1249,7 +1249,7 @@ fn tiempo_real(db: Compartido) {
         let inicio = std::time::Instant::now();
         if let Ok(mut zk) = conectar(&db) {
             bloquear(&db).estado.tiempo_real = true;
-            // Sin avisos en 5 min se reconecta, para detectar conexiones muertas (reloj apagado o sin red).
+            // Cada 5 min sin avisos pregunta la hora por la misma conexión; si no contesta (reloj apagado o sin red), reconecta.
             let _ = zk.escuchar(std::time::Duration::from_secs(300), |id, t| {
                 let mut d = bloquear(&db);
                 let nueva = d.checadas.insert((id.clone(), t.format(FMT).to_string()));
@@ -1260,7 +1260,7 @@ fn tiempo_real(db: Compartido) {
             });
             bloquear(&db).estado.tiempo_real = false;
         }
-        // Reconexión inmediata tras los 5 min normales (antes esperaba 10 s y ahí se perdían avisos);
+        // Reconexión inmediata (antes esperaba 10 s y ahí se perdían avisos);
         // solo espera si la conexión falló rápido (reloj apagado o sin red), para no insistir sin parar.
         if inicio.elapsed() < std::time::Duration::from_secs(30) {
             std::thread::sleep(std::time::Duration::from_secs(10));

@@ -173,14 +173,32 @@ impl Zk {
     }
 
     /// Tiempo real: el reloj avisa cada checada por esta conexión. Llama `f(id, hora)` por cada una.
-    /// Regresa (con Err) cuando se corta la conexión o pasan `espera` sin avisos; el que llama reconecta.
+    /// Regresa (con Err) cuando se corta la conexión o el reloj deja de responder; el que llama reconecta.
     pub fn escuchar(&mut self, espera: Duration, mut f: impl FnMut(String, NaiveDateTime)) -> R<()> {
         let (c, _) = self.cmd(CMD_REG_EVENT, &EF_ATTLOG.to_le_bytes())?;
         if c != CMD_ACK_OK {
             return Err(format!("El checador no acepta tiempo real ({c})"));
         }
         self.s.set_read_timeout(Some(espera)).ok();
+        let mut sin_respuesta = false;
         loop {
+            // Sin avisos en `espera`: se pregunta la hora por esta misma conexión para saber si sigue viva
+            // (reconectar implica descargar y el CLK-960 se queda 10 a 15 s en "Procesando"). Si tampoco contesta, se corta.
+            let mut b = [0u8; 1];
+            match self.s.peek(&mut b) {
+                Ok(0) => return Err("El checador cerró la conexión".into()),
+                Ok(_) => {}
+                Err(e) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => {
+                    if sin_respuesta {
+                        return Err("El checador dejó de responder".into());
+                    }
+                    sin_respuesta = true;
+                    self.send(CMD_GET_TIME, &[])?;
+                    continue;
+                }
+                Err(e) => return Err(e.to_string()),
+            }
+            sin_respuesta = false;
             // El aviso trae su propia sesión: se conserva la nuestra para el ACK.
             let session = self.session;
             let (cmd, data) = self.recv()?;

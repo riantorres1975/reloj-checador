@@ -367,3 +367,10 @@
   "Probar conexión" usa la lista guardada.
 - **Consecuencia:** un empleado registrado en el reloj aparece en la comparación cuando cheque por primera vez, al dar "Descargar checadas" o al reiniciar el programa.
 - **Verificado por el usuario:** "Probar conexión" ya no pone el reloj en "Procesando" y la notificación de su checada llegó. 11 pruebas pasan; hay prueba nueva de `conocidos`.
+
+### Versión 1.8.6: sin reconexiones cada 5 min (reportado por el usuario)
+- **Síntoma:** con la 1.8.5, el reloj se ponía 10 a 15 s en "Procesando" cada 5 min sin checadas. Era la reconexión del tiempo real, que descarga las checadas al reconectar.
+- **Corrección (zk.rs `escuchar`):** si pasan 5 min sin avisos, pregunta la hora (`CMD_GET_TIME`) por la misma conexión. Esa consulta no provoca "Procesando". Solo si a los siguientes 5 min sigue sin respuesta se corta, se reconecta y se descarga.
+- **Verificado:**
+  - El reloj contesta la hora en una sesión con REG_EVENT activo (prueba directa).
+  - Instalada a las 17:20; la conexión siguió siendo la misma de 17:20 a 17:32, con revisiones a las 17:25 y a las 17:30. 11 pruebas pasan.
