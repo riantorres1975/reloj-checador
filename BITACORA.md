@@ -179,3 +179,25 @@
   - El área editada en la interfaz se guarda en `checador.json`.
 - Instalado: se respaldaron los datos en `respaldo_antes_v15_2026-12-18.json`. El programa conserva los 5 empleados y las 3 checadas, y sigue en tiempo real.
 - README y capturas `hoy.png`, `empleados.png` y `pantalla.png` actualizados con datos inventados.
+
+### Versión 1.6.0: pestaña Horarios rediseñada (pedido por el usuario: "esa interfaz es algo tosca")
+- **Codex (terminado):**
+  - **Lista compacta:** cada horario muestra sus días en chips, la jornada con una barra del día, la comida, la tolerancia, las horas por día y por semana, y cuántos empleados lo usan.
+  - **Edición al hacer clic:**
+    - Interruptor "Tiene horario de comida".
+    - Atajos de días Lun-Vie, Lun-Sáb y Todos.
+    - Vista previa en vivo.
+    - Validación en línea: la salida después de la entrada, la comida dentro de la jornada, al menos un día y sin nombres repetidos.
+    - Botón para duplicar. Al quitar un horario se pide confirmación con la lista de empleados que lo usan.
+  - **Aviso de días repetidos:** si un empleado tiene dos horarios en el mismo día, el programa lo avisa y usa el primero.
+  - **Otros:** buscador cuando hay muchos horarios, ayuda que se puede plegar, y festivos ordenados con los ya pasados en gris.
+  - **Datos:** el formato no cambia.
+- **Claude, revisión con 52 empleados inventados (sin errores en la página):**
+  - Una salida antes de la entrada se marca en rojo y no se guarda. Al corregirla se guarda bien.
+  - El aviso de días repetidos aparece.
+  - Al quitar "Sábado", la confirmación lista a sus 35 empleados.
+  - Se ve bien en claro, oscuro y celular.
+- **Instalado:**
+  - Datos respaldados en `respaldo_antes_v16_2026-12-18.json`.
+  - Se conservan los 5 empleados, los 6 horarios y las 3 checadas, en tiempo real.
+- **Limitación:** no hay turnos que crucen la medianoche; el cálculo tampoco los soporta.

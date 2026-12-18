@@ -152,9 +152,7 @@
   .edit-grid > .remove { justify-self: end }
   .edit-grid > label span { display: block; margin-bottom: 6px }
   .edit-grid :is(input,select) { margin: 0 }
-  #tHorarios { display: grid; gap: 18px }
-  .schedule, .settings { padding: 22px 24px }
-  .schedule .bar { margin-top: 20px; flex-wrap: wrap; align-items: end }
+  .settings { padding: 22px 24px }
   .fields { display: grid; grid-template-columns: 1.5fr repeat(5, 1fr); gap: 14px }
   .days { display: flex; gap: 7px; flex-wrap: wrap }
   .days label { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 11px; background: var(--soft); border-radius: 9px; cursor: pointer }
@@ -173,17 +171,15 @@
   .vacaciones label:last-of-type { max-width: none; flex: 2 1 180px }
   #diasFestivos { margin-top: 18px }
   #diasFestivos .heading { margin-bottom: 12px }
-  #tFestivos .row, .form-row { align-items: end; flex-wrap: wrap; gap: 12px }
-  #tFestivos .row { margin-top: 14px }
+  .form-row { align-items: end; flex-wrap: wrap; gap: 12px }
   #estadoClave:not(:empty) { margin-top: 10px; font-weight: 600 }
   #estadoClave.error { color: var(--red) }
-  #tFestivos label:first-child { flex: 0 1 180px }
-  #tFestivos label + label, .form-row label { flex: 1 1 170px }
+  .form-row label { flex: 1 1 170px }
   #formClave .form-row { margin-top: 14px }
-  #sonido { appearance: none; width: 38px; height: 22px; padding: 2px; background: #838da4; border: none; border-radius: 20px }
-  #sonido::before { content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; background: white; transition: transform .2s }
-  #sonido:checked { background: var(--purple) }
-  #sonido:checked::before { transform: translateX(16px) }
+  input[role=switch] { appearance: none; width: 38px; height: 22px; padding: 2px; background: #838da4; border: none; border-radius: 20px }
+  input[role=switch]::before { content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; background: white; transition: transform .2s }
+  input[role=switch]:checked { background: var(--purple) }
+  input[role=switch]:checked::before { transform: translateX(16px) }
   body.inicio :is(header,main), body:has(#acceso:not([hidden])) :is(header,main) { display: none }
   #acceso { min-height: 100dvh; display: grid; place-items: center; padding: 18px; background: radial-gradient(ellipse at top, #eae5ff, transparent 70%) }
   #entrar { width: min(100%,390px); display: grid; gap: 20px; padding: 30px; box-shadow: 0 12px 48px #25165812 }
@@ -302,14 +298,14 @@
     .edit-grid > .remove { grid-column: 1/-1; justify-self: end }
     .settings .fields { grid-template-columns: 1fr }
     .fields { grid-template-columns: repeat(2,minmax(0,1fr)) }
-    .schedule, .settings { padding: 16px }
+    .settings { padding: 16px }
     .foot { flex-wrap: wrap; padding: 14px 16px; font-size: 13px }
   }
   @media screen and (max-width: 640px) {
-    #tFestivos .row, .vacaciones [data-periodo] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px }
-    #tFestivos .row + .row, .vacaciones [data-periodo] + [data-periodo] { border-top: 1px solid var(--line); padding-top: 12px }
-    #tFestivos label + label, .vacaciones [data-periodo] label:last-of-type { grid-column: 1/-1 }
-    #tFestivos .remove, .vacaciones [data-periodo] .remove { grid-row: 1; grid-column: 2; width: auto; justify-self: end }
+    .vacaciones [data-periodo] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px }
+    .vacaciones [data-periodo] + [data-periodo] { border-top: 1px solid var(--line); padding-top: 12px }
+    .vacaciones [data-periodo] label:last-of-type { grid-column: 1/-1 }
+    .vacaciones [data-periodo] .remove { grid-row: 1; grid-column: 2; width: auto; justify-self: end }
     .vacaciones [data-periodo] label { max-width: none }
     #bloquear { order: 0; font-size: 12px; gap: 4px; min-height: 34px }
     header .status { order: 1 }
@@ -421,7 +417,7 @@
   .busqueda input[type=search] { padding-left: 39px }
   .busqueda label:has(select) { flex: 1 1 170px; max-width: 260px; white-space: nowrap }
   .busqueda select { text-overflow: ellipsis }
-  #cantidadEmpleados { margin-left: auto; font-size: 14px; color: var(--muted) }
+  #cantidadEmpleados, #cantidadHorarios { margin-left: auto; font-size: 14px; color: var(--muted) }
   .directorio { max-height: max(360px,65dvh); scroll-padding-top: 44px }
   .columnasEmpleado { display: grid; grid-template-columns: minmax(54px,.45fr) 1.6fr 1fr 1.4fr minmax(120px,1fr) 18px;
     align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 18px; overflow-wrap: anywhere }
@@ -432,6 +428,102 @@
   .columnasEmpleado svg { color: var(--muted) }
   .columnasEmpleado[aria-expanded=true] svg { transform: rotate(180deg); color: var(--purple) }
   .columnasEmpleado strong { font-weight: 600 }
+  /* Horarios */
+  #horarios summary { cursor: pointer; font-weight: 600; font-size: 14px }
+  .ayudaHorario { margin-top: 6px; color: var(--purple); font-size: 14px }
+  .ayudaHorario summary { width: fit-content }
+  #crucesHorarios { padding: 11px 16px; border-radius: 10px; margin-bottom: 16px }
+  #crucesHorarios ul, .asignadosHorario { margin: 0; padding: 8px 20px; font-size: 14px; overflow-wrap: anywhere; max-height: 200px; overflow: auto }
+  .listaHorarios { overflow: hidden }
+  .columnasHorario { display: grid; grid-template-columns: minmax(0,1.3fr) 180px minmax(110px,1fr) 110px 79px minmax(120px,1fr) 74px 18px;
+    gap: 14px; align-items: center; padding: 12px 18px; width: 100%; text-align: left; font-variant-numeric: tabular-nums }
+  #cabeceraHorarios { background: var(--soft); font-size: 13px; font-weight: 600; color: var(--muted) }
+  #tHorarios [data-index] { scroll-margin-top: 108px }
+  .filaHorario { position: relative; border-top: 1px solid var(--line) }
+  button.columnasHorario { border: 0; border-radius: 0; background: var(--surface); color: var(--ink); font-weight: 400; outline-offset: -3px }
+  button.columnasHorario:is(:hover,[aria-expanded=true]) { background: var(--pale) }
+  .columnasHorario strong { overflow-wrap: anywhere; font-size: 15px; font-weight: 600 }
+  .columnasHorario small { display: block; color: var(--muted); font-size: 13px }
+  .columnasHorario .error { color: var(--red) }
+  .columnasHorario > svg { grid-column: -2; color: var(--muted) }
+  .columnasHorario[aria-expanded=true] > svg { transform: rotate(180deg); color: var(--purple) }
+  .diasHorario { display: flex; gap: 4px }
+  .diasHorario > * { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--soft) }
+  .diasHorario .activo, .diasHorario button[aria-pressed=true] { background: var(--primary); color: white }
+  .barraHorario { position: relative; display: block; height: 7px; background: var(--shift); border-radius: 6px; margin-top: 6px }
+  .barraHorario > span { position: absolute; height: 100%; border-radius: 4px; background: var(--work) }
+  .numeroHorario { position: absolute; right: 50px; top: 50%; transform: translateY(-50%); width: 74px; padding: 4px; min-height: 34px;
+    color: var(--purple); background: var(--pale); border-radius: 18px; font-variant-numeric: tabular-nums }
+  .numeroHorario:is(:hover,[aria-expanded=true]) { border-color: var(--purple); background: var(--surface) }
+  .numeroHorario svg { width: 17px }
+  .asignadosHorario { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; border-top: 1px solid var(--line) }
+  .editarHorario { display: grid; gap: 18px; padding: 18px; background: var(--base); border-top: 1px solid var(--line) }
+  .datosHorario, .opcionesHorario, .comidaHorario { display: grid; grid-template-columns: minmax(0,1.7fr) repeat(3,minmax(0,1fr)); align-items: start; gap: 14px }
+  .opcionesHorario { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .comidaHorario { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+  .comidaHorario .row { grid-column: 1/-1; cursor: pointer }
+  .editarHorario .diasHorario { gap: clamp(3px,1vw,9px) }
+  .diasHorario button { width: min(38px,13%); height: auto; min-height: 0; aspect-ratio: 1; padding: 0; font-size: 14px; border: 1px solid var(--border); background: var(--surface) }
+  .diasHorario button:hover { border-color: var(--purple) }
+  .atajosHorario { margin-top: 8px; gap: 6px; flex-wrap: wrap }
+  .atajosHorario button { min-height: 32px; font-size: 13px; padding: 4px 10px }
+  .editarHorario .bar { gap: 14px 30px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px }
+  .vistaHorario { flex: 1 1 300px; font-size: 14px; font-weight: 600 }
+  .escalaHorario { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 3px; font-weight: 400 }
+  .editarHorario [aria-invalid=true] { border-color: var(--red) }
+  .editarHorario .error:not(:empty) { display: block; margin-top: 5px; font-size: 13px; line-height: 1.4 }
+  .editarHorario :is(button,input), #diasFestivos input { scroll-margin-top: 110px }
+  #diasFestivos h3 { margin-bottom: 0 }
+  .filaFestivo { display: grid; grid-template-columns: 174px minmax(0,1fr) auto; gap: 10px; align-items: center }
+  #nuevoFestivo { padding: 4px 0 16px }
+  #tFestivos .filaFestivo { border-top: 1px solid var(--line); padding-block: 4px }
+  #tFestivos :is(input,button) { min-height: 36px; padding-block: 5px }
+  #tFestivos input:not(:hover,:focus) { border-color: transparent; background: transparent }
+  .filaFestivo.pasado { color: var(--muted); background: var(--base) }
+  #tFestivos .remove { width: auto }
+  @media screen and (max-width: 1040px) {
+    #cabeceraHorarios { display: none }
+    #tHorarios > :first-child .filaHorario { border: 0 }
+    button.columnasHorario { grid-template-columns: minmax(180px,1.25fr) minmax(152px,1fr) minmax(124px,1fr) 74px 18px; gap: 6px 14px }
+    .columnasHorario .diasHorario { grid-area: 2/1 }
+    .columnasHorario .jornadaHorario { grid-area: 1/2 }
+    .columnasHorario .pausaHorario { grid-area: 2/2 }
+    .pausaHorario::before, .toleranciaHorario::before { font-size: 12px; color: var(--muted) }
+    .pausaHorario:not(.sinComida)::before { content: "Comida " }
+    .toleranciaHorario::before { content: "Tolerancia " }
+    .columnasHorario .toleranciaHorario { grid-area: 2/3 }
+    .columnasHorario .totalHorario { grid-area: 1/3 }
+    .columnasHorario > svg { grid-row: 1/3 }
+  }
+  @media screen and (max-width: 740px) {
+    button.columnasHorario { grid-template-columns: minmax(0,1fr) minmax(0,1fr) 18px; padding: 12px; gap: 8px }
+    .columnasHorario strong { grid-area: 1/1/2/3; padding-right: 74px; min-height: 32px; align-content: center }
+    .columnasHorario > svg { grid-row: 1 }
+    .numeroHorario { top: 11px; right: 40px; transform: none; width: 62px }
+    .columnasHorario .diasHorario { grid-area: 2/1/3/-1 }
+    .columnasHorario .jornadaHorario { grid-area: 3/1 }
+    .jornadaHorario::before, .pausaHorario::before, .toleranciaHorario::before { display: block; font-size: 12px; color: var(--muted) }
+    .jornadaHorario::before { content: "Jornada" }
+    .pausaHorario::before { content: "Comida" }
+    .columnasHorario .pausaHorario { grid-area: 3/2/4/-1; align-self: start }
+    .columnasHorario .toleranciaHorario { grid-area: 4/2/5/-1 }
+    .columnasHorario .totalHorario { grid-area: 4/1 }
+    .editarHorario { padding: 14px 12px; gap: 14px }
+    .datosHorario { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+    .datosHorario label:last-child { grid-area: 1/2 }
+    .opcionesHorario { grid-template-columns: minmax(0,1fr) }
+    .editarHorario input:not([type=checkbox]) { padding-inline: 6px }
+    .editarHorario .actions { flex-wrap: wrap }
+    .filaFestivo { grid-template-columns: minmax(125px,145px) minmax(0,1fr) auto; gap: 4px }
+    .filaFestivo input { padding-inline: 4px }
+    #diasFestivos .filaFestivo button { padding-inline: 8px; width: auto; gap: 0 }
+    #agregarFestivo span, #tFestivos .remove span { display: none }
+  }
+  @media screen and (max-width: 430px) {
+    .filaFestivo { grid-template-columns: 124px minmax(0,1fr) auto }
+    .filaFestivo input { font-size: 13px }
+    #diasFestivos { padding-inline: 10px }
+  }
   .etiquetaArea { display: inline-block; max-width: 100%; padding: 3px 9px; border-radius: 7px; font-weight: 600; font-size: 12px; overflow-wrap: anywhere }
   .grupoArea { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 500 }
   .grupoArea .etiquetaArea { font-size: 14px }
@@ -891,18 +983,36 @@
   </section>
   <section id="horarios" aria-labelledby="tituloHorarios" hidden>
     <div class="heading">
-      <div><h2 id="tituloHorarios">Horarios</h2><p>La tolerancia aplica a la entrada y al regreso de comer. Si no hay comida, deja las dos horas de comida en blanco.</p>
-        <p>Si alguien trabaja distinto el sábado, crea un horario «Sábado» aparte y asígnale ambos.</p></div>
+      <div><h2 id="tituloHorarios">Horarios</h2>
+        <details class="ayudaHorario"><summary>Cómo funcionan los horarios</summary>
+          <p>La tolerancia aplica a la entrada y al regreso de comer. Las horas de trabajo excluyen la comida.</p>
+          <p>Asigna los horarios en Empleados. Si el sábado es distinto, crea otro horario solo para ese día.</p>
+        </details>
+      </div>
       <button id="agregarHorario"><svg aria-hidden="true"><use href="#mas"/></svg>Agregar horario</button>
     </div>
-    <div id="tHorarios"></div>
+    <div class="busqueda row" id="filtroHorarios" hidden>
+      <label class="control"><svg aria-hidden="true"><use href="#buscar"/></svg><input type="search" id="buscarHorarios" aria-label="Buscar horario o empleado" placeholder="Buscar horario o empleado"></label>
+      <span id="cantidadHorarios" role="status"></span>
+    </div>
+    <details class="amber" id="crucesHorarios" hidden><summary></summary><ul></ul></details>
+    <div class="panel listaHorarios">
+      <div class="columnasHorario" id="cabeceraHorarios" aria-hidden="true">
+        <span>Nombre</span><span>Días</span><span>Jornada</span><span>Comida</span><span>Tolerancia</span><span>Horas de trabajo</span><span>Empleados</span>
+      </div>
+      <div id="tHorarios"></div>
+    </div>
     <div class="panel settings" id="diasFestivos">
       <div class="heading">
         <div><h3>Días festivos</h3><p>Estos días no generan faltas para ningún empleado.</p></div>
         <button class="sec" id="cargarFestivos"></button>
       </div>
+      <form id="nuevoFestivo" class="filaFestivo" novalidate>
+        <input type="date" id="fechaFestivo" aria-label="Fecha del nuevo festivo" required>
+        <input id="nombreFestivo" aria-label="Nombre del nuevo festivo" placeholder="Nombre del festivo" required>
+        <button id="agregarFestivo" aria-label="Agregar festivo"><svg aria-hidden="true"><use href="#mas"/></svg><span>Agregar festivo</span></button>
+      </form>
       <div id="tFestivos"></div>
-      <div class="actions"><button id="agregarFestivo"><svg aria-hidden="true"><use href="#mas"/></svg>Agregar festivo</button></div>
     </div>
   </section>
   <section id="config" aria-labelledby="tituloConfig" hidden>
@@ -1623,6 +1733,8 @@ function abrir(id) {
     $('herramientas').before($('filtros'),$('rangos'));
     consultarPagos();
   } else if (id === 'mensual') cargarMes();
+  else if (id === 'horarios') pintarHorarios();
+  else if (id === 'empleados') pintarEmpleados();
   if (id === 'reporte' || id === 'estadisticas') actualizarReporte();
 }
 for (const boton of tabs) boton.onclick = () => abrir(boton.dataset.tab);
@@ -1784,7 +1896,7 @@ function borrador() {
   return {config, horarios, empleados, festivos};
 }
 function cambios() {
-  $('pendiente').hidden = JSON.stringify(borrador()) === guardado;
+  $('pendiente').hidden = !festivoPendiente() && JSON.stringify(borrador()) === guardado;
 }
 window.addEventListener('beforeunload', evento => {
   if (!$('pendiente').hidden) {
@@ -1800,9 +1912,12 @@ $('descartar').onclick = () => {
   $('msg').hidden = true;
 };
 
+function diasRepetidos(e, catalogo) {
+  const asignados = e.horarios.map(id => catalogo.get(id)).filter(Boolean);
+  return DIAS.filter((_,i) => asignados.filter(h => h.dias.includes(i+1)).length > 1);
+}
 function avisoHorarios(e) {
-  const asignados = e.horarios.map(id => D.horarios.find(h => h.id === id)).filter(Boolean);
-  const repetidos = DIAS.filter((_,i) => asignados.filter(h => h.dias.includes(i+1)).length > 1);
+  const repetidos = diasRepetidos(e, new Map(D.horarios.map(h => [h.id,h])));
   if (!repetidos.length) return '';
   return repetidos.length === 1
     ? `${repetidos[0]} está en más de un horario. Se usará el primero que le asignaste para ese día.`
@@ -1923,39 +2038,291 @@ function editarEmpleado(e,campo) {
   control.scrollIntoView({block:'center'});
   control.focus({preventScroll:true});
 }
+// Las opciones de edición no forman parte del borrador enviado al reloj.
+let horarioAbierto = null;
+const comidaActiva = new WeakSet(), pausasAnteriores = new WeakMap();
+const tieneComida = h => !!(h.comida_salida || h.comida_entrada || comidaActiva.has(h));
+const nombreHorario = h => normalizar(h.nombre).replace(/\s+/g,' ');
+const nombreAsignado = e => [e.nombre, e.id && 'ID ' + e.id].filter(Boolean).join(' · ') || 'Empleado sin nombre';
+const cantidadAsignados = n => n === 1 ? '1 empleado' : n + ' empleados';
+
+function nombresRepetidos() {
+  const vistos = new Set(), repetidos = new Set();
+  for (const h of D.horarios) {
+    const nombre = nombreHorario(h);
+    if (vistos.has(nombre)) repetidos.add(nombre);
+    vistos.add(nombre);
+  }
+  return repetidos;
+}
+function erroresHorario(h, repetidos = nombresRepetidos()) {
+  const errores = {};
+  const horaValida = valor => /^([01]\d|2[0-3]):[0-5]\d$/.test(valor);
+  if (!nombreHorario(h)) errores.nombre = 'Escribe un nombre para el horario.';
+  else if (repetidos.has(nombreHorario(h))) errores.nombre = 'Ya existe un horario con ese nombre.';
+  if (!horaValida(h.entrada)) errores.entrada = 'Completa la hora de entrada.';
+  if (!horaValida(h.salida)) errores.salida = 'Completa la hora de salida.';
+  else if (!errores.entrada && h.salida <= h.entrada) errores.salida = 'La salida debe ser posterior a la entrada.';
+  if (tieneComida(h)) {
+    if (!horaValida(h.comida_salida)) errores.comida_salida = 'Completa la hora de salida a comer.';
+    if (!horaValida(h.comida_entrada)) errores.comida_entrada = 'Completa la hora de regreso de comer.';
+    if (!errores.entrada && !errores.salida && !errores.comida_salida && !errores.comida_entrada) {
+      if (h.comida_salida <= h.entrada || h.comida_salida >= h.salida)
+        errores.comida_salida = 'La salida a comer debe estar dentro de la jornada.';
+      if (h.comida_entrada <= h.comida_salida)
+        errores.comida_entrada = 'El regreso debe ser posterior a la salida a comer.';
+      else if (h.comida_entrada >= h.salida)
+        errores.comida_entrada = 'Regresa de comer antes de que termine la jornada.';
+    }
+  }
+  if (!Number.isInteger(h.tolerancia) || h.tolerancia < 0) errores.tolerancia = 'Usa minutos enteros de tolerancia, desde cero.';
+  if (!h.dias.length) errores.dias = 'Selecciona al menos un día de trabajo.';
+  return errores;
+}
+
+function jornadaHorario(h, errores) {
+  const valida = !errores.entrada && !errores.salida && !errores.comida_salida && !errores.comida_entrada;
+  const tramos = !valida ? [] : tieneComida(h)
+    ? [[h.entrada,h.comida_salida],[h.comida_entrada,h.salida]] : [[h.entrada,h.salida]];
+  let minutos = 0;
+  const barra = tramos.map(([desde,hasta]) => {
+    const inicio = minutosDe(desde), largo = minutosDe(hasta) - inicio;
+    minutos += largo;
+    return `<span style="left:${inicio/1440*100}%;width:${largo/1440*100}%"></span>`;
+  }).join('');
+  const horas = m => Math.floor(m/60) + ' h' + (m%60 ? ' ' + m%60 + ' min' : '');
+  return {
+    barra: `<span class="barraHorario" aria-hidden="true">${barra}</span>`,
+    dia: valida ? horas(minutos) + ' al día' : '—',
+    semana: valida && h.dias.length ? horas(minutos*h.dias.length) + ' por semana' : '—'
+  };
+}
+function resumenHorario(h, errores, jornada) {
+  const intervalo = (a,b) => esc(a || '—') + ' – ' + esc(b || '—');
+  return `<strong>${esc(h.nombre.trim() || 'Sin nombre')}<small class="error" ${Object.keys(errores).length ? '' : 'hidden'}>Revisar horario</small></strong>
+    <span class="diasHorario" aria-label="${DIAS.filter((d,i)=>h.dias.includes(i+1)).join(', ') || 'Sin días'}">
+      ${DIAS.map((d,i)=>`<span title="${d}" class="${h.dias.includes(i+1)?'activo':''}">${d[0]}</span>`).join('')}
+    </span>
+    <span class="jornadaHorario">${intervalo(h.entrada,h.salida)}${jornada.barra}</span>
+    <span class="pausaHorario${tieneComida(h) ? '' : ' sinComida'}">${tieneComida(h) ? intervalo(h.comida_salida,h.comida_entrada) : 'Sin comida'}</span>
+    <span class="toleranciaHorario">${errores.tolerancia ? '—' : h.tolerancia + ' min'}</span>
+    <span class="totalHorario">${jornada.dia}<small>${jornada.semana}</small></span>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
+}
+function formularioHorario(h) {
+  const error = k => `<span class="error" role="alert" id="errorHorario-${k}"></span>`;
+  const campo = (k, titulo, tipo = 'time') =>
+    `<label>${titulo}<input type="${tipo}" data-key="${k}" value="${esc(h[k])}" ${tipo === 'number' ? 'min="0"' : ''} required>${error(k)}</label>`;
+  return `<div class="editarHorario">
+    <div class="datosHorario">
+      ${campo('nombre','Nombre','text')}${campo('entrada','Entrada')}${campo('salida','Salida')}${campo('tolerancia','Tolerancia (min)','number')}
+    </div>
+    <div class="opcionesHorario">
+      <fieldset><legend>Días de trabajo</legend>
+        <div class="diasHorario">${DIAS.map((d,i)=>`<button data-dia="${i+1}" aria-label="${d}" title="${d}">${d[0]}</button>`).join('')}</div>
+        ${error('dias')}
+        <div class="atajosHorario row"><button class="sec" data-hasta="5">Lun-Vie</button>
+          <button class="sec" data-hasta="6">Lun-Sáb</button><button class="sec" data-hasta="7">Todos</button></div>
+      </fieldset>
+      <div class="comidaHorario">
+        <label class="row"><input type="checkbox" role="switch" ${tieneComida(h)?'checked':''}>Tiene horario de comida</label>
+        ${campo('comida_salida','Sale a comer')}${campo('comida_entrada','Regresa de comer')}
+      </div>
+    </div>
+    <div class="bar">
+      <div class="vistaHorario" role="status"></div>
+      <div class="actions"><button class="sec" data-duplicar>Duplicar</button>
+        <button class="remove" data-quitar>${icono('papelera')}Quitar</button></div>
+    </div>
+  </div>`;
+}
+function actualizarHorario(cambioNombre = false) {
+  const h = horarioAbierto, panel = $('tHorarios').querySelector('.editarHorario');
+  const repetidos = nombresRepetidos();
+  const errores = erroresHorario(h,repetidos), jornada = jornadaHorario(h,errores);
+  if (cambioNombre) {
+    for (const aviso of $('tHorarios').querySelectorAll('.columnasHorario[aria-expanded=false] .error')) {
+      const otro = D.horarios[aviso.closest('[data-index]').dataset.index];
+      aviso.hidden = !Object.keys(erroresHorario(otro,repetidos)).length;
+    }
+  }
+  panel.parentElement.querySelector('.columnasHorario').innerHTML = resumenHorario(h,errores,jornada);
+  for (const campo of panel.querySelectorAll('[data-key],[data-dia]')) {
+    const {key,dia} = campo.dataset;
+    if (dia) campo.setAttribute('aria-pressed',h.dias.includes(+dia));
+    if (key?.startsWith('comida_')) {
+      campo.closest('label').hidden = campo.disabled = !tieneComida(h);
+      if (campo !== document.activeElement) campo.value = h[key];
+    }
+    const k = dia ? 'dias' : key, mensaje = $('errorHorario-'+k);
+    if (mensaje.textContent !== (errores[k] || '')) mensaje.textContent = errores[k] || '';
+    if (errores[k]) {
+      campo.setAttribute('aria-invalid','true');
+      campo.setAttribute('aria-describedby',mensaje.id);
+    } else {
+      campo.removeAttribute('aria-invalid');
+      campo.removeAttribute('aria-describedby');
+    }
+  }
+  panel.querySelector('.vistaHorario').innerHTML = `${jornada.dia} · ${jornada.semana}${jornada.barra}
+    <span class="escalaHorario" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></span>`;
+}
+function pintarCruces() {
+  const catalogo = new Map(D.horarios.map(h=>[h.id,h]));
+  const filas = [];
+  for (const e of D.empleados) {
+    if (e.horarios.length < 2) continue;
+    const dias = diasRepetidos(e,catalogo);
+    if (dias.length) filas.push(`<li>${esc(nombreAsignado(e))} — ${dias.join(', ')}</li>`);
+  }
+  const aviso = $('crucesHorarios');
+  aviso.hidden = !filas.length;
+  aviso.querySelector('summary').textContent = `Días repetidos en los horarios de ${cantidadAsignados(filas.length)}`;
+  aviso.querySelector('ul').innerHTML = filas.join('') + '<li>Se usará el primer horario asignado para cada día.</li>';
+}
 function pintarHorarios() {
-  $('tHorarios').innerHTML = D.horarios.map((h,i) => {
-    const campo = (k, titulo, tipo = 'time', reglas = 'required') =>
-      `<label>${titulo}<input type="${tipo}" data-key="${k}" value="${esc(h[k])}" ${reglas}></label>`;
-    return `<div class="panel schedule" data-index="${i}">
-      <div class="fields">
-        ${campo('nombre','Nombre','text')}
-        ${campo('entrada','Entrada')}
-        ${campo('salida','Salida')}
-        ${campo('comida_salida','Sale a comer','time','')}
-        ${campo('comida_entrada','Regresa de comer','time','')}
-        ${campo('tolerancia','Tolerancia (min)','number','min="0" required')}
+  const grupos = new Map(D.horarios.map(h=>[h.id,[]]));
+  for (const e of D.empleados) {
+    for (const id of new Set(e.horarios)) grupos.get(id)?.push(e);
+  }
+  $('filtroHorarios').hidden = D.horarios.length <= 6;
+  if ($('filtroHorarios').hidden) $('buscarHorarios').value = '';
+  const texto = normalizar($('buscarHorarios').value);
+  const filas = [], repetidos = nombresRepetidos();
+  D.horarios.forEach((h,i) => {
+    const asignados = grupos.get(h.id);
+    if (texto && !normalizar(h.nombre).includes(texto) && !asignados.some(e=>normalizar(nombreAsignado(e)).includes(texto))) return;
+    const abierto = h === horarioAbierto, errores = erroresHorario(h,repetidos);
+    filas.push(`<div data-index="${i}">
+      <div class="filaHorario">
+        <button class="columnasHorario" aria-expanded="${abierto}">${resumenHorario(h,errores,jornadaHorario(h,errores))}</button>
+        <button class="numeroHorario" aria-expanded="false" aria-label="${cantidadAsignados(asignados.length)} en ${esc(h.nombre)}" title="Ver empleados">
+          ${icono('grupo')}${asignados.length}</button>
       </div>
-      <div class="bar">
-        <fieldset><legend>Días de trabajo</legend><div class="days">
-          ${DIAS.map((dia,j) => `<label><input type="checkbox" aria-label="${dia}" data-dia="${j+1}"
-            ${h.dias.includes(j+1) ? 'checked' : ''}>${dia.slice(0,3)}</label>`).join('')}
-        </div></fieldset>
-        ${quitar('horario',i)}
-      </div>
-    </div>`;
-  }).join('') || '<div class="empty panel"><h3>Aún no hay horarios</h3><p>Agrega un horario y asígnalo en Empleados.</p></div>';
+      <ul class="asignadosHorario" hidden>${asignados.map(e=>`<li>${esc(nombreAsignado(e))}</li>`).join('') || '<li>Sin empleados asignados.</li>'}</ul>
+      ${abierto ? formularioHorario(h) : ''}
+    </div>`);
+  });
+  $('cabeceraHorarios').hidden = !filas.length;
+  $('cantidadHorarios').textContent = `Mostrando ${filas.length} de ${D.horarios.length}`;
+  $('tHorarios').innerHTML = filas.join('') || (D.horarios.length ? '<p class="empty">No hay horarios con esta búsqueda.</p>' :
+    '<div class="empty"><h3>Aún no hay horarios</h3><p>Agrega un horario y asígnalo en Empleados.</p></div>');
+  if ($('tHorarios').querySelector('.editarHorario')) actualizarHorario();
+  pintarCruces();
+}
+function agregarHorario(origen) {
+  const id = Math.max(0,...D.horarios.map(h=>h.id)) + 1;
+  const base = origen ? (origen.nombre.trim() || 'Horario') + ' (copia)' : 'Horario ' + id;
+  let nombre = base, n = 2;
+  while (D.horarios.some(h=>nombreHorario(h) === nombreHorario({nombre}))) nombre = base + ' ' + n++;
+  horarioAbierto = origen ? {...origen, id, nombre, dias:[...origen.dias]} :
+    {id, nombre, entrada:'09:00', salida:'18:00', comida_salida:'', comida_entrada:'', tolerancia:10, dias:[1,2,3,4,5]};
+  if (origen && tieneComida(origen)) comidaActiva.add(horarioAbierto);
+  D.horarios.push(horarioAbierto);
+  $('buscarHorarios').value = '';
+  pintarHorarios();
+  cambios();
+  const campo = $('tHorarios').querySelector('[data-key="nombre"]');
+  campo.scrollIntoView({block:'center'});
+  campo.focus({preventScroll:true});
+  campo.select();
+}
+$('agregarHorario').onclick = () => agregarHorario();
+$('buscarHorarios').oninput = pintarHorarios;
+function alternarComida(h, activa) {
+  if (activa) {
+    comidaActiva.add(h);
+    const inicio = minutosDe(h.entrada), fin = minutosDe(h.salida);
+    const pausa = Math.min(60, Math.floor((fin-inicio)/3));
+    const desde = Math.round((inicio+fin-pausa)/2);
+    const horas = pausa > 0 ? [duracion(desde).padStart(5,'0'), duracion(desde+pausa).padStart(5,'0')] : ['',''];
+    [h.comida_salida,h.comida_entrada] = pausasAnteriores.get(h) || horas;
+  } else {
+    pausasAnteriores.set(h,[h.comida_salida,h.comida_entrada]);
+    comidaActiva.delete(h);
+    h.comida_salida = h.comida_entrada = '';
+  }
+}
+$('tHorarios').oninput = ({target:t}) => {
+  const h = horarioAbierto, k = t.dataset.key;
+  if (t.type === 'checkbox') alternarComida(h,t.checked);
+  else {
+    if (k.startsWith('comida_')) comidaActiva.add(h);
+    h[k] = t.type === 'number' ? (t.value === '' ? null : +t.value) : t.value;
+  }
+  actualizarHorario(k === 'nombre');
+  cambios();
+};
+$('tHorarios').onclick = evento => {
+  const boton = evento.target.closest('button');
+  if (!boton) return;
+  const fila = boton.closest('[data-index]'), i = +fila.dataset.index, h = D.horarios[i];
+  if (boton.matches('.numeroHorario')) {
+    const nombres = fila.querySelector('.asignadosHorario');
+    nombres.hidden = !nombres.hidden;
+    boton.setAttribute('aria-expanded',!nombres.hidden);
+  } else if (boton.matches('.columnasHorario')) {
+    horarioAbierto = horarioAbierto === h ? null : h;
+    pintarHorarios();
+    const actual = $('tHorarios').querySelector(`[data-index="${i}"] .columnasHorario`);
+    if (actual) {
+      actual.focus({preventScroll:true});
+      const bloque = actual.closest('[data-index]');
+      bloque.scrollIntoView({block:bloque.offsetHeight + 108 > innerHeight ? 'start' : 'nearest'});
+    }
+  } else if (boton.dataset.dia || boton.dataset.hasta) {
+    const dia = +boton.dataset.dia;
+    if (dia) h.dias = h.dias.includes(dia) ? h.dias.filter(d=>d!==dia) : [...h.dias,dia].sort((a,b)=>a-b);
+    else h.dias = Array.from({length:+boton.dataset.hasta},(_,j)=>j+1);
+    actualizarHorario();
+    pintarCruces();
+    cambios();
+  } else if (boton.hasAttribute('data-duplicar')) agregarHorario(h);
+  else if (boton.hasAttribute('data-quitar')) {
+    const asignados = D.empleados.filter(e=>e.horarios.includes(h.id));
+    const detalle = asignados.length ? `\n\nSe quitará de ${cantidadAsignados(asignados.length)}:\n${asignados.map(nombreAsignado).join('\n')}` : '';
+    if (!confirm(`¿Quitar el horario «${h.nombre}»?${detalle}`)) return;
+    for (const e of asignados) e.horarios = e.horarios.filter(id=>id!==h.id);
+    D.horarios.splice(i,1);
+    horarioAbierto = null;
+    pintarHorarios();
+    cambios();
+    ($('tHorarios').querySelector('.columnasHorario') || $('agregarHorario')).focus();
+  }
+};
+function marcarFestivos() {
+  const hoy = hoyPC();
+  for (const fila of $('tFestivos').children) {
+    const fecha = fila.querySelector('[data-key="fecha"]').value;
+    fila.classList.toggle('pasado',!!fecha && fecha < hoy);
+  }
+}
+function ordenarFestivos() {
+  const lista = $('tFestivos');
+  const fecha = fila => D.festivos[fila.dataset.festivo].fecha || '9999-12-31';
+  const filas = [...lista.children].sort((a,b)=>fecha(a).localeCompare(fecha(b)));
+  filas.forEach((fila,i)=>{
+    if (lista.children[i] !== fila) lista.insertBefore(fila,lista.children[i]);
+  });
+  marcarFestivos();
 }
 function pintarFestivos() {
-  $('tFestivos').innerHTML = D.festivos.map((f,i) => `<div class="row" data-festivo="${i}">
-    <label>Fecha<input type="date" required data-key="fecha" value="${esc(f.fecha)}"></label>
-    <label>Nombre<input required pattern=".*\\S.*" data-key="nombre" value="${esc(f.nombre)}"></label>
-    ${quitar('festivo',i)}</div>`).join('');
+  $('tFestivos').innerHTML = D.festivos.map((f,i) => `<div class="filaFestivo" data-festivo="${i}">
+    <input aria-label="Fecha del festivo" type="date" required data-key="fecha" value="${esc(f.fecha)}">
+    <input aria-label="Nombre del festivo" required pattern=".*\\S.*" data-key="nombre" value="${esc(f.nombre)}">
+    <button class="remove" data-quitar="${i}" aria-label="Quitar festivo ${esc(f.nombre)}">${icono('papelera')}<span>Quitar</span></button></div>`).join('');
+  ordenarFestivos();
 }
 $('tFestivos').oninput = ({target:t}) => {
   D.festivos[t.closest('[data-festivo]').dataset.festivo][t.dataset.key] = t.value;
+  t.setCustomValidity('');
+  if (t.dataset.key === 'fecha') marcarFestivos();
+  else t.closest('[data-festivo]').querySelector('.remove').setAttribute('aria-label','Quitar festivo '+t.value);
   cambios();
 };
+$('tFestivos').addEventListener('focusout', ({target:t}) => {
+  if (t.dataset.key === 'fecha') setTimeout(ordenarFestivos,0);
+});
 $('tFestivos').onclick = e => {
   const boton = e.target.closest('[data-quitar]');
   if (!boton) return;
@@ -1963,11 +2330,30 @@ $('tFestivos').onclick = e => {
   pintarFestivos();
   cambios();
 };
-$('agregarFestivo').onclick = () => {
-  D.festivos.push({fecha:'', nombre:''});
+const festivoPendiente = () => $('fechaFestivo').value || $('fechaFestivo').validity.badInput || $('nombreFestivo').value;
+$('nuevoFestivo').oninput = ({target:t}) => {
+  t.setCustomValidity('');
+  cambios();
+};
+function agregarFestivo() {
+  const fecha = $('fechaFestivo').value, nombre = $('nombreFestivo').value.trim();
+  const repetido = D.festivos.some(f=>f.fecha === fecha);
+  if (!fecha || repetido || !nombre) {
+    if ($('horarios').hidden) abrir('horarios');
+    const campo = !fecha || repetido ? $('fechaFestivo') : $('nombreFestivo');
+    campo.setCustomValidity(!fecha ? 'Elige la fecha del festivo.' : repetido ? 'Ya hay un festivo en esta fecha.' : 'Escribe el nombre del festivo.');
+    campo.reportValidity();
+    return false;
+  }
+  D.festivos.push({fecha,nombre});
+  $('nuevoFestivo').reset();
   pintarFestivos();
   cambios();
-  $('tFestivos').lastElementChild.querySelector('input').focus();
+  return true;
+}
+$('nuevoFestivo').onsubmit = evento => {
+  evento.preventDefault();
+  if (agregarFestivo()) $('fechaFestivo').focus();
 };
 $('cargarFestivos').onclick = () => {
   const anio = relojPC().getFullYear();
@@ -1988,6 +2374,9 @@ $('cargarFestivos').onclick = () => {
 function pintar() {
   ediciones.clear();
   editando = null;
+  horarioAbierto = null;
+  $('buscarHorarios').value = '';
+  $('nuevoFestivo').reset();
   for (const id of [...camposConexion,'auto_minutos','alerta_minutos']) $(id).value = D.config[id];
   $('iniciar_con_windows').checked = D.config.iniciar_con_windows;
   $('version').textContent = D.version ? 'Versión ' + D.version : '';
@@ -2186,36 +2575,11 @@ $('tEmpleados').oninput = ({target:t}) => {
 $('tEmpleados').onchange = ({target:t}) => {
   if (t.dataset.key === 'area') opcionesArea('Empleados',D.empleados);
 };
-$('tHorarios').oninput = ({target:t}) => {
-  const indice = Number(t.closest('[data-index]').dataset.index);
-  const h = D.horarios[indice];
-  const dia = +t.dataset.dia;
-  if (dia) {
-    h.dias = h.dias.filter(d => d !== dia);
-    if (t.checked) h.dias.push(dia);
-    h.dias.sort((a,b) => a-b);
-  } else {
-    h[t.dataset.key] = t.type === 'number' ? (t.value === '' ? null : +t.value) : t.value;
-  }
-  cambios();
-};
-$('tHorarios').onchange = ({target:t}) => {
-  if (t.dataset.dia || t.dataset.key === 'nombre') pintarEmpleados();
-};
 $('agregarEmpleado').onclick = () => {
   const e = {id:'', nombre:'', area:'', ingreso:'', sueldo_hora:0, horarios:[], vacaciones:[]};
   D.empleados.push(e);
   cambios();
   editarEmpleado(e,'id');
-};
-$('agregarHorario').onclick = () => {
-  const id = Math.max(0, ...D.horarios.map(h => h.id)) + 1;
-  D.horarios.push({id, nombre:'Horario '+id, entrada:'08:00', salida:'17:00',
-    comida_salida:'', comida_entrada:'', tolerancia:10, dias:[1,2,3,4,5]});
-  pintarHorarios();
-  pintarEmpleados();
-  cambios();
-  $('tHorarios').lastElementChild.querySelector('input').select();
 };
 $('tEmpleados').onclick = evento => {
   const fila = evento.target.closest('[data-fila]');
@@ -2251,21 +2615,6 @@ $('tEmpleados').onclick = evento => {
   cambios();
   ($('tEmpleados').querySelector('[data-fila]') || $('agregarEmpleado')).focus();
 };
-$('tHorarios').onclick = evento => {
-  const boton = evento.target.closest('[data-quitar]');
-  if (!boton) return;
-  const i = +boton.dataset.quitar;
-  const h = D.horarios[i];
-  const asignados = D.empleados.filter(e => e.horarios.includes(h.id));
-  const detalle = asignados.length ? ' También se quitará de los empleados que lo tienen asignado.' : '';
-  if (!confirm(`¿Quitar el horario «${h.nombre}»?${detalle}`)) return;
-  for (const e of asignados) e.horarios = e.horarios.filter(id => id !== h.id);
-  D.horarios.splice(i,1);
-  pintarHorarios();
-  pintarEmpleados();
-  cambios();
-  ($('tHorarios').querySelectorAll('button')[i] || $('agregarHorario')).focus();
-};
 
 function* camposValidables() {
   // Incluye empleados fuera del filtro y formularios plegados sin montarlos en la página.
@@ -2274,9 +2623,24 @@ function* camposValidables() {
     panel.dataset.index = i;
     yield* panel.querySelectorAll('input');
   }
-  yield* document.querySelectorAll('#horarios input, #config input:not([type=password])');
+  yield* document.querySelectorAll('#tFestivos input, #config input:not([type=password])');
 }
 function validar() {
+  const repetidos = nombresRepetidos();
+  const conError = h => Object.keys(erroresHorario(h,repetidos)).length;
+  const invalido = horarioAbierto && conError(horarioAbierto) ? horarioAbierto : D.horarios.find(conError);
+  if (invalido) {
+    horarioAbierto = invalido;
+    $('buscarHorarios').value = '';
+    abrir('horarios');
+    const campo = $('tHorarios').querySelector('[aria-invalid=true]');
+    const panel = campo.closest('.editarHorario');
+    if (panel.offsetHeight + 108 <= innerHeight) panel.scrollIntoView({block:'nearest'});
+    else campo.scrollIntoView({block:'start'});
+    campo.focus({preventScroll:true});
+    return false;
+  }
+  if (festivoPendiente() && !agregarFestivo()) return false;
   const ids = new Set(), fechas = new Set();
   for (const t of camposValidables()) {
     t.setCustomValidity('');
@@ -2294,12 +2658,6 @@ function validar() {
       const desde = t.closest('[data-periodo]').querySelector('[data-key="desde"]');
       if (desde.valueAsNumber > t.valueAsNumber) {
         t.setCustomValidity('La fecha final de la ausencia debe ser igual o posterior a la inicial.');
-      }
-    }
-    if (t.dataset.key?.startsWith('comida_')) {
-      const h = D.horarios[t.closest('[data-index]').dataset.index];
-      if (!t.value && (h.comida_entrada || h.comida_salida)) {
-        t.setCustomValidity('Completa las dos horas de comida o deja ambas en blanco.');
       }
     }
     if (!t.checkValidity()) {
@@ -2989,6 +3347,7 @@ function actualizarFecha() {
   fechaActual.textContent = ahora.toLocaleDateString('es-MX', {day:'numeric', month:'long', year:'numeric'});
   $('fechaHoy').textContent = ahora.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
   $('cargarFestivos').textContent = 'Cargar festivos de México · ' + ahora.getFullYear();
+  marcarFestivos();
   if (editando) $('tEmpleados').querySelector('[data-ausencia]').innerHTML = insigniaHoy(editando);
   if (guardado && $('acceso').hidden) {
     consultarHoy();
