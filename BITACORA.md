@@ -219,3 +219,61 @@
 - **Mejora (Claude):** al conectarse o reconectarse, el tiempo real primero descarga lo que se checó mientras no había red. Esto también ocurre cada 5 minutos sin eventos, aunque la descarga automática esté apagada. Si la descarga falla, el tiempo real sigue funcionando.
   - Antes, con la descarga automática en 0 (como está instalada), las checadas hechas durante un corte de red no llegaban hasta descargarlas a mano.
 - Instalado; los datos se respaldaron en `respaldo_antes_v17_2026-12-18.json`. Las capturas del README se tomaron con datos inventados.
+
+### Prueba de seguridad (pedida por el usuario: "evitar comprometer la información de los empleados y de la empresa")
+- **Claude, preparación:**
+  - Variable `RC_PUERTO` para correr una copia de pruebas en otro puerto sin tocar la instalada.
+  - Una copia así no modifica el inicio de Windows. Antes, cualquier copia de ejemplo reescribía la entrada `Run` con su propia configuración; se verificó que la de la instalada estaba intacta.
+- **Agente de pruebas: resultados (copia aislada, puerto 8099):**
+  - **Alto (A1), CSRF:** sin contraseña, cualquier página web abierta en la PC podía borrar empleados, cambiar la contraseña, cerrar el programa y cambiar la hora del reloj real.
+  - **Medio (M1), DNS rebinding:** un sitio podía leer todos los datos.
+  - **Medio (M2), contraseña:** se guardaba en texto, sin límite de intentos (7,430 por segundo).
+  - **Medio (M3), reloj falso:** podía agotar la memoria (32 GB en 10 s).
+  - **Bajo:**
+    - B1: el respaldo del día se sobreescribía con los datos ya dañados.
+    - B2: un minuto de alerta enorme mataba las alertas.
+    - B3: un reloj falso podía lanzar muchas notificaciones.
+    - B4: las rutas del reloj congelaban la pantalla.
+    - B5: el cuerpo de una petición no tenía límite.
+  - **Bien:**
+    - No hay XSS en ninguna pestaña.
+    - CSV/Excel sin fórmulas.
+    - No hay inyección de comandos en las notificaciones.
+    - Rutas exactas, sin path traversal.
+    - El servidor solo escucha en 127.0.0.1.
+    - El repositorio no tiene datos reales ni secretos.
+    - Los permisos de la carpeta de datos son solo del usuario.
+- **Versión 1.7.1, correcciones (Claude, 10 pruebas pasan, prueba nueva `seguridad_origen_y_clave`):**
+  - **A1, M1:** `/api/*` exige que `Host` sea este equipo, que `Origin`, si viene, sea el mismo, y que venga el encabezado propio `X-Clave`. Si no, responde 403.
+  - **M2:** contraseña con sal y SHA-256 iterado (`s2$sal$hash`, crate `sha2`) y comparación de tiempo constante. Tras 5 fallos seguidos, cada intento tarda 2 s. La contraseña vieja en texto se convierte al arrancar.
+  - **M3:** topes en zk.rs (paquete de 1 MB, buffer de 64 MB, nada de datos de más). La IP del reloj debe ser de la red local.
+  - **B1 a B5:**
+    - B1: el respaldo del día guarda el estado de antes del primer cambio.
+    - B2: los minutos van de 0 a 1440.
+    - B3: máximo una notificación cada 2 s.
+    - B4: las rutas del reloj van en otro hilo.
+    - B5: el cuerpo de una petición tiene un límite de 10 MB.
+  - **Verificado por Claude en una copia aislada (puerto 8098):**
+    - La pantalla carga, guarda, pide la contraseña y entra.
+    - La contraseña queda como hash.
+    - Una página ajena, una petición sin `X-Clave` o un `Host` falso reciben 403; la petición legítima recibe 200.
+- **Agente, segunda pasada contra la 1.7.1:**
+  - Corregidos: A1, M1, M3 y B1 a B4.
+  - Parciales:
+    - M2: la contraseña en texto quedaba en el respaldo del día de la conversión, y la espera de 2 s congelaba la pantalla.
+    - B5: tiny_http reservaba memoria por su cuenta.
+  - **Nuevo (medio):** una sola petición con `Content-Length: 200000000000` tumbaba el programa. Causa: el `Drop` de `EqualReader` en tiny_http 0.12 hace `vec![0; restante]`. El problema ya existía antes.
+- **Correcciones finales (Claude):**
+  - **tiny_http:** copia propia en `vendor/tiny_http` (`[patch.crates-io]`). El `Drop` ya no vacía ni reserva lo que falta del cuerpo; si sobra, esa conexión no se reutiliza.
+  - **Intentos fallidos:** se responde 429 al instante durante los 2 s de bloqueo, sin congelar la pantalla.
+  - **Contraseña vieja en texto:** al convertirla también se reemplaza en `checador.json` y en todos los `respaldos/*.json`.
+- **Verificado por Claude en una copia aislada:**
+  - La petición gigante responde 403 y el programa sigue vivo con 2 MB.
+  - 5 fallos dan 401, después 429 al instante, y a los 2 s la contraseña correcta entra.
+  - No queda texto de la contraseña en ningún archivo.
+  - La pantalla funciona normal.
+- **Instalado:** 1.7.1, con respaldo en `respaldo_antes_v171_2026-12-18.json`. Tiempo real activo; una petición sin `X-Clave` recibe 403. La entrada de inicio de Windows está intacta.
+- **Riesgos que quedan (bajos):**
+  - Un programa ya instalado en la PC podría mantener una conexión abierta sin mandar nada (tiny_http no tiene tiempo de espera), aunque ese programa también podría cerrar este directamente.
+  - El protocolo del reloj no autentica al equipo.
+  - Los datos en disco no están cifrados; se recomienda contraseña de Windows y BitLocker.

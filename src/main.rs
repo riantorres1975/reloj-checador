@@ -59,6 +59,53 @@ struct Estado {
     pantalla_visible: u64,
     #[serde(skip)]
     seq: u64,
+    /// Contraseñas incorrectas seguidas (frena la fuerza bruta).
+    #[serde(skip)]
+    fallos: u32,
+    /// Tras 5 fallos: hasta cuándo (segundos Unix) se rechaza sin revisar la contraseña.
+    #[serde(skip)]
+    bloqueado_hasta: u64,
+}
+
+/// Contraseña guardada como "s2$sal$hash" (SHA-256 iterado con sal), nunca en texto.
+// ponytail: SHA-256 iterado, no argon2; basta para una PC de oficina sin otra dependencia pesada.
+fn hash_clave(clave: &str, sal: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let mut h = Sha256::digest(format!("{sal}:{clave}").as_bytes()).to_vec();
+    for _ in 0..20_000 {
+        h = Sha256::digest(&h).to_vec();
+    }
+    format!("s2${sal}${}", h.iter().map(|b| format!("{b:02x}")).collect::<String>())
+}
+
+/// Hash para guardar una contraseña nueva (vacía = sin contraseña).
+fn nueva_clave(clave: &str) -> String {
+    if clave.is_empty() {
+        return String::new();
+    }
+    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_nanos());
+    hash_clave(clave, &format!("{:x}", nanos ^ ((std::process::id() as u128) << 64)))
+}
+
+/// ¿`dada` es la contraseña guardada? Sin contraseña siempre sí. Acepta el texto plano de versiones viejas.
+fn clave_ok(guardada: &str, dada: &str) -> bool {
+    if guardada.is_empty() {
+        return true;
+    }
+    let calculada = match guardada.strip_prefix("s2$").and_then(|r| r.split_once('$')) {
+        Some((sal, _)) => hash_clave(dada, sal),
+        None => dada.to_string(),
+    };
+    // Comparación de tiempo constante.
+    calculada.len() == guardada.len() && calculada.bytes().zip(guardada.bytes()).fold(0, |a, (x, y)| a | (x ^ y)) == 0
+}
+
+/// Solo la propia pantalla del programa: bloquea páginas web ajenas (CSRF) y el DNS rebinding.
+/// `Host` debe ser este equipo, `Origin` (si viene) también, y el encabezado propio `X-Clave` debe venir:
+/// un encabezado propio obliga al navegador a preguntar antes (preflight), y aquí no se le responde.
+fn peticion_local(host: Option<&str>, origen: Option<&str>, con_x_clave: bool, puerto: u16) -> bool {
+    let local = |h: &str| h == format!("127.0.0.1:{puerto}") || h == format!("localhost:{puerto}");
+    con_x_clave && host.is_some_and(local) && origen.is_none_or(|o| o.strip_prefix("http://").is_some_and(local))
 }
 
 fn ahora_unix() -> u64 {
@@ -242,12 +289,16 @@ fn guardar(db: &Db) -> Result<(), String> {
     let tmp = p.with_extension("tmp");
     let datos = serde_json::to_vec_pretty(db).unwrap();
     std::fs::write(&tmp, &datos).map_err(|e| e.to_string())?;
-    std::fs::rename(&tmp, &p).map_err(|e| e.to_string())?;
-    // Un respaldo por día (fecha UTC); se conservan los últimos RESPALDOS.
+    // Un respaldo por día (fecha UTC) con los datos como estaban ANTES del primer cambio del día:
+    // si algo se borra por error, el respaldo de hoy todavía lo tiene. Se conservan los últimos RESPALDOS.
     let hoy = chrono::DateTime::from_timestamp(ahora_unix() as i64, 0).map_or(String::new(), |d| d.date_naive().to_string());
     let dir = carpeta().join("respaldos");
-    let _ = std::fs::create_dir_all(&dir);
-    let _ = std::fs::write(dir.join(format!("checador-{hoy}.json")), &datos);
+    let respaldo = dir.join(format!("checador-{hoy}.json"));
+    if !respaldo.exists() {
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = if p.exists() { std::fs::copy(&p, &respaldo).map(|_| ()) } else { std::fs::write(&respaldo, &datos) };
+    }
+    std::fs::rename(&tmp, &p).map_err(|e| e.to_string())?;
     for viejo in respaldos().iter().skip(RESPALDOS) {
         let _ = std::fs::remove_file(viejo);
     }
@@ -717,10 +768,10 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
             #[derive(Deserialize)]
             struct In { #[serde(default)] actual: String, nueva: String }
             let i: In = serde_json::from_str(cuerpo).map_err(|e| format!("Datos inválidos: {e}"))?;
-            if i.actual != db.clave {
+            if !clave_ok(&db.clave, &i.actual) {
                 return Err("La contraseña actual no es correcta".into());
             }
-            db.clave = i.nueva;
+            db.clave = nueva_clave(&i.nueva);
             guardar(&db)?;
             Ok(json!({ "ok": true }))
         }
@@ -759,6 +810,14 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
                 if NaiveDate::parse_from_str(&f.fecha, "%Y-%m-%d").is_err() || f.nombre.trim().is_empty() {
                     return Err("Cada día festivo necesita fecha y nombre".into());
                 }
+            }
+            // Solo un reloj en la red local: evita apuntar el programa a un servidor de internet.
+            let ip: std::net::Ipv4Addr = i.config.ip.trim().parse().map_err(|_| "La IP del checador no es válida")?;
+            if !(ip.is_private() || ip.is_loopback() || ip.is_link_local()) {
+                return Err("La IP del checador debe ser de la red local (por ejemplo 192.168.x.x)".into());
+            }
+            if i.config.auto_minutos > 1440 || i.config.alerta_minutos > 1440 {
+                return Err("Los minutos deben ser de 0 a 1440".into());
             }
             let cambio_inicio = db.config.iniciar_con_windows != i.config.iniciar_con_windows;
             (db.config, db.horarios, db.empleados, db.festivos) = (i.config, i.horarios, i.empleados, i.festivos);
@@ -829,6 +888,9 @@ fn abrir_ventana(url: &str) {
 /// Arranque automático al iniciar sesión (Windows: registro del usuario, sin permisos de administrador).
 // ponytail: Windows only; on macOS/Linux add a LaunchAgent / ~/.config/autostart entry if needed.
 fn iniciar_con_sistema(activar: bool) {
+    if std::env::var_os("RC_PUERTO").is_some() {
+        return; // copia de pruebas: no toca el inicio de Windows de la instalada
+    }
     if !cfg!(windows) {
         return;
     }
@@ -927,6 +989,7 @@ fn tiempo_real(db: Compartido) {
         let _ = sincronizar(&db); // si falla, el error queda en el estado y el tiempo real sigue
         if let Ok(mut zk) = conectar(&db) {
             bloquear(&db).estado.tiempo_real = true;
+            let mut ultimo_aviso = 0u64;
             // Sin avisos en 5 min se reconecta, para detectar conexiones muertas (reloj apagado o sin red).
             let _ = zk.escuchar(std::time::Duration::from_secs(300), |id, t| {
                 let mut d = bloquear(&db);
@@ -938,7 +1001,9 @@ fn tiempo_real(db: Compartido) {
                 d.estado.seq += 1;
                 ev["seq"] = json!(d.estado.seq);
                 // Ventana minimizada, en segundo plano o cerrada: notificación de Windows.
-                if ahora_unix().saturating_sub(d.estado.pantalla_visible) > 8 {
+                // Máximo un aviso cada 2 s: un equipo falso no puede lanzar cientos de PowerShell.
+                if ahora_unix().saturating_sub(d.estado.pantalla_visible) > 8 && ahora_unix() >= ultimo_aviso + 2 {
+                    ultimo_aviso = ahora_unix();
                     let hora = ev["hora"].as_str().unwrap_or("").get(11..).unwrap_or("").to_string();
                     let inc = ev["incidencias"].as_str().unwrap_or("");
                     notificar(&format!("{} · {}", ev["nombre"].as_str().unwrap_or(""), ev["tipo"].as_str().unwrap_or("")),
@@ -954,18 +1019,91 @@ fn tiempo_real(db: Compartido) {
     });
 }
 
+/// Responde una petición /api/... Las que hablan con el reloj van en otro hilo para no congelar la pantalla.
+fn atender_api(db: &Compartido, mut req: tiny_http::Request, puerto: u16) {
+    let cab = |n: &'static str| req.headers().iter().find(|h| h.field.equiv(n)).map(|h| h.value.as_str().to_string());
+    let (host, origen, clave) = (cab("Host"), cab("Origin"), cab("X-Clave"));
+    let respuesta = |codigo: u16, v: Value| {
+        Response::from_string(v.to_string())
+            .with_status_code(codigo)
+            .with_header(Header::from_bytes("Content-Type", "application/json; charset=utf-8").unwrap())
+    };
+    if !peticion_local(host.as_deref(), origen.as_deref(), clave.is_some(), puerto) {
+        let _ = req.respond(respuesta(403, json!({ "error": "Solo desde la pantalla del programa" })));
+        return;
+    }
+    if req.body_length().unwrap_or(0) > 10 << 20 {
+        let _ = req.respond(respuesta(413, json!({ "error": "Datos demasiado grandes" })));
+        return;
+    }
+    let url = req.url().to_string();
+    let lenta = matches!(url.split('?').next(), Some("/api/sincronizar" | "/api/hora_reloj" | "/api/info_reloj" | "/api/ajustar_hora"));
+    let db = db.clone();
+    let atender = move || {
+        let mut cuerpo = String::new();
+        use std::io::Read;
+        let _ = <&mut dyn Read as Read>::take(req.as_reader(), 10 << 20).read_to_string(&mut cuerpo);
+        let clave = clave.unwrap_or_default();
+        // Tras 5 fallos seguidos, 2 s sin revisar la contraseña (429 de inmediato, sin congelar la pantalla):
+        // adivinarla deja de ser práctico.
+        let permitido = {
+            let mut d = bloquear(&db);
+            if ahora_unix() < d.estado.bloqueado_hasta {
+                None
+            } else {
+                let ok = clave_ok(&d.clave, &clave);
+                d.estado.fallos = if ok { 0 } else { d.estado.fallos + 1 };
+                if d.estado.fallos >= 5 {
+                    d.estado.bloqueado_hasta = ahora_unix() + 2;
+                }
+                Some(ok)
+            }
+        };
+        let (codigo, v) = if permitido.is_none() {
+            (429, json!({ "error": "Demasiados intentos; espera unos segundos", "clave": true }))
+        } else if permitido == Some(false) {
+            (401, json!({ "error": "Contraseña requerida", "clave": true }))
+        } else {
+            match manejar(&db, req.method(), &url, &cuerpo) {
+                Ok(v) => (200, v),
+                Err(e) => (400, json!({ "error": e })),
+            }
+        };
+        let _ = req.respond(respuesta(codigo, v));
+    };
+    if lenta {
+        std::thread::spawn(atender);
+    } else {
+        atender();
+    }
+}
+
 fn main() {
-    let url = format!("http://localhost:{PUERTO_WEB}");
+    // RC_PUERTO: otro puerto para una copia de pruebas sin tocar la instalada.
+    let puerto = std::env::var("RC_PUERTO").ok().and_then(|p| p.parse().ok()).unwrap_or(PUERTO_WEB);
+    let url = format!("http://localhost:{puerto}");
     let oculto = std::env::args().any(|a| a == "--oculto");
     // ponytail: localhost only, no login. Bind 0.0.0.0 + add auth if other PCs need access.
-    let Ok(server) = Server::http(("127.0.0.1", PUERTO_WEB)) else {
+    let Ok(server) = Server::http(("127.0.0.1", puerto)) else {
         // Ya está abierto (o el puerto está ocupado): solo se abre la pantalla.
         if !oculto {
             abrir_ventana(&url);
         }
         return;
     };
-    let db = cargar();
+    let mut db = cargar();
+    if !db.clave.is_empty() && !db.clave.starts_with("s2$") {
+        db.clave = nueva_clave(&db.clave); // versiones viejas la guardaban en texto
+        // Que el texto tampoco quede en checador.json ni en los respaldos.
+        for f in std::iter::once(ruta_db()).chain(respaldos()) {
+            if let Some(mut v) = std::fs::read_to_string(&f).ok().and_then(|t| serde_json::from_str::<Value>(t.trim_start_matches('\u{feff}')).ok()) {
+                if v["clave"].as_str().is_some_and(|c| !c.is_empty() && !c.starts_with("s2$")) {
+                    v["clave"] = json!(db.clave);
+                    let _ = std::fs::write(&f, serde_json::to_vec_pretty(&v).unwrap_or_default());
+                }
+            }
+        }
+    }
     iniciar_con_sistema(db.config.iniciar_con_windows);
     let db: Compartido = Arc::new(Mutex::new(db));
     descarga_automatica(db.clone());
@@ -975,7 +1113,7 @@ fn main() {
         abrir_ventana(&url);
     }
 
-    for mut req in server.incoming_requests() {
+    for req in server.incoming_requests() {
         let url = req.url().to_string();
         let resp = if url == "/favicon.png" {
             Response::from_data(&include_bytes!("../assets/favicon.png")[..])
@@ -987,25 +1125,8 @@ fn main() {
             Response::from_string(include_str!("index.html"))
                 .with_header(Header::from_bytes("Content-Type", "text/html; charset=utf-8").unwrap())
         } else {
-            let mut cuerpo = String::new();
-            let _ = req.as_reader().read_to_string(&mut cuerpo);
-            // Con contraseña: la pantalla la manda en el encabezado X-Clave en cada consulta.
-            let clave = req.headers().iter().find(|h| h.field.equiv("X-Clave")).map(|h| h.value.as_str().to_string()).unwrap_or_default();
-            let permitido = {
-                let d = bloquear(&db);
-                d.clave.is_empty() || d.clave == clave
-            };
-            let (codigo, v) = if !permitido {
-                (401, json!({ "error": "Contraseña requerida", "clave": true }))
-            } else {
-                match manejar(&db, req.method(), &url, &cuerpo) {
-                    Ok(v) => (200, v),
-                    Err(e) => (400, json!({ "error": e })),
-                }
-            };
-            Response::from_string(v.to_string())
-                .with_status_code(codigo)
-                .with_header(Header::from_bytes("Content-Type", "application/json; charset=utf-8").unwrap())
+            atender_api(&db, req, puerto);
+            continue;
         };
         let _ = req.respond(resp);
     }
@@ -1014,6 +1135,25 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn seguridad_origen_y_clave() {
+        let p = 8080;
+        // La pantalla del programa: sí.
+        assert!(peticion_local(Some("localhost:8080"), None, true, p));
+        assert!(peticion_local(Some("127.0.0.1:8080"), Some("http://127.0.0.1:8080"), true, p));
+        // Página ajena (CSRF), sin encabezado propio, o DNS rebinding: no.
+        assert!(!peticion_local(Some("localhost:8080"), Some("http://evil.com"), true, p));
+        assert!(!peticion_local(Some("localhost:8080"), None, false, p));
+        assert!(!peticion_local(Some("evil.com:8080"), None, true, p));
+        assert!(!peticion_local(None, None, true, p));
+        // Contraseña con hash: no se guarda el texto, y la de versiones viejas en texto aún entra.
+        let h = nueva_clave("Fiesta2026");
+        assert!(h.starts_with("s2$") && !h.contains("Fiesta2026"));
+        assert!(clave_ok(&h, "Fiesta2026") && !clave_ok(&h, "fiesta2026") && !clave_ok(&h, ""));
+        assert_ne!(h, nueva_clave("Fiesta2026")); // sal distinta
+        assert!(clave_ok("", "lo-que-sea") && clave_ok("vieja", "vieja") && !clave_ok("vieja", "otra"));
+    }
 
     fn t(s: &str) -> NaiveDateTime {
         NaiveDateTime::parse_from_str(&format!("2026-12-14 {s}:00"), FMT).unwrap() // lunes

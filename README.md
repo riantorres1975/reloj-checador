@@ -88,5 +88,8 @@ Requisitos: [Rust](https://rustup.rs) y Node.js. Node.js se usa para `rcedit`, q
 
 ## Limitaciones
 
-- La página solo se puede abrir desde la misma computadora. La contraseña opcional se guarda en el archivo de datos local: evita curiosos, no protege contra alguien con acceso a los archivos de la computadora.
+- La página solo se puede abrir desde la misma computadora. El programa rechaza las peticiones de otras páginas web (CSRF y DNS rebinding): valida `Host`, `Origin` y un encabezado propio.
+- La contraseña opcional se guarda como hash con sal (SHA-256 iterado), nunca en texto. Tras 5 intentos fallidos, se pausa 2 s.
+- Los datos (nombres, sueldos, checadas) están en un archivo local sin cifrar. Protege la computadora con una contraseña de Windows y, si se puede, con BitLocker.
+- `vendor/tiny_http` es tiny_http 0.12 con un parche: una petición que declaraba un cuerpo gigante (`Content-Length`) tumbaba el programa.
 - Los turnos nocturnos que cruzan la medianoche no están soportados.

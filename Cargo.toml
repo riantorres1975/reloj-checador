@@ -1,6 +1,6 @@
 [package]
 name = "reloj-checador"
-version = "1.7.0"
+version = "1.7.1"
 edition = "2021"
 
 [dependencies]
@@ -8,6 +8,11 @@ tiny_http = "0.12"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 chrono = { version = "0.4", default-features = false, features = ["std"] }
+sha2 = { version = "0.11.3", default-features = false }
 
 [profile.release]
 strip = true
+
+# tiny_http 0.12 con un parche de seguridad (ver vendor/tiny_http/src/util/equal_reader.rs).
+[patch.crates-io]
+tiny_http = { path = "vendor/tiny_http" }

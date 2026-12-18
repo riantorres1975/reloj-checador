@@ -39,6 +39,11 @@ pub struct User {
 
 type R<T> = Result<T, String>;
 
+/// Topes contra un equipo falso o dañado que anuncie tamaños enormes (agotaría la memoria).
+/// Un paquete real trae a lo más ~64 KB; el buffer de checadas de 100 mil registros ronda 2-4 MB.
+const MAX_PAQUETE: usize = 1 << 20;
+const MAX_BUFFER: usize = 64 << 20;
+
 fn checksum(p: &[u8]) -> u16 {
     // Same arithmetic as the reference implementation (pyzk).
     let max = 65535i64;
@@ -146,6 +151,9 @@ impl Zk {
             return Err("Respuesta inválida del checador".into());
         }
         let len = u32::from_le_bytes(h[4..8].try_into().unwrap()) as usize;
+        if len > MAX_PAQUETE {
+            return Err("Paquete demasiado grande del checador".into());
+        }
         let mut b = vec![0u8; len];
         self.s.read_exact(&mut b).map_err(|e| e.to_string())?;
         if len < 8 {
@@ -206,6 +214,9 @@ impl Zk {
             return Err(format!("Respuesta inesperada ({cmd})"));
         }
         let size = u32::from_le_bytes(data[1..5].try_into().unwrap());
+        if size as usize > MAX_BUFFER {
+            return Err("El checador anunció demasiados datos".into());
+        }
         let mut out = Vec::with_capacity(size as usize);
         // CLK-960 sends at most 4096 bytes per read even if asked for more: continue from what arrived.
         while (out.len() as u32) < size {
@@ -219,12 +230,16 @@ impl Zk {
                 CMD_PREPARE_DATA => loop {
                     let (cmd, data) = self.recv()?;
                     match cmd {
-                        CMD_DATA => out.extend(data),
+                        CMD_DATA if out.len() + data.len() <= size as usize => out.extend(data),
+                        CMD_DATA => return Err("El checador envió más datos de los anunciados".into()),
                         CMD_ACK_OK => break,
                         c => return Err(format!("Respuesta inesperada ({c})")),
                     }
                 },
                 c => return Err(format!("Respuesta inesperada ({c})")),
+            }
+            if out.len() > size as usize {
+                return Err("El checador envió más datos de los anunciados".into());
             }
             if out.len() as u32 == start {
                 return Err("El checador no envió datos".into());
