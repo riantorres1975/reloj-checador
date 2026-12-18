@@ -74,6 +74,9 @@ struct Estado {
     seq: u64,
     /// Checadas guardadas en el reloj en la última descarga (para el aviso de memoria llena).
     checadas_en_reloj: usize,
+    /// Último aviso de Windows (segundos Unix): máximo uno cada 2 s.
+    #[serde(skip)]
+    ultimo_aviso: u64,
     /// Contraseñas incorrectas seguidas (frena la fuerza bruta).
     #[serde(skip)]
     fallos: u32,
@@ -855,8 +858,13 @@ fn combinar(db: &mut Db, usuarios: Vec<zk::User>, registros: Vec<(String, NaiveD
         }
     }
     let antes = db.checadas.len();
+    let ahora = ahora_local();
     for (id, t) in &registros {
-        db.checadas.insert((id.clone(), t.format(FMT).to_string()));
+        let nueva = db.checadas.insert((id.clone(), t.format(FMT).to_string()));
+        // Checada de hace poco que el tiempo real no alcanzó (p. ej. al reconectar): aviso igual, en pantalla y en Windows.
+        if nueva && ahora.is_some_and(|a| *t <= a && a - *t <= Duration::minutes(20)) {
+            avisar_checada(db, id, *t, true);
+        }
     }
     guardar(db)?;
     Ok(json!({ "empleados_nuevos": nuevos_emp, "checadas_leidas": registros.len(), "checadas_nuevas": db.checadas.len() - antes }))
@@ -1226,11 +1234,11 @@ fn alerta_no_llegada(db: Compartido) {
 /// Si se corta, reconecta; la descarga automática sigue de respaldo por si se pierde algún aviso.
 fn tiempo_real(db: Compartido) {
     std::thread::spawn(move || loop {
-        // Al (re)conectar, primero se baja lo que se checó mientras no había red.
+        // Al (re)conectar, primero se baja lo que se checó mientras no había conexión (y se avisa si es reciente).
         let _ = sincronizar(&db); // si falla, el error queda en el estado y el tiempo real sigue
+        let inicio = std::time::Instant::now();
         if let Ok(mut zk) = conectar(&db) {
             bloquear(&db).estado.tiempo_real = true;
-            let mut ultimo_aviso = 0u64;
             // Sin avisos en 5 min se reconecta, para detectar conexiones muertas (reloj apagado o sin red).
             let _ = zk.escuchar(std::time::Duration::from_secs(300), |id, t| {
                 let mut d = bloquear(&db);
@@ -1238,26 +1246,34 @@ fn tiempo_real(db: Compartido) {
                 if nueva {
                     let _ = guardar(&d);
                 }
-                let mut ev = evento(&d, &id, t, nueva);
-                d.estado.seq += 1;
-                ev["seq"] = json!(d.estado.seq);
-                // Ventana minimizada, en segundo plano o cerrada: notificación de Windows.
-                // Máximo un aviso cada 2 s: un equipo falso no puede lanzar cientos de PowerShell.
-                if ahora_unix().saturating_sub(d.estado.pantalla_visible) > 8 && ahora_unix() >= ultimo_aviso + 2 {
-                    ultimo_aviso = ahora_unix();
-                    let hora = ev["hora"].as_str().unwrap_or("").get(11..).unwrap_or("").to_string();
-                    let inc = ev["incidencias"].as_str().unwrap_or("");
-                    notificar(&format!("{} · {}", ev["nombre"].as_str().unwrap_or(""), ev["tipo"].as_str().unwrap_or("")),
-                        &if inc.is_empty() { hora } else { format!("{hora} · {inc}") });
-                }
-                d.estado.eventos.push(ev);
-                let sobran = d.estado.eventos.len().saturating_sub(50);
-                d.estado.eventos.drain(..sobran);
+                avisar_checada(&mut d, &id, t, nueva);
             });
             bloquear(&db).estado.tiempo_real = false;
         }
-        std::thread::sleep(std::time::Duration::from_secs(10));
+        // Reconexión inmediata tras los 5 min normales (antes esperaba 10 s y ahí se perdían avisos);
+        // solo espera si la conexión falló rápido (reloj apagado o sin red), para no insistir sin parar.
+        if inicio.elapsed() < std::time::Duration::from_secs(30) {
+            std::thread::sleep(std::time::Duration::from_secs(10));
+        }
     });
+}
+
+/// Aviso de una checada: en la pantalla (lista de eventos) y, si la ventana no está a la vista, en Windows.
+fn avisar_checada(d: &mut Db, id: &str, t: NaiveDateTime, nueva: bool) {
+    let mut ev = evento(d, id, t, nueva);
+    d.estado.seq += 1;
+    ev["seq"] = json!(d.estado.seq);
+    // Máximo un aviso cada 2 s: un equipo falso no puede lanzar cientos de PowerShell.
+    if ahora_unix().saturating_sub(d.estado.pantalla_visible) > 8 && ahora_unix() >= d.estado.ultimo_aviso + 2 {
+        d.estado.ultimo_aviso = ahora_unix();
+        let hora = ev["hora"].as_str().unwrap_or("").get(11..).unwrap_or("").to_string();
+        let inc = ev["incidencias"].as_str().unwrap_or("");
+        notificar(&format!("{} · {}", ev["nombre"].as_str().unwrap_or(""), ev["tipo"].as_str().unwrap_or("")),
+            &if inc.is_empty() { hora } else { format!("{hora} · {inc}") });
+    }
+    d.estado.eventos.push(ev);
+    let sobran = d.estado.eventos.len().saturating_sub(50);
+    d.estado.eventos.drain(..sobran);
 }
 
 /// Responde una petición /api/... Las que hablan con el reloj van en otro hilo para no congelar la pantalla.

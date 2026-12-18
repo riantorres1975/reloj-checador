@@ -311,8 +311,12 @@ impl Zk {
 
 /// Attendance buffer (after its 4-byte size) -> (user id, time).
 fn parse_attendance(d: &[u8], count: usize, users: &[User]) -> R<Vec<(String, NaiveDateTime)>> {
-    if count > 0 && d.len() == count * 22 {
-        return Ok(clk960(d, users)); // CLK-960 sin bloque de huella: no confundir con registros de 8 o 16 bytes
+    // CLK-960 primero: no informa el conteo (CMD_GET_FREE_SIZES responde vacío), y 4 registros de 22 bytes
+    // (88) también "caben" como 11 de 8: se leía basura. Si todo el buffer son registros CLK-960 válidos
+    // (de usuarios conocidos), o trae el bloque de huella "SS21", es CLK-960.
+    let v = clk960(d, users);
+    if (!d.is_empty() && d.len() % 22 == 0 && v.len() == d.len() / 22) || (d.len() > 12 && &d[8..12] == b"SS21") {
+        return Ok(v);
     }
     let size = record_size(d, count, &[40, 16, 8], |r, s| match s {
         40 => texto(&r[2..26]) && fecha_ok(&r[27..31]),
@@ -320,9 +324,8 @@ fn parse_attendance(d: &[u8], count: usize, users: &[User]) -> R<Vec<(String, Na
         _ => fecha_ok(&r[3..7]),
     });
     let Some(size) = size else {
-        // CLK-960: pages with a template block ("SS21"), or bare 22-byte records once the log was cleared.
-        let v = clk960(d, users);
-        if !v.is_empty() || (d.len() > 12 && &d[8..12] == b"SS21") {
+        // CLK-960 con algún registro que no se reconoció (usuario borrado del reloj, por ejemplo).
+        if !v.is_empty() {
             return Ok(v);
         }
         return Err(format!("Formato de checadas desconocido ({} bytes)", d.len()));
@@ -441,6 +444,12 @@ mod tests {
         d.extend(hex("02 00 32 00 00 00 09 00 00 00 d0 00 01 42 83 a6 33 00 00 00 00 00"));
         d.extend(hex("01 00 31 00 00 00 09 00 00 00 a0 00 01 62 c4 a6 33 00 00 00 00 00"));
         assert_eq!(parse_attendance(&d, 3, &users).unwrap().len(), 3);
+        // Bytes reales del 18-dic: 4 registros (88 bytes, múltiplo de 8) y el reloj no da el conteo (0).
+        let d4 = hex("01 00 31 00 00 00 09 00 00 00 a0 00 01 36 a5 a7 33 00 00 00 00 00 02 00 32 00 00 00 09 00 00 00 d0 00 01 41 a5 a7 33 00 00 00 00 00 \
+                      03 00 36 00 00 00 09 00 00 00 60 00 01 47 c0 a7 33 00 00 00 00 00 01 00 31 00 00 00 09 00 00 00 a0 00 01 18 ea a7 33 00 00 00 00 00");
+        let u3 = [User { uid: 1, user_id: "1".into(), name: String::new() }, User { uid: 2, user_id: "2".into(), name: String::new() }, User { uid: 3, user_id: "6".into(), name: String::new() }];
+        let r: Vec<String> = parse_attendance(&d4, 0, &u3).unwrap().iter().map(|(id, t)| format!("{id} {t}")).collect();
+        assert_eq!(r, ["1 2026-12-18 09:07:02", "2 2026-12-18 09:07:13", "6 2026-12-18 11:02:31", "1 2026-12-18 14:00:56"]);
         // 8 registros = 176 bytes, múltiplo de 8 y 16: el conteo del reloj decide que son de 22.
         let d8: Vec<u8> = d.iter().copied().cycle().take(22 * 8).collect();
         assert_eq!(parse_attendance(&d8, 8, &users).unwrap().len(), 8);

@@ -328,3 +328,16 @@
   - Inicio de registros 2026-12-18, anotado en el historial. Instalada la 1.8.1, conectada al reloj.
 - **Verificado con una copia de los datos** (se borró al terminar): el reporte del 1 al 18 de diciembre tiene 0 faltas y solo filas del 18.
 - Por ahora la fecha se cambia solo editando el archivo de datos. Falta un campo en la pantalla, que corresponde a Codex.
+
+### Versión 1.8.2: no se registró una "salida a comer" (reportado por el usuario)
+- **Diagnóstico (lectura del reloj, solo lectura):** el reloj sí tenía la checada de ID 1 a las 14:00:56. Fallaron dos cosas:
+  1. **Tiempo real:** tras 5 min sin checadas se reconecta, y antes esperaba 10 s desconectado. La checada cayó en ese hueco (13:45 instalado, luego 13:50, 13:55, 14:00).
+  2. **Descarga de respaldo:** con 4 checadas el buffer mide 88 bytes, múltiplo de 8. El CLK-960 no informa el conteo (`CMD_GET_FREE_SIZES` responde vacío), así que se leyó como 11 registros de 8 bytes y se guardaron 11 checadas basura (IDs 0, 9, 50, 18177… con años 2000 a 2086). Con 3 checadas (66 bytes) no pasaba.
+- **Correcciones (Claude, 11 pruebas pasan):**
+  - **zk.rs:** primero se intenta el formato CLK-960. Si todo el buffer son registros de 22 bytes de usuarios conocidos, o trae el bloque "SS21", es CLK-960. Prueba nueva con los 88 bytes reales del reloj, que dan exactamente las 4 checadas.
+  - **Tiempo real:** reconecta de inmediato tras los 5 min normales; solo espera 10 s si la conexión falló rápido.
+  - **Checadas que llegan por la descarga** de hace 20 min o menos (las que el tiempo real no alcanzó): avisan igual, en pantalla y en Windows (`avisar_checada`).
+- **Datos del usuario:**
+  - Respaldo en `respaldo_antes_limpieza_2026-12-18.json`.
+  - Se quitaron las 11 checadas basura, anotado en el historial. Al arrancar la 1.8.2 se descargó la de las 14:00:56; el programa coincide con el reloj (4 checadas).
+  - El usuario había agregado a mano 14:04 (ID 1) y 14:05 (ID 2) con la nota "No funciona el reloj". La de ID 1 duplica la real; se le consultó si quitarla.
