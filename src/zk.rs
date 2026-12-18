@@ -7,6 +7,7 @@ use std::time::Duration;
 
 const CMD_CONNECT: u16 = 1000;
 const CMD_EXIT: u16 = 1001;
+const CMD_ENABLEDEVICE: u16 = 1002;
 const CMD_ACK_OK: u16 = 2000;
 const CMD_ACK_UNAUTH: u16 = 2005;
 const CMD_AUTH: u16 = 1102;
@@ -208,6 +209,7 @@ impl Zk {
         req.extend(0i32.to_le_bytes());
         let (cmd, data) = self.cmd(CMD_PREPARE_BUFFER, &req)?;
         if cmd == CMD_DATA {
+            self.habilitar();
             return Ok(data);
         }
         if data.len() < 5 {
@@ -246,7 +248,13 @@ impl Zk {
             }
         }
         self.cmd(CMD_FREE_DATA, &[])?;
+        self.habilitar();
         Ok(out)
+    }
+
+    /// Tras una descarga el CLK-960 se queda en "Sincronizando" (sin avisos de tiempo real) hasta recibir ENABLEDEVICE.
+    fn habilitar(&mut self) {
+        let _ = self.cmd(CMD_ENABLEDEVICE, &[]);
     }
 
     /// (users, attendance records) counts, or (0, 0) if the firmware doesn't report them (CLK-960 answers 4 zero bytes).
@@ -385,6 +393,8 @@ fn fecha_ok(b: &[u8]) -> bool {
 
 impl Drop for Zk {
     fn drop(&mut self) {
+        // También al salir por un error a media descarga, para no dejar el reloj en "Sincronizando".
+        let _ = self.send(CMD_ENABLEDEVICE, &[]);
         let _ = self.send(CMD_EXIT, &[]);
     }
 }

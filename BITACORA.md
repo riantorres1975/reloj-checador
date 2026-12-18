@@ -341,3 +341,10 @@
   - Respaldo en `respaldo_antes_limpieza_2026-12-18.json`.
   - Se quitaron las 11 checadas basura, anotado en el historial. Al arrancar la 1.8.2 se descargó la de las 14:00:56; el programa coincide con el reloj (4 checadas).
   - El usuario había agregado a mano 14:04 (ID 1) y 14:05 (ID 2) con la nota "No funciona el reloj". La de ID 1 duplica la real; se le consultó si quitarla.
+
+### Versión 1.8.3: el tiempo real dejó de avisar (reportado por el usuario)
+- **Diagnóstico (con el reloj real):** la conexión seguía abierta, pero el reloj no mandaba avisos. Después de **cualquier descarga** (la del programa al reconectar cada 5 min, la pestaña Checador o "Descargar"), el CLK-960 se queda en pantalla con **"Sincronizando"** y no avisa checadas hasta recibir `CMD_ENABLEDEVICE` (1002). El programa nunca lo mandaba. Por eso las de 16:05 y 16:08 solo llegaron con la siguiente descarga.
+- **Prueba:** una descarga deja el reloj en "Sincronizando"; al mandar 1002 vuelve a lo normal y la siguiente checada llega en tiempo real en unos 4 s. Abrir y cerrar una conexión sin descargar no afecta.
+- **Corrección (zk.rs):** `habilitar()` (ENABLEDEVICE) al terminar cada lectura de datos, y también al cerrar la conexión (por si falla a media descarga). 11 pruebas pasan.
+- **Instalada:** respaldo en `respaldo_antes_v183_2026-12-18.json`. Al arrancar descargó y la checada de 16:16:29 llegó en tiempo real en 4 s.
+- El usuario ya había quitado por su cuenta la checada manual duplicada de ID 1 de las 14:04.
