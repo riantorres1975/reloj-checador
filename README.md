@@ -15,6 +15,12 @@ Programa para controlar la asistencia de los empleados con el checador **Steren 
 - **Ficha de cada empleado** con sus **vacaciones por ley** (Ley Federal del Trabajo, según su antigüedad) y su asistencia del mes.
 - **Nómina:** horas normales y extra por periodo; las primeras 9 horas extra de la semana dobles y las demás triples, con el pago si se captura el sueldo por hora.
 - **Listo para muchos empleados:** cada empleado tiene un **área** (Cocina, Ventas…). En la pantalla principal y en Empleados puedes buscar por nombre o ID, filtrar por área o por estado (presentes, sin llegar…) y agrupar por área con cuántos llegaron. El área sale también en los reportes y en Excel.
+- **Bajas:** un empleado dado de baja desaparece de las listas y reportes desde su fecha, pero conserva su historial. El programa avisa si sigue registrado en el reloj.
+- **Tarjeta de asistencia para firmar:** una hoja por empleado y periodo, con logo, checadas, totales y líneas de firma, lista para imprimir.
+- **Historial de cambios:** registra cada checada agregada o quitada a mano, los cambios a empleados, horarios, festivos y configuración, la contraseña y el ajuste de hora. Se puede filtrar y exportar.
+- **Reportes por área:** asistencia, puntualidad, retardos, faltas y horas por área.
+- **Memoria del reloj:** avisa cuando el reloj se está llenando.
+- **Actualización con un clic** desde GitHub, y **acceso desde el celular** en la red de la oficina (requiere contraseña; con código QR).
 - **Modo oscuro** automático y **modo pantalla** para una tele junto al reloj, que saluda a cada quien al checar.
 - Vacaciones, permisos, incapacidades y días festivos: esos días no cuentan como falta.
 - Corrección de checadas a mano (agregar una olvidada con nota, o quitar una), horas extra y exportación a Excel (.xlsx) con formato.
@@ -49,6 +55,8 @@ Al cerrar la ventana, el programa sigue descargando checadas en segundo plano. P
 | **10. Estadísticas.** Puntualidad, retardos, faltas y horas comparados con el periodo anterior, y gráficas por empleado. | ![Estadísticas](docs/capturas/estadisticas.png) |
 | **11. Ficha del empleado.** Un clic en el nombre: horarios, vacaciones por ley (derecho, tomados, restantes) y asistencia del mes. | ![Ficha](docs/capturas/ficha.png) |
 | **12. Modo oscuro.** Automático según Windows, o elegido en el encabezado. | ![Modo oscuro](docs/capturas/oscuro.png) |
+| **14. Historial de cambios.** Quién agregó o quitó una checada a mano, cambios a empleados, horarios y configuración. Con filtros y exportación a Excel. | ![Historial](docs/capturas/historial.png) |
+| **15. Tarjeta para firmar.** En el Reporte, "Imprimir tarjetas" saca una hoja por empleado del filtro actual, con totales y firmas. También desde la ficha del empleado. | ![Tarjeta de asistencia](docs/capturas/tarjeta.png) |
 | **13. Modo pantalla.** Para una tele o monitor junto al reloj: hora grande, presentes del día y un saludo a pantalla completa al checar. | ![Modo pantalla](docs/capturas/pantalla.png) |
 
 Ejemplo: alguien trabaja de lunes a viernes de 9:00 a 14:00 y de 16:00 a 19:00, y los sábados de 9:00 a 15:00. Se crean dos horarios:

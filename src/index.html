@@ -265,14 +265,14 @@
     .filters { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 16px }
     .filters label:nth-child(3) { grid-column: 1/-1 }
     .filters button { grid-column: 1/-1 }
-    table, tbody { display: block }
-    thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden }
-    tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-top: 1px solid var(--line); padding: 16px; gap: 10px 14px; align-items: center }
-    tbody td, tbody td:is(:first-child,:last-child) { border: 0; padding: 0; width: auto }
-    tbody td:first-child { grid-column: 1/-1 }
+    main table, main tbody { display: block }
+    main thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden }
+    main tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-top: 1px solid var(--line); padding: 16px; gap: 10px 14px; align-items: center }
+    main tbody td, main tbody td:is(:first-child,:last-child) { border: 0; padding: 0; width: auto }
+    main tbody td:first-child { grid-column: 1/-1 }
     .separador th { grid-column: 1/-1; width: auto }
     .summary tbody td:last-child { width: auto }
-    tbody td:last-child { grid-column: 1/-1 }
+    main tbody td:last-child { grid-column: 1/-1 }
     td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); font-weight: 500 }
     .avatar { display: grid }
     .edit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 16px; align-items: end }
@@ -825,6 +825,116 @@
     .opcion > .row { justify-content: space-between; width: 100% }
     #acerca button { padding-inline: 0 }
   }
+  /* Directorio, historial y resultados por área */
+  .accionBaja, .periodoFirma { grid-column: 1/-1; flex-wrap: wrap; align-items: end; padding-top: 14px; border-top: 1px solid var(--line) }
+  .periodoFirma { margin-top: 16px }
+  .periodoFirma label { flex: 1 1 120px }
+  .periodoFirma p { flex-basis: 100% }
+  button.deBaja { color: var(--muted); background: var(--base) }
+  .deBaja .etiquetaArea { color: var(--muted); background: var(--soft) }
+  #listaHistorial { max-height: 62dvh }
+  #listaHistorial > div { display: grid; align-items: center; grid-template-columns: 154px 116px 1fr; padding: 11px 20px; gap: 10px; font-size: 14px; overflow-wrap: anywhere }
+  #listaHistorial > div + div { border-top: 1px solid var(--line) }
+  #listaHistorial time { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums }
+  #listaHistorial .etiquetaArea { justify-self: start }
+  #filtrosHistorial input[type=date] { width: auto }
+  #areasResumen { padding: 12px 20px 18px; border-top: 1px solid var(--line) }
+  .porAreas p, #areasResumen p { font-size: 13px; margin: 4px 0 12px }
+  .tablaAreas { min-width: 840px; text-align: right }
+  .tablaAreas :is(th,td) { width: auto; padding: 8px 10px; overflow-wrap: normal }
+  .tablaAreas :is(th,td):first-child { text-align: left; width: 18%; overflow-wrap: anywhere }
+  .tablaAreas tbody tr { cursor: pointer }
+  .tablaAreas tbody tr:hover { background: var(--pale) }
+  .tablaAreas button { max-width: 180px; text-align: left; overflow-wrap: anywhere }
+  .capacidad { flex-wrap: wrap; margin-bottom: 12px }
+  .capacidad p { flex: 1 1 220px }
+  #memoria { margin: 0 0 18px; padding: 12px 15px; font-size: 14px; border-radius: 10px; background: var(--base); color: var(--muted) }
+  #barraMemoria { height: 8px; margin-top: 8px; border-radius: 5px; background: var(--line); overflow: hidden }
+  #barraMemoria i { display: block; height: 100%; background: var(--overtime) }
+  #memoria.amber i { background: var(--late) }
+  #memoria.rose i { background: var(--now) }
+  #avisoMemoria { display: block; margin-top: 6px }
+  #memoria.amber #avisoMemoria { color: var(--ink) }
+  #memoria.rose #avisoMemoria { color: var(--red) }
+  #acceso_red { flex: none; min-height: 22px }
+  #acceso_red:disabled { opacity: .45 }
+  #datosRed { background: var(--base); padding: 14px; border-radius: 10px }
+  #datosRed .row { margin-top: 10px; flex-wrap: wrap }
+  #urlRed { display: block; font-size: clamp(18px,2vw,23px); color: var(--purple); overflow-wrap: anywhere; user-select: all }
+  #qrRed svg { display: block; width: 148px; height: 148px; fill: black; stroke: none; background: white }
+  #resultadoVersion { width: 100%; border-top: 1px solid var(--line); padding-top: 14px; overflow-wrap: anywhere }
+  #notasVersion:not(:empty) { white-space: pre-wrap; margin: 8px 0 16px; max-height: 300px; overflow: auto; font-size: 14px }
+  #acerca button:not(.remove) { padding-inline: 12px }
+  @media screen and (min-width: 1051px) {
+    .navegacion { flex-wrap: wrap }
+    .navegacion nav { gap: 2px }
+    nav button { padding-inline: 9px }
+    .status { display: grid; gap: 0; justify-items: end }
+  }
+  @media screen and (max-width: 820px) {
+    .navegacion nav { grid-template-columns: repeat(4,minmax(0,1fr)) }
+    nav button { flex-direction: column; gap: 3px; font-size: clamp(11px,3.1vw,13px); padding-inline: 1px }
+    #listaHistorial > div { grid-template-columns: 1fr auto; gap: 5px; padding: 10px 14px }
+    #listaHistorial > div > :last-child { grid-column: 1/-1 }
+    #filtrosHistorial label:has(input[type=date]) { flex: 1 1 130px; display: grid; gap: 4px }
+    #filtrosHistorial input[type=date] { width: 100% }
+    #areasResumen { padding: 14px }
+    #entrar { min-width: 0; padding: 24px 20px }
+    #claveAcceso { min-height: 46px; font-size: 16px }
+    #conteo button { min-height: 40px }
+    #historial .actions { flex-wrap: wrap }
+    #historial .actions button { width: auto }
+    .tablaAreas { min-width: 0; text-align: left }
+    .tablaAreas tbody tr { gap: 8px; padding-inline: 0 }
+    .tablaAreas tbody td:nth-child(n) { width: auto; padding: 0; grid-column: auto }
+    .tablaAreas tbody td:first-child { grid-column: 1/-1 }
+    .tablaAreas button { max-width: 100% }
+  }
+  @media screen and (max-width: 640px) {
+    header .bar:first-child { padding-block: 8px; gap: 6px }
+    .navegacion { padding-top: 6px }
+    .navegacion nav { padding-block: 5px }
+    .navegacion nav button { min-height: 44px; padding-block: 4px }
+    #historial .heading, #reporte .heading { gap: 10px }
+    #filtrosHistorial { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+    #filtrosHistorial .control { grid-column: 1/-1 }
+    #filtrosHistorial label.row { display: grid; gap: 4px; grid-template-columns: minmax(0,1fr) }
+    #filtrosHistorial label:has(select) { grid-column: 1/-1; grid-template-columns: auto minmax(0,1fr) }
+    #limpiarHistorial { grid-column: 1/-1; justify-self: start }
+    #reporte .busqueda { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px }
+    #reporte .busqueda .control { grid-column: 1/-1 }
+    #reporte .busqueda label:has(select) { grid-column: 1/-1 }
+    #reporte .busqueda:has(#limpiarReporte[hidden]) label:has(select) { grid-column: auto }
+    #conteo { margin-bottom: 12px }
+    #avisoVersion { padding-block: 6px; margin-bottom: 12px }
+    main { padding-top: 16px }
+  }
+
+  /* Las hojas se miden fuera de pantalla antes de abrir el diálogo de impresión. */
+  #hojasFirma { display: none; font: 9pt/1.25 "Segoe UI", sans-serif; color: black; background: white }
+  .imprimeFirmas #hojasFirma { display: block }
+  @media screen {
+    #hojasFirma { position: fixed; top: 0; left: -300mm; visibility: hidden }
+  }
+  #hojasFirma article { break-inside: avoid; width: 184mm; margin-inline: auto }
+  #hojasFirma article + article { break-before: page }
+  .contenidoFirma { width: 184mm; margin-inline: auto; overflow-wrap: anywhere }
+  .contenidoFirma .brand, .nombreFirma { font-size: 12pt }
+  .nombreFirma { margin: 3mm 0 1mm; border-top: 1pt solid #333; padding-top: 2mm }
+  #hojasFirma table { table-layout: fixed; font-size: 8pt; margin: 3mm 0 1mm }
+  #hojasFirma tr > :is(th,td) { text-align: center; width: auto; padding: 1mm .4mm; border: .5pt solid #aaa; color: black; font-size: inherit; background: white }
+  #hojasFirma tr > :last-child { width: 30%; text-align: left; padding-left: 1mm }
+  .totalesFirma { border-block: 1pt solid #555; padding-block: 2mm; margin: 3mm 0 }
+  .firmas { margin: 14mm 7mm 0; text-align: center }
+  .firmas span { border-top: 1px solid; width: 42%; padding-top: 2mm }
+  @media print {
+    body.imprimeFirmas > :not(#hojasFirma), dialog::backdrop { display: none !important }
+    body.imprimeFirmas { background: white; overflow: visible }
+    #areasResumen .desliza { overflow: visible }
+    .tablaAreas { min-width: 0 }
+    .tablaAreas :is(th,td) { font-size: 7pt; overflow-wrap: anywhere }
+    .tablaAreas button.sec { display: inline !important; padding: 0; min-height: 0; color: black; border: 0; font-size: inherit }
+  }
 </style>
 
 </head>
@@ -894,6 +1004,7 @@
       <button data-tab="estadisticas"><svg aria-hidden="true"><use href="#tendencia"/></svg>Estadísticas</button>
       <button data-tab="empleados"><svg aria-hidden="true"><use href="#grupo"/></svg>Empleados</button>
       <button data-tab="horarios"><svg aria-hidden="true"><use href="#reloj"/></svg>Horarios</button>
+      <button data-tab="historial"><svg aria-hidden="true"><use href="#actividad"/></svg>Historial</button>
       <button data-tab="config"><svg aria-hidden="true"><use href="#huella"/></svg>Checador</button>
     </nav>
     <div class="status">
@@ -909,6 +1020,7 @@
     Revisa que el checador esté encendido y conectado a la red.
   </div></div>
   <div id="sinConexion" class="notice amber" role="status" hidden>No se pudo actualizar el estado. Comprueba que Reloj Checador siga abierto.</div>
+  <div id="avisoVersion" class="notice violet" hidden><span></span><button class="sec edit" id="verVersion">Ver novedades</button></div>
   <div id="pendiente" class="notice" hidden>
     <span class="pending" role="status">Hay cambios sin guardar</span>
     <div class="actions">
@@ -930,7 +1042,7 @@
         <label class="control"><svg aria-hidden="true"><use href="#buscar"/></svg><input type="search" id="buscarReporte" aria-label="Buscar en reporte por nombre o ID" placeholder="Buscar por nombre o ID"></label>
         <label class="row">Área<select id="areaReporte"></select></label>
         <label class="row"><input type="checkbox" id="agrupar">Agrupar por área</label>
-        <button class="sec" id="limpiarReporte">Limpiar filtros</button>
+        <button class="sec" id="limpiarReporte" hidden>Limpiar filtros</button>
       </div>
       <div id="conteo" class="row" role="group" aria-label="Filtrar por estado de hoy"></div>
       <div id="tarjetas" class="desliza">Consultando asistencia…</div>
@@ -973,11 +1085,13 @@
         </div>
         <div class="actions">
           <button id="nuevaChecada" disabled><svg aria-hidden="true"><use href="#mas"/></svg>Agregar checada</button>
+          <button id="imprimirTarjetas" class="sec" disabled><svg aria-hidden="true"><use href="#impresora"/></svg>Imprimir tarjetas</button>
           <button id="imprimir" class="sec" disabled><svg aria-hidden="true"><use href="#impresora"/></svg>Imprimir</button>
           <button id="exportar" class="sec" disabled><svg aria-hidden="true"><use href="#bajar"/></svg>Exportar CSV</button>
           <button id="excel" class="sec" disabled><svg aria-hidden="true"><use href="#bajar"/></svg>Excel</button>
         </div>
       </div>
+      <div id="areasResumen" hidden></div>
       <p id="notaNomina" hidden>Horas extra: las primeras 9 a la semana dobles, las demás triples (LFT art. 67-68). El pago total incluye solo sueldos capturados.</p>
       <div class="table-wrap desliza" tabindex="0" role="region" aria-label="Resultados del reporte">
       <table id="tabla" aria-labelledby="detalle">
@@ -1013,7 +1127,10 @@
     </div>
   </section>
   <section id="estadisticas" aria-labelledby="tituloStats" hidden>
-    <div class="heading"><h2 id="tituloStats">Estadísticas</h2></div>
+    <div class="heading"><h2 id="tituloStats">Estadísticas</h2>
+      <button class="sec" id="excelStats" disabled><svg aria-hidden="true"><use href="#bajar"/></svg>Excel por área</button>
+    </div>
+    <div class="busqueda row"><label class="row">Área<select id="areaStats"></select></label></div>
     <div id="filtrosStats" class="panel"></div>
     <div id="graficas" aria-live="polite"></div>
   </section>
@@ -1025,6 +1142,9 @@
     <div class="busqueda row">
       <label class="control"><svg aria-hidden="true"><use href="#buscar"/></svg><input type="search" id="buscarEmpleados" aria-label="Buscar empleados por nombre o ID" placeholder="Buscar por nombre o ID"></label>
       <label class="row">Área<select id="areaEmpleados"></select></label>
+      <label class="row">Estado<select id="estadoLista">
+        <option value="activos">Activos</option><option value="bajas">Bajas</option><option value="todos">Todos</option>
+      </select></label>
       <label class="row">Ordenar por<select id="ordenEmpleados">
         <option value="nombre">Nombre</option><option value="id">ID</option><option value="area">Área</option>
       </select></label>
@@ -1071,6 +1191,26 @@
       <div id="tFestivos"></div>
     </div>
   </section>
+  <section id="historial" aria-labelledby="tituloHistorial" hidden>
+    <div class="heading"><h2 id="tituloHistorial">Historial de cambios</h2>
+      <div class="actions">
+        <button class="sec" id="csvHistorial" disabled>Exportar CSV</button>
+        <button class="sec" id="excelHistorial" disabled>Excel</button>
+        <button id="recargarHistorial"><svg aria-hidden="true"><use href="#sync"/></svg>Actualizar</button>
+      </div>
+    </div>
+    <div class="busqueda row" id="filtrosHistorial">
+      <label class="control"><svg aria-hidden="true"><use href="#buscar"/></svg><input type="search" id="buscarHistorial" aria-label="Buscar en el historial" placeholder="Buscar en el historial"></label>
+      <label class="row">Tipo<select id="tipoHistorial"><option value="">Todos</option></select></label>
+      <label class="row">Desde<input type="date" id="desdeHistorial"></label>
+      <label class="row">Hasta<input type="date" id="hastaHistorial"></label>
+      <button class="sec" id="limpiarHistorial">Limpiar filtros</button>
+    </div>
+    <div class="panel">
+      <div id="listaHistorial" class="desliza"></div>
+      <div class="foot"><span id="cuentaHistorial" role="status"></span><button class="sec edit" id="masHistorial" hidden>Ver más</button></div>
+    </div>
+  </section>
   <section id="config" aria-labelledby="tituloConfig" hidden>
     <div class="heading">
       <h2 id="tituloConfig">Checador</h2>
@@ -1097,6 +1237,10 @@
           <label>Puerto<input id="puerto" type="number" min="1" max="65535" required></label>
           <label>Contraseña de comunicación<input id="password" type="number" min="0" max="4294967295" required aria-describedby="clave"></label>
         </div>
+        <div class="row capacidad">
+          <label>Capacidad del reloj<input id="capacidad_reloj" type="number" min="100" max="1000000" required aria-describedby="notaCapacidad"></label>
+          <p id="notaCapacidad">El CLK-960 no informa su capacidad; revisa el manual. 50,000 es la del CLK-915.</p>
+        </div>
         <div class="bar">
           <p id="clave">Escribe 0 si el reloj no tiene contraseña de comunicación.</p>
           <button class="sec sincronizar"><svg aria-hidden="true"><use href="#sync"/></svg>Probar y descargar</button>
@@ -1109,6 +1253,11 @@
         <div><p><svg aria-hidden="true"><use href="#sync"/></svg>Última descarga</p><strong id="ultimaReloj">—</strong></div>
         <div><p><svg aria-hidden="true"><use href="#asiste"/></svg>Checadas guardadas</p><strong id="total">—</strong></div>
         <div><p><svg aria-hidden="true"><use href="#grupo"/></svg>Empleados en el reloj</p><strong id="cantidadReloj">—</strong></div>
+      </div>
+      <div id="memoria" role="status">
+        <strong id="usoReloj"></strong>
+        <div id="barraMemoria"><i></i></div>
+        <span id="avisoMemoria" hidden>El reloj se está llenando: descarga las checadas y bórralas desde el menú del reloj.</span>
       </div>
       <div class="bar horasReloj">
         <div class="row">
@@ -1170,6 +1319,13 @@
           </div>
         </form>
         <p role="status" id="estadoClave"></p>
+        <label class="opcion"><span>Abrir desde el celular u otra PC de la red<small id="notaRed"></small></span>
+          <input type="checkbox" role="switch" id="acceso_red"></label>
+        <div id="datosRed" hidden>
+          <strong id="urlRed"></strong>
+          <div class="row"><div id="qrRed"></div><button class="sec edit" id="copiarRed">Copiar dirección</button></div>
+          <p id="estadoCopia" role="status"></p>
+        </div>
       </div>
       <div class="panel bloque" id="datosReloj">
         <div class="bar">
@@ -1185,10 +1341,17 @@
     <div class="panel bloque bar" id="acerca">
       <div><h3>Acerca de Reloj Checador <span id="version"></span></h3>
         <p>Si solo cierras esta página, el programa seguirá funcionando en segundo plano.</p></div>
+      <button class="sec" id="buscarVersion">Buscar actualización</button>
       <button class="remove" id="salir"><svg aria-hidden="true"><use href="#salida"/></svg>Cerrar programa</button>
+      <div id="resultadoVersion" hidden>
+        <strong role="status" id="estadoVersion"></strong>
+        <div id="notasVersion"></div>
+        <button id="instalarVersion" hidden>Actualizar ahora</button>
+      </div>
     </div>
   </section>
 </main>
+<div id="hojasFirma"></div>
 <dialog id="ficha" class="panel" aria-labelledby="nombreFicha">
   <div class="bar"><h2 id="nombreFicha"></h2><button class="close" id="cerrarFicha" aria-label="Cerrar ficha"><svg aria-hidden="true"><use href="#cruz"/></svg></button></div>
   <div id="detalleFicha" aria-live="polite"></div>
@@ -1244,10 +1407,11 @@ let conexionGuardada, infoReloj, errorReloj = '', diferenciaMs = null, probando 
 const porPagina = 25;
 let D = {config:{}, horarios:[], empleados:[], festivos:[]};
 let guardado = '', ocupado = false, consultando = false;
-let filas = [], visibles = [], pagina = 0, resumen = false;
+let filasFirma = [], filas = [], visibles = [], pagina = 0, resumen = false;
 let totalReporte;
 let temporizador, revisionEstado = 0;
 let ultimoEvento, sondeando = false, pendienteReporte = false, revisionHoy = 0;
+let buscandoVersion = false, reiniciando = false, versionDisponible = '';
 let sesion = 0, clave = sessionStorage.getItem('clave') || '';
 const icono = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const dos = n => String(n).padStart(2,'0');
@@ -1314,6 +1478,11 @@ const normalizar = texto => String(texto ?? '').trim().toLowerCase().normalize('
 const comparar = new Intl.Collator('es-MX',{numeric:true,sensitivity:'base'}).compare;
 const areaDe = e => e.area?.trim() || '';
 // Los reportes no incluyen área. Se usa el catálogo guardado, independiente del borrador.
+// Retirar de las vistas desde la baja. La tarjeta firmada conserva el último día trabajado.
+let bajasGuardadas = new Map();
+const vigente = (id,fecha) => !bajasGuardadas.get(id) || fecha < bajasGuardadas.get(id);
+const activoHoy = id => vigente(id,hoyPC());
+const dentroDeContrato = (id,fecha) => vigente(id,fecha) || fecha===bajasGuardadas.get(id);
 let areasGuardadas = new Map(), estadosHoy = new Map(), estadoElegido = 'todos';
 const areaReporte = f => areasGuardadas.get(f.empleado) || '';
 const claveArea = area => area ? 'area:' + area : 'sin';
@@ -1343,6 +1512,7 @@ function criterio(tab) {
     (exacto !== undefined ? String(id) === exacto : !texto || normalizar(nombre).includes(texto) || normalizar(id).includes(texto));
 }
 function limpiarFiltros(tab) {
+  if (tab === 'Empleados') $('estadoLista').value = 'activos';
   delete $('buscar'+tab).dataset.idExacto;
   $('buscar'+tab).value = $('area'+tab).value = '';
   if (tab === 'Reporte') {
@@ -1368,7 +1538,7 @@ for (const tab of ['Reporte','Empleados']) {
   $('area'+tab).onchange = actualizar;
   $('limpiar'+tab).onclick = () => { limpiarFiltros(tab); actualizar(); };
 }
-$('ordenEmpleados').onchange = () => {
+$('estadoLista').onchange = $('ordenEmpleados').onchange = () => {
   pintarEmpleados();
   $('tEmpleados').parentElement.scrollTop = 0;
 };
@@ -1430,10 +1600,10 @@ function situacion(f, ahora, alerta) {
   return [2, 'No ha llegado · entrada ' + inicio, alerta > 0 && ahora >= minutosDe(inicio)+alerta];
 }
 function pintarHoy(registros) {
-  const porId = new Map(registros.map(f => [f.empleado,f]));
+  const porId = new Map(registros.filter(f=>activoHoy(f.empleado)).map(f => [f.empleado,f]));
   // El reporte omite los descansos. El borrador aún no se refleja en el servidor.
   const datos = $('pendiente').hidden ? D : JSON.parse(guardado);
-  for (const e of datos.empleados) if (!porId.has(e.id)) porId.set(e.id,{empleado:e.id,nombre:e.nombre,horario:[],checadas:[]});
+  for (const e of datos.empleados) if (activoHoy(e.id) && !porId.has(e.id)) porId.set(e.id,{empleado:e.id,nombre:e.nombre,horario:[],checadas:[]});
   const ahora = minutosAhora();
   hoyFilas = Array.from(porId.values(), f => {
     f.horario ??= [];
@@ -1448,6 +1618,7 @@ function pintarHoy(registros) {
   if (totalReporte !== undefined && (estadoElegido !== 'todos' || $('agrupar').checked)) filtrar(pagina);
 }
 function mostrarHoy() {
+  $('limpiarReporte').hidden = !($('buscarReporte').value || $('areaReporte').value || filtro.value || estadoElegido!=='todos');
   const incluir = criterio('Reporte');
   const base = esPantalla ? hoyFilas : hoyFilas.filter(f=>incluir(f.empleado,f.nombre,areaReporte(f)));
   conteosArea = new Map();
@@ -1569,6 +1740,7 @@ function desplazar(fecha,n) {
   return iso(d);
 }
 const rangoAPI = (desde,hasta,ruta='reporte') => api(`/api/${ruta}?desde=${desde}&hasta=${hasta}&hoy=${hoyPC()}`);
+const enPlantilla = f => vigente(f.empleado,f.fecha);
 function fechasMes(mes) {
   const [a,m] = mes.split('-').map(Number);
   return Array.from({length:new Date(a,m,0).getDate()},(_,i)=>`${mes}-${dos(i+1)}`);
@@ -1589,6 +1761,7 @@ function categoria(f,fecha) {
   return f.entrada ? 'green' : 'gray';
 }
 function celdaMes(e,fecha,f,mini=false) {
+  if (!vigente(e.id,fecha)) return '<span aria-hidden="true"></span>';
   const color = categoria(f,fecha), [estado,simbolo] = categorias[color];
   const detalle = [e.nombre || e.id,fechaLegible(fecha),fecha > hoyPC() ? 'Futuro' : !f ? 'Descanso' :
     f.incidencias === 'Sin checar' ? 'Sin checar' : estado, f?.checadas?.map(c=>c[0]).join(' · '),
@@ -1607,7 +1780,7 @@ async function cargarMes() {
     const datos = await rangoAPI(fechas[0],fechas.at(-1));
     if (rev !== revisionMes) return;
     filasMes = new Map(datos.map(f=>[f.empleado+'|'+f.fecha,f]));
-    const empleados = JSON.parse(guardado).empleados;
+    const empleados = JSON.parse(guardado).empleados.filter(e=>vigente(e.id,fechas[0]));
     const cabecera = fechas.map(fecha => {
       const dia = DIAS[(new Date(fecha+'T12:00:00').getDay()+6)%7];
       return `<div class="${fecha===hoyPC()?'activo':''}">${dia.slice(0,2)}<b>${Number(fecha.slice(-2))}</b></div>`;
@@ -1689,12 +1862,20 @@ async function abrirFicha(id,indice) {
   if (rev!==revisionFicha || !ficha.open) return;
   const saldo = saldos.value?.find(v=>v.empleado===id);
   const anios = saldo?.anios, cumple = anios+1;
-  const lista = (historial.value || []).filter(f=>f.empleado===id);
+  const lista = (historial.value || []).filter(f=>f.empleado===id && enPlantilla(f));
   const mes = lista.filter(f=>f.fecha>=fechas[0]), m = indicadores(mes);
   const ultimas = lista.filter(f=>f.retardo || f.incidencias==='Falta').sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,5);
   const inicio = (new Date(fechas[0]+'T12:00:00').getDay()+6)%7;
   zona.innerHTML = `<p>ID ${esc(id || 'pendiente')} · ${etiquetaArea(e?.area || '')} · Ingreso ${e?.ingreso ? esc(fechaLegible(e.ingreso)) : 'sin registrar'} · ${e?.sueldo_hora ? moneda(e.sueldo_hora)+'/h' : 'Sin sueldo registrado'}</p>
     <h3>Horarios</h3>${horarios || '<p>Sin horarios asignados.</p>'}
+    ${e?.baja ? `<p>Último día trabajado · ${fechaLegible(e.baja)}</p>` : ''}
+    <h3>Tarjeta de asistencia</h3><p>Una hoja para firma. Para una mejor lectura, elige un periodo de hasta un mes.</p>
+    <form class="row periodoFirma" data-empleado="${esc(id)}">
+      <label>Desde<input type="date" name="desde" value="${$('desde').value || hoy}" required></label>
+      <label>Hasta<input type="date" name="hasta" value="${$('hasta').value || hoy}" required></label>
+      <button>${icono('impresora')}Imprimir tarjeta</button>
+      <p class="error" role="alert"></p>
+    </form>
     <h3>Vacaciones por ley</h3>${saldo ? `
     <p>Antigüedad de ${anios} ${anios===1?'año':'años'} · ${fechaLegible(saldo.periodo_desde)} al ${fechaLegible(saldo.periodo_hasta)}</p>
     ${medidas([['Derecho',saldo.derecho],['Tomados',saldo.tomados],['Restantes',saldo.restantes]])}
@@ -1709,6 +1890,20 @@ async function abrirFicha(id,indice) {
     <h3>Faltas y retardos · últimos 90 días</h3>
     ${ultimas.map(f=>`<div class="bar reciente">${fechaLegible(f.fecha)}<span class="badge ${f.retardo?'amber':'rose'}">${f.retardo?'Retardo '+f.retardo+' min':'Falta'}</span></div>`).join('') || '<p>Sin faltas ni retardos.</p>'}`}`;
 }
+$('detalleFicha').onsubmit = async evento => {
+  evento.preventDefault();
+  const form = evento.target, boton = form.querySelector('button');
+  const desde = form.elements.desde.value, hasta = form.elements.hasta.value;
+  const id = form.dataset.empleado;
+  boton.disabled = true;
+  form.querySelector('p').textContent = '';
+  try {
+    if (desde>hasta) throw new Error('Revisa el orden de las fechas.');
+    const datos = await rangoAPI(desde,hasta);
+    if (form.isConnected && $('ficha').open) imprimirFirmas(desde,hasta,datos,[id]);
+  } catch(e) { form.querySelector('p').textContent = e.message; }
+  finally { boton.disabled = false; }
+};
 $('detalleFicha').onclick = evento => {
   const b = evento.target.closest('[data-dia-mes]');
   if (!b || consultando || ocupado) return;
@@ -1760,9 +1955,53 @@ function graficaSemanas(lista,desde,hasta) {
         <div><i style="height:${m.puntualidad ?? 0}%"></i></div><span>${s.inicio.slice(8)}/${s.inicio.slice(5,7)}</span></div>`;
     }).join('')}</div></div></div>`;
 }
-let revisionStats = 0;
+const columnasArea = [
+  ['departamento','Área',25],['personas','Empleados',14],['asistencias','Asistencias',15],
+  ['asistencia','Asistencia',14],['puntualidad','Puntualidad',16],['retardos','Retardos',12],
+  ['faltas','Faltas',11],['horas','Horas trabajadas',21],['extra','Horas extra',16]
+];
+function resumenAreas(lista) {
+  const grupos = new Map();
+  for (const f of lista) {
+    const area = areaReporte(f);
+    if (!grupos.has(area)) grupos.set(area,[]);
+    grupos.get(area).push(f);
+  }
+  return [...grupos.keys()].sort(compararAreas).map(area=>{
+    const dias = grupos.get(area), m = indicadores(dias), jornadas = m.asistencias + m.faltas;
+    return {clave:claveArea(area), departamento:area || 'Sin área', personas:new Set(dias.map(f=>f.empleado)).size,
+      asistencias:m.asistencias, asistencia:porcentaje(jornadas ? 100*m.asistencias/jornadas : null),
+      puntualidad:porcentaje(m.puntualidad), retardos:m.retardos, faltas:m.faltas,
+      horas:duracion(m.minutos), extra:duracion(m.extra)};
+  });
+}
+function tablaAreas(datos,tab) {
+  if (!datos.length) return '<p>Sin registros por área en este periodo.</p>';
+  return `<h3>Asistencia por área</h3>
+    <p>La asistencia considera días trabajados y faltas. La puntualidad mide entradas sin retardo.</p>
+    <div class="desliza" tabindex="0" role="region" aria-label="Resultados por área">
+      <table class="tablaAreas"><thead><tr>${columnasArea.map(([,t])=>`<th>${t}</th>`).join('')}</tr></thead>
+      <tbody>${datos.map(f=>`<tr data-area="${esc(f.clave)}" data-vista="${tab}">
+        <td><button class="sec edit">${esc(f.departamento)}</button></td>
+        ${columnasArea.slice(1).map(([k,t])=>`<td data-label="${t}">${esc(f[k])}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    </div>`;
+}
+document.addEventListener('click',evento=>{
+  const fila = evento.target.closest('tr[data-area]');
+  if (!fila) return;
+  const select = $('area'+fila.dataset.vista);
+  select.value = select.value===fila.dataset.area ? '' : fila.dataset.area;
+  select.dispatchEvent(new Event('change'));
+});
+$('areaStats').onchange = () => {
+  localStorage.setItem('areaStats',$('areaStats').value);
+  pintarStats();
+};
+let revisionStats = 0, areasStats = [], areasDetalle = [];
+
 async function pintarStats() {
   const zona = $('graficas'), rev = ++revisionStats;
+  $('excelStats').disabled = true;
   if ($('estadisticas').hidden) return;
   if (totalReporte===undefined) { zona.textContent = $('sinFilas').textContent.trim(); return; }
   const desde = $('desde').value, hoy = hoyPC();
@@ -1771,12 +2010,16 @@ async function pintarStats() {
   const hasta = hastaHoy ? hoy : $('hasta').value;
   const dias = 1+(Date.parse(hasta)-Date.parse(desde))/86400000;
   const ini = desplazar(desde,-dias), fin = desplazar(desde,-1);
-  const actual = seleccionar(hastaHoy ? filas.filter(f=>f.fecha<=hasta) : filas), m = indicadores(actual);
+  const area = $('areaStats').value;
+  const aplicar = lista=>seleccionar(lista).filter(f=>!area || claveArea(areaReporte(f))===area);
+  const actual = aplicar(hastaHoy ? filas.filter(f=>f.fecha<=hasta) : filas), m = indicadores(actual);
   zona.textContent = 'Comparando periodos…';
   let previo;
-  try { previo = indicadores(seleccionar(await rangoAPI(ini,fin))); }
+  try { previo = indicadores(aplicar((await rangoAPI(ini,fin)).filter(enPlantilla))); }
   catch { /* Los indicadores actuales siguen disponibles sin la comparación. */ }
   if (rev!==revisionStats) return;
+  areasStats = resumenAreas(actual);
+  $('excelStats').disabled = !areasStats.length;
   const kpis = [
     ['puntualidad','Puntualidad',porcentaje,1],['retardos','Retardos',String,-1],
     ['faltas','Faltas',String,-1],['minutos','Horas trabajadas',duracion,1],['extra','Horas extra',duracion,-1]
@@ -1797,6 +2040,7 @@ async function pintarStats() {
         <span class="${!dif?'gray':dif*sentido>0?'green':'rose'}">${cambio}</span>
         <small>Anterior · ${antes==null?'—':formato(antes)}</small></div>`;
     }).join('')}</div>
+    <div class="panel bloque porAreas">${tablaAreas(areasStats,'Stats')}</div>
     <div class="comparativas">${ranking(empleados,'minutos','Horas por empleado','real',duracion)}
     ${ranking(empleados,'retardos','Retardos por empleado','tarde',String)}</div>${graficaSemanas(actual,desde,hasta)}`;
 }
@@ -1829,7 +2073,7 @@ async function consultarPagos() {
   try {
     const datos = await rangoAPI($('desde').value,$('hasta').value,'nomina');
     if (rev!==revisionPagos) return;
-    pagos = datos;
+    pagos = datos.filter(f=>vigente(f.empleado,$('desde').value));
     if (nomina) filtrar();
   } catch(e) {
     if (rev===revisionPagos && nomina) estadoReporte('No se pudo consultar la nómina',e.message);
@@ -1853,6 +2097,7 @@ function abrir(id) {
     $('herramientas').before($('filtros'),$('rangos'));
     consultarPagos();
   } else if (id === 'mensual') cargarMes();
+  else if (id === 'historial') cargarHistorial();
   else if (id === 'horarios') pintarHorarios();
   else if (id === 'empleados') pintarEmpleados();
   else if (entraConfig && guardado) probarConexion();
@@ -1883,7 +2128,7 @@ async function api(url, cuerpo, acceso = clave) {
     throw new Error('No se pudo leer la respuesta. Comprueba que Reloj Checador esté abierto e inténtalo de nuevo.');
   }
   if (turno !== sesion) throw new Error('La sesión cambió.');
-  if (r.status === 401 && datos.clave) {
+  if ((r.status === 401 || r.status === 403) && datos.clave) {
     if ($('acceso').hidden && acceso === clave) bloquear();
     throw new Error('Contraseña incorrecta.');
   }
@@ -1896,7 +2141,96 @@ function recordarClave(valor) {
   if (valor) sessionStorage.setItem('clave', valor);
   else sessionStorage.removeItem('clave');
 }
+// QR versión 2-L, modo byte, un bloque de 34 bytes de datos y 10 de corrección.
+// Las direcciones IPv4 del servidor caben en los 32 bytes útiles de esta versión.
+function qrLocal(texto) {
+  const bytes = new TextEncoder().encode(texto);
+  if (!bytes.length || bytes.length>32) return '';
+  const datos = [0x40 | bytes.length>>4, (bytes.length & 15)<<4];
+  for (const byte of bytes) {
+    datos[datos.length-1] |= byte>>4;
+    datos.push((byte & 15)<<4);
+  }
+  for (let i=0;datos.length<34;i++) datos.push(i%2 ? 0x11 : 0xec);
+  // Resto de Reed-Solomon sobre GF(256).
+  function producto(a,b) {
+    let p = 0;
+    for (;b;b>>=1) {
+      if (b&1) p ^= a;
+      a = (a<<1) ^ (a&128 ? 0x11d : 0);
+    }
+    return p;
+  }
+  const divisor = [216,194,159,111,199,94,95,113,157,193], resto = Array(10).fill(0);
+  for (const dato of datos) {
+    const factor = dato ^ resto.shift();
+    resto.push(0);
+    divisor.forEach((c,i)=>resto[i]^=producto(c,factor));
+  }
+  datos.push(...resto);
+  const lado = 25, matriz = Array.from({length:lado},()=>Array(lado).fill(null));
+  for (let i=0;i<lado;i++) matriz[6][i]=matriz[i][6]=i%2===0;
+  for (const [cx,cy,r] of [[3,3,4],[21,3,4],[3,21,4],[18,18,2]]) {
+    for (let y=-r;y<=r;y++) for (let x=-r;x<=r;x++) {
+      const d = Math.max(Math.abs(x),Math.abs(y));
+      if (matriz[cy+y]?.[cx+x]!==undefined) matriz[cy+y][cx+x] = r===4 ? d!==4 && d!==2 : d!==1;
+    }
+  }
+  // Información de formato para nivel L y máscara 0, en las dos copias.
+  for (let i=0;i<15;i++) {
+    const bit = (0x77c4>>i)&1;
+    if (i<8) matriz[i<6?i:i+1][8]=matriz[8][24-i]=bit;
+    else matriz[8][i===8?7:14-i]=matriz[10+i][8]=bit;
+  }
+  matriz[17][8]=1;
+  let pos=0, sube=true;
+  for (let derecha=24;derecha>0;derecha-=2) {
+    if (derecha===6) derecha--;
+    for (let j=0;j<lado;j++) for (let x=derecha;x>=derecha-1;x--) {
+      const y=sube ? 24-j : j;
+      if (matriz[y][x]!==null) continue;
+      matriz[y][x]=((datos[pos>>3]>>(7-pos%8))&1) ^ ((x+y)%2===0);
+      pos++;
+    }
+    sube=!sube;
+  }
+  const modulos = matriz.map((fila,y)=>fila.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'').join('')).join('');
+  return `<svg viewBox="-4 -4 33 33" shape-rendering="crispEdges" role="img" aria-label="Código QR de acceso por red"><path d="${modulos}"/></svg>`;
+}
+function pintarRed() {
+  const activa = !!conexionGuardada?.acceso_red;
+  $('acceso_red').checked = !!D.config.acceso_red;
+  $('acceso_red').disabled = ocupado || !guardado || !D.con_clave;
+  $('notaRed').textContent = !D.con_clave ? 'Primero configura una contraseña de acceso.' :
+    'Usa solo la red de la oficina. La conexión no va cifrada. Al guardar este cambio el programa se reiniciará.';
+  $('datosRed').hidden = !activa;
+  const url = activa ? D.url_red || '' : '';
+  $('urlRed').textContent = url || 'No se pudo obtener la dirección de red.';
+  $('copiarRed').hidden = !url;
+  $('qrRed').innerHTML = qrLocal(url);
+  $('estadoCopia').textContent = '';
+}
+$('copiarRed').onclick = async () => {
+  const texto = $('urlRed').textContent;
+  try {
+    await navigator.clipboard.writeText(texto);
+  } catch {
+    // El portapapeles moderno requiere un contexto seguro y la red local usa HTTP.
+    const campo = document.createElement('textarea');
+    campo.value = texto;
+    $('datosRed').append(campo);
+    campo.select();
+    const ok = document.execCommand('copy');
+    campo.remove();
+    if (!ok) {
+      $('estadoCopia').textContent = 'Selecciona la dirección para copiarla.';
+      return;
+    }
+  }
+  $('estadoCopia').textContent = 'Dirección copiada.';
+};
 function pintarClave() {
+  pintarRed();
   $('proteccion').className = 'badge ' + (D.con_clave ? 'green' : 'gray');
   $('proteccion').textContent = D.con_clave ? 'Protegido' : 'Sin contraseña';
   $('editarClave').textContent = !$('formClave').hidden ? 'Cancelar' : D.con_clave ? 'Cambiar o quitar' : 'Poner contraseña';
@@ -1924,7 +2258,9 @@ function bloquear() {
   mostrarClave(false);
   $('editor').close();
   $('ficha').close();
-  revisionMes++; revisionStats++; revisionPagos++;
+  revisionMes++; revisionStats++; revisionPagos++; revisionHistorial++;
+  registros = historialVisible = [];
+  $('listaHistorial').replaceChildren();
   clearTimeout(esperaSaludo);
   $('saludo').hidden = true;
   $('reposo').hidden = false;
@@ -1961,6 +2297,7 @@ $('entrar').onsubmit = async evento => {
       pintarClave();
     } else if (!await cargar(datos)) return;
     if (!$('config').hidden) probarConexion();
+    if (!$('historial').hidden) cargarHistorial();
     await verReporte();
   } catch (e) {
     $('errorAcceso').textContent = e.message;
@@ -2001,6 +2338,9 @@ function controles() {
   for (const id of ['empleados','horarios']) $(id).inert = ocupado || !guardado;
   // La región de estado de la hora debe seguir accesible durante la consulta.
   for (const campo of document.querySelectorAll('#config input')) campo.disabled = ocupado || !guardado;
+  $('acceso_red').disabled = ocupado || !guardado || !D.con_clave;
+  $('instalarVersion').disabled = ocupado || consultando || !guardado;
+  $('buscarVersion').disabled = ocupado || !guardado || buscandoVersion;
   for (const interruptor of intervalos) {
     $(interruptor.dataset.minutos).disabled = interruptor.disabled || !interruptor.checked;
   }
@@ -2119,8 +2459,15 @@ function formularioEmpleado(e,i) {
       <fieldset><legend>Horarios</legend><div class="days"></div>
         <p class="amber" role="status"></p></fieldset>
       ${quitar('empleado',i)}
+      <div class="row accionBaja"></div>
       <div class="vacaciones" role="group" aria-label="Vacaciones y permisos">${vacacionesHTML(e)}</div>`;
   }
+  const accion = panel.querySelector('.accionBaja');
+  if (!accion.childElementCount) accion.innerHTML = e.baja
+    ? `<label>Último día trabajado<input type="date" data-key="baja" value="${esc(e.baja)}" required></label>
+       <button class="sec" data-reactivar>Reactivar</button>`
+    : `<label>Último día trabajado<input type="date" data-fecha-baja value="${hoyPC()}"></label>
+       <button class="sec" data-baja>Dar de baja</button>`;
   panel.dataset.index = i;
   panel.querySelector('.days').innerHTML = opciones(e);
   panel.querySelector('[role="status"]').textContent = avisoHorarios(e);
@@ -2128,6 +2475,7 @@ function formularioEmpleado(e,i) {
   return panel;
 }
 function estadoEmpleado(e) {
+  if (e.baja) return `<span class="badge gray">Baja · ${esc(e.baja)}</span>`;
   const f = estadosHoy.get(e.id);
   if (!f) return '—';
   const [nombre,color] = estados[f.tipo];
@@ -2148,7 +2496,9 @@ function resumenEmpleado(e) {
 function pintarEmpleados() {
   opcionesArea('Empleados',D.empleados);
   const incluir = criterio('Empleados'), orden = $('ordenEmpleados').value;
-  const lista = D.empleados.map((e,i)=>({e,i})).filter(({e})=>incluir(e.id,e.nombre,areaDe(e)));
+  const estado = $('estadoLista').value;
+  const lista = D.empleados.map((e,i)=>({e,i})).filter(({e})=>
+    (estado==='todos' || !!e.baja===(estado==='bajas')) && incluir(e.id,e.nombre,areaDe(e)));
   lista.sort(({e:a},{e:b}) => {
     const id = comparar(a.id,b.id);
     if (orden === 'id') return id;
@@ -2163,7 +2513,7 @@ function pintarEmpleados() {
     return;
   }
   $('tEmpleados').innerHTML = lista.map(({e,i})=>
-    `<button class="columnasEmpleado" data-fila="${i}" aria-expanded="${e === editando}">${resumenEmpleado(e)}</button>`
+    `<button class="columnasEmpleado${e.baja?' deBaja':''}" data-fila="${i}" aria-expanded="${e === editando}">${resumenEmpleado(e)}</button>`
   ).join('') || (D.empleados.length ? '<p class="empty">No hay empleados con estos filtros.</p>' :
     '<div class="empty"><h3>Aún no hay empleados</h3><p>Agrega un empleado o descarga las checadas desde Reporte.</p></div>');
   const boton = $('tEmpleados').querySelector('[aria-expanded=true]');
@@ -2178,6 +2528,7 @@ function editarEmpleado(e,campo) {
     limpiarFiltros('Empleados');
     recordarFiltros('Empleados');
   }
+  if ($('estadoLista').value !== 'todos') $('estadoLista').value = e.baja ? 'bajas' : 'activos';
   editando = e;
   pintarEmpleados();
   const control = ediciones.get(e).querySelector(`[data-key="${campo}"]`);
@@ -2524,7 +2875,7 @@ function pintar() {
   $('buscarHorarios').value = '';
   $('nuevoFestivo').reset();
   conexionGuardada = {...D.config};
-  for (const id of camposConexion) $(id).value = D.config[id];
+  for (const id of [...camposConexion,'capacidad_reloj']) $(id).value = D.config[id];
   for (const interruptor of intervalos) {
     const id = interruptor.dataset.minutos;
     interruptor.checked = D.config[id] > 0;
@@ -2532,6 +2883,7 @@ function pintar() {
   }
   $('conexionPendiente').hidden = true;
   $('ipReloj').textContent = D.config.ip || '—';
+  bajasGuardadas = new Map(D.empleados.map(e=>[e.id,e.baja]));
   pintarComparacion();
   controles();
   $('iniciar_con_windows').checked = D.config.iniciar_con_windows;
@@ -2542,7 +2894,19 @@ function pintar() {
   pintarFestivos();
   pintarClave();
 }
+function pintarMemoria() {
+  const n = D.estado?.checadas_en_reloj || 0;
+  const capacidad = $('capacidad_reloj').validity.valid ? +$('capacidad_reloj').value : conexionGuardada.capacidad_reloj;
+  const porcentaje = n*100/capacidad, sinDatos = !n && !D.estado?.ultima_sync;
+  $('memoria').className = porcentaje>=95 ? 'rose' : porcentaje>=80 ? 'amber' : '';
+  $('usoReloj').textContent = sinDatos ? 'Descarga una vez para conocer el uso' :
+    `Checadas en el reloj: ${n.toLocaleString('es-MX')} de ${capacidad.toLocaleString('es-MX')} (${Math.floor(porcentaje*10)/10} %)`;
+  $('barraMemoria').hidden = sinDatos;
+  $('barraMemoria').firstElementChild.style.width = Math.min(100,porcentaje)+'%';
+  $('avisoMemoria').hidden = porcentaje<80;
+}
 function pintarEstado() {
+  pintarMemoria();
   const {ultima_sync = 0, ultimo_error = '', tiempo_real = false} = D.estado || {};
   const minutos = Math.max(0, Math.floor((Date.now() - ultima_sync * 1000) / 60000));
   const texto = 'Última descarga: ' + (ultima_sync ? `hace ${minutos} min` : 'nunca');
@@ -2628,7 +2992,7 @@ function mostrarAvisos() {
   }
 }
 async function consultarEventos() {
-  if (sondeando || ultimoEvento === undefined || !guardado || !$('final').hidden) return;
+  if (reiniciando || sondeando || ultimoEvento === undefined || !guardado || !$('final').hidden) return;
   sondeando = true;
   try {
     const eventos = await api('/api/eventos?desde=' + ultimoEvento + (document.visibilityState === 'visible' && document.hasFocus() ? '&visible=1' : ''));
@@ -2636,8 +3000,9 @@ async function consultarEventos() {
     for (const e of eventos) {
       if (e.seq <= ultimoEvento) continue;
       ultimoEvento = e.seq;
-      cola.push(e);
+      if (activoHoy(e.empleado)) cola.push(e);
     }
+    if (!cola.length) return;
     if (esPantalla) saludar();
     else mostrarAvisos();
     sonar();
@@ -2650,7 +3015,7 @@ async function consultarEventos() {
   finally { sondeando = false; }
 }
 async function refrescarEstado() {
-  if (!guardado || !$('acceso').hidden || !$('final').hidden) return;
+  if (reiniciando || !guardado || !$('acceso').hidden || !$('final').hidden) return;
   const revision = ++revisionEstado;
   try {
     const datos = await api('/api/datos');
@@ -2659,11 +3024,12 @@ async function refrescarEstado() {
     if (revision !== revisionEstado) return;
     sincronizarHora(datos.ahora);
     if (esPantalla) {
-      const cambioAreas = datos.empleados.some(e=>areasGuardadas.get(e.id) !== areaDe(e)) ||
-        areasGuardadas.size !== datos.empleados.length;
+      const cambioPlantilla = areasGuardadas.size !== datos.empleados.length ||
+        datos.empleados.some(e=>areasGuardadas.get(e.id)!==areaDe(e) || bajasGuardadas.get(e.id)!==(e.baja || ''));
+      bajasGuardadas = new Map(datos.empleados.map(e=>[e.id,e.baja]));
       D.empleados = datos.empleados;
       D.config = datos.config;
-      if (cambioAreas) {
+      if (cambioPlantilla) {
         areasGuardadas = new Map(D.empleados.map(e=>[e.id,areaDe(e)]));
         consultarHoy();
       }
@@ -2679,13 +3045,34 @@ async function refrescarEstado() {
       consultarHoy();
       cargarMes();
     }
-    if (!esPantalla && !ocupado && datos.empleados.length > areasGuardadas.size) incorporarAltas(datos.empleados);
+    if (!esPantalla && !ocupado) {
+      if (datos.empleados.length > areasGuardadas.size) incorporarAltas(datos.empleados);
+      if ($('pendiente').hidden && datos.empleados.some(e=>bajasGuardadas.has(e.id) && bajasGuardadas.get(e.id)!==(e.baja || ''))) {
+        // También se pueden registrar bajas o reactivaciones desde otra PC.
+        const nuevasBajas = new Map(datos.empleados.map(e=>[e.id,e.baja || '']));
+        for (const e of D.empleados) if (nuevasBajas.has(e.id) && e.baja!==nuevasBajas.get(e.id)) {
+          e.baja = nuevasBajas.get(e.id);
+          ediciones.delete(e);
+        }
+        guardado = JSON.stringify(borrador());
+        actualizarFiltro();
+        pintarEmpleados();
+        pintarComparacion();
+        consultarHoy();
+        cargarMes();
+        pendienteReporte = true;
+      }
+    }
     if (estado?.ultimo_error && estado.ultimo_error !== D.estado?.ultimo_error && !probando && !/checador\.json/i.test(estado.ultimo_error)) {
       limpiarLectura();
       errorReloj = estado.ultimo_error;
       pintarComparacion();
     } else if (estado?.ultima_sync && estado.ultima_sync !== D.estado?.ultima_sync && !estado.ultimo_error) {
       errorReloj = '';
+    }
+    if (datos.url_red!==D.url_red) {
+      D.url_red = datos.url_red;
+      pintarRed();
     }
     D.carpeta = datos.carpeta;
     D.respaldos = datos.respaldos;
@@ -2733,14 +3120,25 @@ function incorporarAltas(empleados) {
 }
 function actualizarFiltro(empleados = D.empleados) {
   areasGuardadas = new Map(empleados.map(e=>[e.id,areaDe(e)]));
+  bajasGuardadas = new Map(empleados.map(e=>[e.id,e.baja]));
   opcionesArea('Reporte',empleados);
+  opcionesArea('Stats',empleados);
+  opcionesEmpleado(empleados);
+}
+function opcionesEmpleado(empleados) {
+  const desde = $('desde').value;
   const seleccionado = filtro.value;
+  empleados = empleados.filter(e=>!desde || vigente(e.id,desde));
   filtro.innerHTML = '<option value="">Todos los empleados</option>' +
     empleados.map(e => `<option value="${esc(e.id)}">${esc(e.nombre)} · ID ${esc(e.id)}</option>`).join('');
   if (empleados.some(e => e.id === seleccionado)) filtro.value = seleccionado;
 }
 $('config').oninput = ({target:t}) => {
   if (t.closest('#formClave') || t.id === 'sonido') return;
+  if (t.id==='acceso_red' && t.checked && !confirm('Al guardar, el programa se reiniciará. Si Windows pide permiso en el firewall, elige «Redes privadas».\n\nLa conexión no va cifrada. Usa solo la red de la oficina.\n\n¿Activar el acceso desde la red?')) {
+    t.checked = false;
+    return;
+  }
   if (t.dataset.minutos) {
     const campo = $(t.dataset.minutos);
     campo.disabled = !t.checked;
@@ -2748,10 +3146,12 @@ $('config').oninput = ({target:t}) => {
     D.config[campo.id] = t.checked ? +campo.value : 0;
   } else if (t.type === 'checkbox') D.config[t.id] = t.checked;
   else D.config[t.id] = t.type === 'number' ? (t.value === '' ? null : +t.value) : t.value.trim();
+  if (t.id==='capacidad_reloj') pintarMemoria();
   if (camposConexion.includes(t.id)) $('conexionPendiente').hidden = !cambioConexion();
   cambios();
 };
 $('tEmpleados').oninput = ({target:t}) => {
+  if (t.hasAttribute('data-fecha-baja')) { t.required = false; return; }
   const fila = t.closest('[data-index]');
   const e = D.empleados[fila.dataset.index];
   if (t.type === 'checkbox') {
@@ -2775,7 +3175,7 @@ $('tEmpleados').onchange = ({target:t}) => {
   if (t.dataset.key === 'area') opcionesArea('Empleados',D.empleados);
 };
 $('agregarEmpleado').onclick = () => {
-  const e = {id:'', nombre:'', area:'', ingreso:'', sueldo_hora:0, horarios:[], vacaciones:[]};
+  const e = {id:'', nombre:'', area:'', ingreso:'', baja:'', sueldo_hora:0, horarios:[], vacaciones:[]};
   D.empleados.push(e);
   cambios();
   editarEmpleado(e,'id');
@@ -2791,6 +3191,21 @@ $('tEmpleados').onclick = evento => {
       actual.focus({preventScroll:true});
       (editando ? actual.nextElementSibling : actual).scrollIntoView({block:'nearest'});
     }
+    return;
+  }
+  const accion = evento.target.closest('[data-baja],[data-reactivar]');
+  if (accion) {
+    const grupo = accion.closest('.accionBaja'), fecha = grupo.querySelector('input');
+    if (accion.hasAttribute('data-baja')) {
+      fecha.required = true;
+      if (!fecha.reportValidity()) { fecha.required = false; return; }
+      editando.baja = fecha.value;
+    } else editando.baja = '';
+    grupo.replaceChildren();
+    $('estadoLista').value = 'todos';
+    cambios();
+    pintarEmpleados();
+    grupo.querySelector('button').focus();
     return;
   }
   const boton = evento.target.closest('[data-agregar], [data-quitar]');
@@ -2820,7 +3235,7 @@ function* camposValidables() {
   for (const [i,e] of D.empleados.entries()) {
     const panel = ediciones.get(e) || formularioEmpleado(e,i);
     panel.dataset.index = i;
-    yield* panel.querySelectorAll('input');
+    yield* panel.querySelectorAll('input:not([data-fecha-baja])');
   }
   yield* document.querySelectorAll('#tFestivos input, #config input:not([type=password])');
 }
@@ -2881,6 +3296,7 @@ function validar() {
 function prepararEmpleado(e) {
   e.area ??= '';
   e.ingreso ??= '';
+  e.baja ??= '';
   e.sueldo_hora ??= 0;
   if (!Array.isArray(e.horarios)) e.horarios = typeof e.horario === 'number' ? [e.horario] : [];
   if (!Array.isArray(e.vacaciones)) e.vacaciones = [];
@@ -2898,6 +3314,8 @@ async function cargar(datos) {
     D.festivos ??= [];
     revisionEstado++;
     $('sinConexion').hidden = true;
+    D.config.capacidad_reloj ??= 50000;
+    D.config.acceso_red ??= false;
     D.config.auto_minutos ??= 15;
     D.config.alerta_minutos ??= 0;
     sincronizarHora(D.ahora);
@@ -2907,6 +3325,7 @@ async function cargar(datos) {
     pintar();
     actualizarFiltro();
     cambios();
+    revisarAlAbrir();
     return true;
   } catch (e) {
     if (!$('acceso').hidden) return false;
@@ -2922,7 +3341,13 @@ async function guardar() {
   const nuevaConexion = cambioConexion();
   progreso('Guardando cambios…');
   try {
-    await api('/api/guardar', borrador());
+    const respuesta = await api('/api/guardar', borrador());
+    if (respuesta.reinicia) {
+      guardado = JSON.stringify(borrador());
+      cambios();
+      await reconectar();
+      return false;
+    }
     revisionEstado++;
     if (nuevaConexion) limpiarLectura();
     guardado = JSON.stringify(borrador());
@@ -2932,7 +3357,7 @@ async function guardar() {
     aviso('Cambios guardados.');
     return true;
   } catch (e) {
-    aviso('No se guardaron los cambios. ' + e.message, true);
+    aviso(($('pendiente').hidden ? '' : 'No se guardaron los cambios. ') + e.message, true);
     return false;
   } finally { progreso(); }
 }
@@ -3035,8 +3460,7 @@ function pintarComparacion() {
   }
   const porId = usuarios => new Map(usuarios.filter(u => String(u.id).trim()).map(u => [String(u.id).trim(),u.nombre]));
   const reloj = porId(infoReloj.usuarios), programa = porId(D.empleados);
-  function grupo(origen, destino, titulo, ayuda) {
-    const faltan = [...origen].filter(([id]) => !destino.has(id));
+  function grupo(faltan,titulo,ayuda) {
     if (faltan.length) {
       const enlaces = faltan.map(([id,nombre]) =>
         `<button data-empleado="${esc(id)}" title="Ver ID ${esc(id)} en Empleados">${esc(nombre ? nombre + ' · ' : '')}ID ${esc(id)} ↗</button>`);
@@ -3045,8 +3469,12 @@ function pintarComparacion() {
     }
     return faltan.length;
   }
-  const cantidad = grupo(reloj,programa,'Solo en el reloj','Se agregarán al programa al descargar las checadas.') +
-    grupo(programa,reloj,'Solo en el programa','No podrán checar hasta que se registren en el reloj.');
+  const bajas = [...programa].filter(([id])=>!activoHoy(id) && reloj.has(id));
+  const soloReloj = [...reloj].filter(([id])=>!programa.has(id));
+  const soloPrograma = [...programa].filter(([id])=>activoHoy(id) && !reloj.has(id));
+  const cantidad = grupo(bajas,'Bajas pendientes en el reloj','Dado de baja pero sigue en el reloj: bórralo del reloj.') +
+    grupo(soloReloj,'Solo en el reloj','Se agregarán al programa al descargar las checadas.') +
+    grupo(soloPrograma,'Solo en el programa','No podrán checar hasta que se registren en el reloj.');
   lista.hidden = !cantidad;
   resumen.className = 'badge ' + (cantidad ? 'amber' : 'green');
   resumen.textContent = cantidad ? cantidad + (cantidad === 1 ? ' diferencia' : ' diferencias') : 'Todos los registros coinciden';
@@ -3056,6 +3484,7 @@ $('diferencias').onclick = evento => {
   if (!boton) return;
   const buscador = $('buscarEmpleados');
   limpiarFiltros('Empleados');
+  $('estadoLista').value = 'todos';
   buscador.value = buscador.dataset.idExacto = boton.dataset.empleado;
   editando = null;
   abrir('empleados');
@@ -3152,6 +3581,101 @@ async function horaChecador(ajustar) {
 }
 $('consultarHora').onclick = () => horaChecador(false);
 $('ajustarHora').onclick = () => horaChecador(true);
+function revisarAlAbrir() {
+  if (esPantalla) return;
+  if (sessionStorage.getItem('volverChecador')) {
+    sessionStorage.removeItem('volverChecador');
+    abrir('config');
+    $('seguridad').scrollIntoView({block:'center'});
+  }
+  if (localStorage.getItem('consultaVersion')===hoyPC()) {
+    const nueva = localStorage.getItem('versionAviso');
+    if (nueva && nueva!==D.version) mostrarAvisoVersion(nueva);
+    return;
+  }
+  buscarVersion(true);
+}
+function mostrarAvisoVersion(version) {
+  $('avisoVersion').hidden = !version;
+  $('avisoVersion').querySelector('span').textContent = version ? 'Disponible la versión '+version : '';
+}
+async function buscarVersion(silenciosa=false) {
+  if (buscandoVersion) return;
+  buscandoVersion = true;
+  const turno = sesion;
+  $('buscarVersion').disabled = $('instalarVersion').hidden = true;
+  $('buscarVersion').textContent = 'Buscando actualización…';
+  $('resultadoVersion').hidden = silenciosa;
+  $('estadoVersion').textContent = 'Buscando actualización…';
+  $('notasVersion').replaceChildren();
+  localStorage.setItem('consultaVersion',hoyPC());
+  localStorage.removeItem('versionAviso');
+  try {
+    const r = await api('/api/actualizacion');
+    versionDisponible = r.hay_nueva ? r.nueva : '';
+    mostrarAvisoVersion(versionDisponible);
+    $('resultadoVersion').hidden = silenciosa && !r.hay_nueva;
+    $('estadoVersion').textContent = r.hay_nueva ? 'Nueva versión '+r.nueva : 'Tienes la versión más reciente';
+    if (r.hay_nueva) {
+      localStorage.setItem('versionAviso',r.nueva);
+      // Solo títulos, viñetas y negritas. Nunca insertar HTML de las notas remotas.
+      const notas = esc(r.notas).replace(/^#{1,6}\s+(.+)$/gm,'<b>$1</b>')
+        .replace(/^[*-] /gm,'• ').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+      $('notasVersion').innerHTML = notas;
+      $('instalarVersion').hidden = false;
+    }
+  } catch(e) {
+    if (turno===sesion && !silenciosa) $('estadoVersion').textContent = e.message;
+  } finally {
+    buscandoVersion = false;
+    $('buscarVersion').textContent = 'Buscar actualización';
+    controles();
+  }
+}
+$('buscarVersion').onclick = () => buscarVersion();
+$('verVersion').onclick = () => {
+  abrir('config');
+  if (!versionDisponible) buscarVersion();
+  $('acerca').scrollIntoView({block:'center'});
+};
+async function reconectar(version) {
+  reiniciando = true;
+  revisionEstado++;
+  progreso(version ? 'Actualizando… el programa se reiniciará' : 'Reiniciando…');
+  const pausa = ms=>new Promise(resolver=>setTimeout(resolver,ms));
+  try {
+    await pausa(3200);
+    for (let intento=0;intento<45 && $('acceso').hidden;intento++) {
+      try {
+        const datos = await api('/api/datos');
+        if (version ? datos.version===version : datos.config.acceso_red===D.config.acceso_red) {
+          sessionStorage.setItem('volverChecador','1');
+          location.reload();
+          return;
+        }
+      } catch { /* El servidor deja de responder mientras se reemplaza el programa. */ }
+      await pausa(1200);
+    }
+    if ($('acceso').hidden) throw new Error('No se pudo confirmar el reinicio. Abre Reloj Checador en la PC de la oficina y vuelve a cargar la página.');
+  } finally { reiniciando = false; }
+}
+$('instalarVersion').onclick = async () => {
+  if (ocupado || !versionDisponible) return;
+  if (!$('pendiente').hidden) {
+    aviso('Guarda o descarta los cambios antes de actualizar el programa.',true);
+    return;
+  }
+  if (!confirm(`¿Instalar la versión ${versionDisponible}? El programa se reiniciará automáticamente.`)) return;
+  progreso('Actualizando… el programa se reiniciará');
+  try {
+    const r = await api('/api/actualizar',{});
+    if (!r.ok || !r.version) throw new Error('No se pudo confirmar la actualización.');
+    localStorage.removeItem('versionAviso');
+    await reconectar(r.version);
+  } catch(e) { aviso(e.message,true); }
+  finally { progreso(); }
+};
+
 $('salir').onclick = async () => {
   if (ocupado || consultando || !guardado) return;
   const pendiente = $('pendiente').hidden ? '' : 'Se perderán los cambios sin guardar.\n\n';
@@ -3180,8 +3704,9 @@ $('salir').onclick = async () => {
 function vaciarReporte(titulo, ayuda = '') {
   totalReporte = undefined;
   revisionStats++; revisionPagos++; pagos = null;
+  $('excelStats').disabled = $('imprimirTarjetas').disabled = $('areasResumen').hidden = true;
   $('graficas').textContent = [titulo,ayuda].join(' ');
-  filas = visibles = [];
+  filasFirma = filas = visibles = [];
   $('tReporte').replaceChildren();
   $('pie').hidden = true;
   $('imprimir').disabled = $('exportar').disabled = $('excel').disabled = true;
@@ -3227,6 +3752,7 @@ for (const boton of rangos) boton.onclick = () => {
 };
 for (const id of ['desde','hasta']) $(id).oninput = () => {
   revisarFechas();
+  if (guardado) opcionesEmpleado(JSON.parse(guardado).empleados);
   vaciarReporte('Fechas modificadas', 'Pulsa «Ver reporte» para consultar el nuevo periodo.');
 };
 $('filtros').onsubmit = async evento => {
@@ -3265,13 +3791,15 @@ async function verReporte(automatico = false) {
     vaciarReporte('Revisa las fechas del reporte', 'Selecciona un periodo válido.');
     return;
   }
+  opcionesEmpleado(JSON.parse(guardado).empleados);
   const total = D.total_checadas;
   pendienteReporte = false;
   consultando = true;
   controles();
   if (!automatico) vaciarReporte('Consultando reporte…');
   try {
-    filas = await rangoAPI($('desde').value,$('hasta').value);
+    filasFirma = await rangoAPI($('desde').value,$('hasta').value);
+    filas = filasFirma.filter(enPlantilla);
     totalReporte = total;
     revisionPagos++; pagos = null;
     filtrar(automatico ? pagina : 0);
@@ -3288,6 +3816,7 @@ async function verReporte(automatico = false) {
   }
 }
 filtro.onchange = () => {
+  if (!reintentarHoy) mostrarHoy();
   if (totalReporte!==undefined) filtrar();
 };
 function cambiarVista(esResumen,esNomina=false) {
@@ -3355,6 +3884,11 @@ function filtrar(paginaInicial = 0) {
   const coincide = f => incluir(f.empleado,f.nombre,areaReporte(f)) && coincideEstado(f);
   const detalle = seleccionar(filas).filter(coincide);
   const empleados = resumir(detalle);
+  areasDetalle = resumenAreas(detalle);
+  $('areasResumen').hidden = !resumen || !detalle.length;
+  $('areasResumen').innerHTML = resumen ? tablaAreas(areasDetalle,'Reporte') : '';
+  $('imprimirTarjetas').disabled = !detalle.length;
+  $('imprimirTarjetas').title = 'Una hoja por empleado. Para una mejor lectura, elige periodos de hasta un mes.';
   visibles = nomina ? seleccionar(pagos || []).filter(coincide) : resumen ? empleados : detalle;
   if (!nomina && !resumen && esHoy()) {
     const hora = f => f.entrada || f.checadas?.[0]?.[0] || '24:00';
@@ -3541,17 +4075,133 @@ $('formChecada').onsubmit = e => {
   corregir($('horaDia').value,false);
 };
 
+function hojaFirma(e,lista,desde,hasta,catalogo) {
+  const dias = new Map(lista.map(f=>[f.fecha,f])), m = indicadores(lista);
+  const turnos = catalogo.filter(h=>e.horarios.includes(h.id))
+    .map(h=>`${h.nombre} (${h.entrada}–${h.salida})`).join(' · ') || 'Sin horario asignado';
+  const cuerpo = [];
+  for (let d=desde;d<=hasta && dentroDeContrato(e.id,d);d=desplazar(d,1)) {
+    const f = dias.get(d);
+    const manuales = f?.checadas?.filter(([,manual])=>manual).map(([h])=>h.slice(0,5)) || [];
+    const hora = h => h ? esc(h)+(manuales.includes(h.slice(0,5))?'*':'') : '—';
+    const marcadas = [f?.entrada,f?.salida_comida,f?.regreso_comida,f?.salida].map(h=>h?.slice(0,5));
+    const otras = manuales.filter(h=>!marcadas.includes(h)).map(h=>h+'*');
+    const incidencias = manuales.length ? f.incidencias?.replace(/(, )?Checada manual$/,'') : f?.incidencias;
+    const nota = f ? [incidencias,...otras].filter(Boolean).join(', ') : d>hoyPC() ? 'Sin registro' : 'Descanso';
+    cuerpo.push(`<tr><td>${d.slice(8)}/${d.slice(5,7)}</td>
+      <td>${hora(f?.entrada)}</td><td>${hora(f?.salida_comida)}</td><td>${hora(f?.regreso_comida)}</td>
+      <td>${hora(f?.salida)}</td><td>${esc(f?.horas || '—')}</td><td>${f?.retardo ? f.retardo+' min':'—'}</td>
+      <td>${f?.extra ? duracion(f.extra) : '—'}</td><td>${esc(nota)}</td></tr>`);
+  }
+  return `<article><div class="contenidoFirma">
+    <div class="bar"><div class="brand"><img width="44" height="44" alt="" src="/logo.png"><b>The Full Party</b></div>
+      <div><b>Tarjeta de asistencia</b><br>${fechaLegible(desde)} al ${fechaLegible(hasta)}</div></div>
+    <div class="nombreFirma"><b>${esc(e.nombre || 'Sin nombre')}</b> · ID ${esc(e.id)} · ${esc(e.area || 'Sin área')}</div>
+    <div>Horario · ${esc(turnos)}${e.baja && e.baja<=hasta ? ' · Último día trabajado '+fechaLegible(e.baja) : ''}</div>
+    <table><thead><tr><th>Día</th><th>Entrada</th><th>Salida a comer</th><th>Regreso</th><th>Salida</th><th>Horas</th><th>Retardo</th><th>Extra</th><th>Incidencias</th></tr></thead>
+      <tbody>${cuerpo.join('')}</tbody></table>
+    <div>* Checada manual</div>
+    <div class="bar totalesFirma"><span>Días trabajados <b>${m.asistencias}</b></span><span>Faltas <b>${m.faltas}</b></span>
+      <span>Retardos <b>${m.retardos}</b></span><span>Horas <b>${duracion(m.minutos)}</b></span><span>Horas extra <b>${duracion(m.extra)}</b></span></div>
+    <div>Declaro que revisé los registros de asistencia de este periodo y estoy de conformidad.</div>
+    <div class="bar firmas"><span>Firma del empleado</span><span>Firma de quien autoriza</span></div>
+  </div></article>`;
+}
+function imprimirFirmas(desde,hasta,datos,ids) {
+  const {empleados,horarios} = JSON.parse(guardado);
+  const incluidos = new Map(ids.filter(id=>dentroDeContrato(id,desde)).map(id=>[id,[]]));
+  for (const f of datos) incluidos.get(f.empleado)?.push(f);
+  const personas = empleados.filter(e=>incluidos.has(e.id));
+  if (!personas.length) throw new Error('No hay empleados vigentes en ese periodo.');
+  const hojas = $('hojasFirma');
+  hojas.innerHTML = personas.map(e=>hojaFirma(e,incluidos.get(e.id),desde,hasta,horarios)).join('');
+  // Medir con el ancho imprimible menor de Carta y A4. Reservar margen para las firmas.
+  document.body.classList.add('imprimeFirmas');
+  const maximo = 247 * 96/25.4;
+  for (const contenido of hojas.querySelectorAll('.contenidoFirma')) {
+    let alto = contenido.getBoundingClientRect().height;
+    // El redondeo de los bordes al reducir muchas filas puede sumar varios milímetros.
+    for (let i=0;alto>maximo && i<4;i++) {
+      contenido.style.zoom = (Number(contenido.style.zoom) || 1)*(maximo-4)/alto;
+      alto = contenido.getBoundingClientRect().height;
+    }
+  }
+  window.print();
+}
+$('imprimirTarjetas').onclick = () => {
+  const incluir = criterio('Reporte');
+  const ids = seleccionar(filas).filter(f=>incluir(f.empleado,f.nombre,areaReporte(f)) && coincideEstado(f)).map(f=>f.empleado);
+  imprimirFirmas($('desde').value,$('hasta').value,filasFirma,ids);
+};
 $('imprimir').onclick = () => window.print();
 window.addEventListener('beforeprint', () => {
+  if (document.body.classList.contains('imprimeFirmas')) return;
   if (!$('reporte').hidden && visibles.length > porPagina) {
     $('tReporte').innerHTML = cuerpoTabla(visibles);
   }
 });
 window.addEventListener('afterprint', () => {
+  if (document.body.classList.contains('imprimeFirmas')) {
+    document.body.classList.remove('imprimeFirmas');
+    $('hojasFirma').replaceChildren();
+    return;
+  }
   if (!$('reporte').hidden && visibles.length > porPagina) mostrarPagina(pagina);
 });
 
 // La exportación usa todas las filas filtradas, incluidas las demás páginas.
+const columnasHistorial = [['fecha','Fecha y hora',24],['tipo','Tipo',20],['detalle','Detalle',100]];
+let registros = [], historialVisible = [], revisionHistorial = 0, limiteHistorial;
+for (const tipo of ['Checadas','Empleados','Horarios','Festivos','Configuración','Contraseña','Reloj','Programa'])
+  $('tipoHistorial').add(new Option(tipo,tipo));
+async function cargarHistorial() {
+  const rev = ++revisionHistorial;
+  registros = [];
+  filtrarHistorial();
+  $('cuentaHistorial').textContent = 'Consultando historial…';
+  $('recargarHistorial').disabled = true;
+  try {
+    const datos = await api('/api/historial');
+    if (rev!==revisionHistorial) return;
+    registros = datos;
+    filtrarHistorial();
+  } catch(e) {
+    if (rev===revisionHistorial) $('cuentaHistorial').textContent = e.message;
+  } finally {
+    if (rev===revisionHistorial) $('recargarHistorial').disabled = false;
+  }
+}
+function filtrarHistorial() {
+  const tipo = $('tipoHistorial').value, texto = normalizar($('buscarHistorial').value);
+  const desde = $('desdeHistorial').value, hasta = $('hastaHistorial').value;
+  historialVisible = registros.filter(f=>{
+    const dia = f.fecha.slice(0,10);
+    return (!desde || dia>=desde) && (!hasta || dia<=hasta) && (!tipo || tipo===f.tipo) &&
+      (!texto || normalizar([f.tipo,f.detalle,f.fecha].join(' ')).includes(texto));
+  });
+  limiteHistorial = 0;
+  $('listaHistorial').replaceChildren();
+  $('listaHistorial').scrollTop = 0;
+  $('csvHistorial').disabled = $('excelHistorial').disabled = !historialVisible.length;
+  masHistorial();
+  if (hasta && desde>hasta) $('cuentaHistorial').textContent = 'La fecha final debe ser igual o posterior a la inicial.';
+}
+function masHistorial() {
+  const lote = historialVisible.slice(limiteHistorial,limiteHistorial+100);
+  $('listaHistorial').insertAdjacentHTML('beforeend',lote.map(f=>
+    `<div><time>${esc(f.fecha)}</time>${etiquetaArea(f.tipo)}<span>${esc(f.detalle)}</span></div>`).join(''));
+  limiteHistorial += lote.length;
+  $('masHistorial').hidden = limiteHistorial>=historialVisible.length;
+  $('cuentaHistorial').textContent = !historialVisible.length ? 'Sin cambios para estos filtros.' :
+    `Mostrando ${limiteHistorial} de ${historialVisible.length} cambios`;
+}
+$('masHistorial').onclick = masHistorial;
+$('recargarHistorial').onclick = cargarHistorial;
+$('filtrosHistorial').oninput = filtrarHistorial;
+$('limpiarHistorial').onclick = () => {
+  for (const campo of document.querySelectorAll('#filtrosHistorial input, #filtrosHistorial select')) campo.value = '';
+  filtrarHistorial();
+};
 function columnasExportacion() {
   const comunes = [['empleado','ID',14],['nombre','Empleado',30],['area','Área',22]];
   if (nomina) return comunes.concat(camposPago.map((k,i)=>[k,etiquetasPago[i],i===5?24:18]));
@@ -3580,22 +4230,23 @@ function descargar(blob, nombre) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-function exportar() {
-  if (!visibles.length) return;
-  const cols = columnasExportacion().map(([k]) => k);
+function exportar(historial=false) {
+  const cols = (historial ? columnasHistorial : columnasExportacion()).map(([k]) => k);
   const celda = valor => {
     let texto = String(valor ?? '');
     // Evita que una hoja de cálculo interprete el texto del reloj como fórmula.
     if (/^\s*[=+@-]/.test(texto)) texto = "'" + texto;
     return '"' + texto.replace(/"/g,'""') + '"';
   };
-  const datos = nomina ? [...visibles,sumaPagos()] : visibles;
-  const encabezado = nomina ? columnasExportacion().map(([,titulo])=>celda(titulo)).join(',') : cols.join(',');
+  const datos = historial ? historialVisible : nomina ? [...visibles,sumaPagos()] : visibles;
+  if (!datos.length) return;
+  const encabezado = historial ? columnasHistorial.map(([,t])=>celda(t)).join(',') : nomina ? columnasExportacion().map(([,titulo])=>celda(titulo)).join(',') : cols.join(',');
   const csv = [encabezado, ...datos.map(f => cols.map(c => celda(valorCampo(f,c))).join(','))].join('\r\n');
   descargar(new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'}),
-    `${nomina ? 'nomina' : resumen ? 'resumen' : 'checadas'}_${$('desde').value}_${$('hasta').value}.csv`);
+    historial ? `historial_${hoyPC()}.csv` : `${nomina ? 'nomina' : resumen ? 'resumen' : 'checadas'}_${$('desde').value}_${$('hasta').value}.csv`);
 }
-$('exportar').onclick = exportar;
+$('exportar').onclick = () => exportar();
+$('csvHistorial').onclick = () => exportar(true);
 
 // ZIP sin compresión. Los nombres de las partes son ASCII y el contenido es UTF-8.
 function zipExcel(archivos) {
@@ -3625,8 +4276,7 @@ function zipExcel(archivos) {
   const fin = new Uint8Array([80,75,5,6, 0,0,0,0, ...u16(n), ...u16(n), ...u32(longitud), ...u32(offset), 0,0]);
   return new Blob([...datos,...directorio,fin], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
-function libroExcel() {
-  const cols = columnasExportacion();
+function libroExcel(hojas) {
   const ns = 'http://schemas.openxmlformats.org';
   const hoja = ns + '/spreadsheetml/2006/main', rel = ns + '/officeDocument/2006/relationships';
   const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
@@ -3634,42 +4284,50 @@ function libroExcel() {
     `<Relationship Id="rId${i+1}" Type="${rel}/${tipo}" Target="${ruta}"/>`).join('')}</Relationships>`;
   const texto = v => esc(String(v ?? '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'')
     .replace(/_x[\da-f]{4}_/gi, s => '_x005F' + s).slice(0,32767));
-  const totales = {};
-  function fila(f,n,final = false) {
-    const encabezado = n === 1;
-    const celdas = cols.map(([k,titulo],i) => {
-      let v = encabezado ? titulo : final ? (i === 0 ? 'Totales' : totales[k]) : valorCampo(f,k);
-      const tiempo = ['horas','extra','horas_extra'].includes(k) || (nomina && k.startsWith('minutos_'));
-      const reloj = ['entrada','salida','salida_comida','regreso_comida'].includes(k);
-      if (!encabezado && !final) {
-        if ((tiempo || reloj) && v) {
-          const [h,m,s=0] = v.split(':').map(Number);
-          v = (h*3600 + m*60 + s) / 86400;
+  function crearHoja({cols,datos,reporte}) {
+    const totales = {};
+    function fila(f,n,final = false) {
+      const encabezado = n === 1;
+      const celdas = cols.map(([k,titulo],i) => {
+        let v = encabezado ? titulo : final ? (i === 0 ? 'Totales' : totales[k]) : reporte ? valorCampo(f,k) : f[k];
+        const tiempo = ['horas','extra','horas_extra'].includes(k) || (nomina && k.startsWith('minutos_'));
+        const reloj = ['entrada','salida','salida_comida','regreso_comida'].includes(k);
+        if (!encabezado && !final) {
+          if ((tiempo || reloj) && v) {
+            const [h,m,s=0] = v.split(':').map(Number);
+            v = (h*3600 + m*60 + s) / 86400;
+          }
+          if (reporte && (nomina || resumen) && typeof v === 'number') totales[k] = (totales[k] || 0) + v;
         }
-        if ((nomina || resumen) && typeof v === 'number') totales[k] = (totales[k] || 0) + v;
-      }
-      const estilo = encabezado ? 1 : k==='pago_extra' ? (final ? 6 : 5) : final ? (tiempo ? 4 : 1) : tiempo ? 2 : reloj ? 3 : 0;
-      const celda = `<c r="${String.fromCharCode(65+i)}${n}" s="${estilo}"`;
-      return typeof v === 'number' ? `${celda}><v>${v}</v></c>` :
-        `${celda} t="inlineStr"><is><t xml:space="preserve">${texto(v)}</t></is></c>`;
-    }).join('');
-    return `<row r="${n}" ht="${encabezado || final ? 24 : 18}" customHeight="1">${celdas}</row>`;
+        const estilo = encabezado ? 1 : k==='pago_extra' ? (final ? 6 : 5) : final ? (tiempo ? 4 : 1) : tiempo ? 2 : reloj ? 3 : 0;
+        const celda = `<c r="${String.fromCharCode(65+i)}${n}" s="${estilo}"`;
+        return typeof v === 'number' ? `${celda}><v>${v}</v></c>` :
+          `${celda} t="inlineStr"><is><t xml:space="preserve">${texto(v)}</t></is></c>`;
+      }).join('');
+      return `<row r="${n}" ht="${encabezado || final ? 24 : 18}" customHeight="1">${celdas}</row>`;
+    }
+    const filasXML = [fila(null,1), ...datos.map((f,i) => fila(f,i+2))];
+    if (reporte && nomina) totales.pago_extra = valorCampo(sumaPagos(),'pago_extra');
+    if (reporte && (nomina || resumen)) filasXML.push(fila(null,datos.length+2,true));
+    return `<worksheet xmlns="${hoja}">
+      <sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>
+        <selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>
+      <cols>${cols.map(([,,ancho],i) => `<col min="${i+1}" max="${i+1}" width="${ancho}" customWidth="1"/>`).join('')}</cols>
+      <sheetData>${filasXML.join('')}</sheetData></worksheet>`;
   }
-  const filasXML = [fila(null,1), ...visibles.map((f,i) => fila(f,i+2))];
-  if (nomina) totales.pago_extra = valorCampo(sumaPagos(),'pago_extra');
-  if (nomina || resumen) filasXML.push(fila(null,visibles.length+2,true));
+  const rutas = hojas.map((_,i)=>`worksheets/sheet${i+1}.xml`);
   const estilos = [[0,0,0],[1,2,0],[0,0,164],[0,0,165],[1,2,164],[0,0,166],[1,2,166]];
   return zipExcel({
     '[Content_Types].xml':`<Types xmlns="${ns}/package/2006/content-types">
       <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
       <Default Extension="xml" ContentType="application/xml"/>
       <Override PartName="/xl/workbook.xml" ContentType="${mime}sheet.main+xml"/>
-      <Override PartName="/xl/worksheets/sheet1.xml" ContentType="${mime}worksheet+xml"/>
+      ${rutas.map(ruta=>`<Override PartName="/xl/${ruta}" ContentType="${mime}worksheet+xml"/>`).join('')}
       <Override PartName="/xl/styles.xml" ContentType="${mime}styles+xml"/></Types>`,
     '_rels/.rels':relaciones([['officeDocument','xl/workbook.xml']]),
     'xl/workbook.xml':`<workbook xmlns="${hoja}" xmlns:r="${rel}"><sheets>
-      <sheet name="${nomina ? 'Nómina' : resumen ? 'Resumen' : 'Detalle'}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
-    'xl/_rels/workbook.xml.rels':relaciones([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),
+      ${hojas.map(({nombre},i)=>`<sheet name="${esc(nombre)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels':relaciones([...rutas.map(ruta=>['worksheet',ruta]),['styles','styles.xml']]),
     'xl/styles.xml':`<styleSheet xmlns="${hoja}">
       <numFmts count="3"><numFmt numFmtId="164" formatCode="[h]:mm"/><numFmt numFmtId="165" formatCode="hh:mm"/><numFmt numFmtId="166" formatCode="&quot;$&quot;#,##0.00"/></numFmts>
       <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
@@ -3680,14 +4338,18 @@ function libroExcel() {
       <cellXfs count="7">${estilos.map(([font,fill,fmt]) =>
         `<xf numFmtId="${fmt}" fontId="${font}" fillId="${fill}" borderId="0" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/>`).join('')}</cellXfs>
       <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
-    'xl/worksheets/sheet1.xml':`<worksheet xmlns="${hoja}">
-      <sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>
-        <selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>
-      <cols>${cols.map(([,,ancho],i) => `<col min="${i+1}" max="${i+1}" width="${ancho}" customWidth="1"/>`).join('')}</cols>
-      <sheetData>${filasXML.join('')}</sheetData></worksheet>`
+    ...Object.fromEntries(hojas.map((h,i)=>['xl/'+rutas[i],crearHoja(h)]))
   });
 }
-$('excel').onclick = () => descargar(libroExcel(), `${nomina?'nomina':'reporte'}_${$('desde').value}_${$('hasta').value}.xlsx`);
+const hojaAreas = datos => ({nombre:'Áreas',cols:columnasArea,datos});
+$('excelHistorial').onclick = () => descargar(libroExcel([
+  {nombre:'Historial',cols:columnasHistorial,datos:historialVisible}
+]),`historial_${hoyPC()}.xlsx`);
+$('excelStats').onclick = () => descargar(libroExcel([hojaAreas(areasStats)]),`areas_${$('desde').value}_${$('hasta').value}.xlsx`);
+$('excel').onclick = () => descargar(libroExcel([
+  {nombre:nomina ? 'Nómina' : resumen ? 'Resumen' : 'Detalle',cols:columnasExportacion(),datos:visibles,reporte:true},
+  hojaAreas(areasDetalle)
+]), `${nomina?'nomina':'reporte'}_${$('desde').value}_${$('hasta').value}.xlsx`);
 
 const fechaActual = document.querySelector('#hoy time');
 const esHoy = () => $('desde').value === fechaActual.dateTime && $('hasta').value === fechaActual.dateTime;

@@ -28,6 +28,16 @@ struct Config {
     /// Aviso de Windows si alguien no ha checado N minutos después de su entrada (0 = apagado).
     #[serde(default = "quince")]
     alerta_minutos: u64,
+    /// Checadas que caben en el reloj (el CLK-960 no lo informa; 50 mil como el CLK-915 de Steren). Avisa al 80 %.
+    #[serde(default = "cincuenta_mil")]
+    capacidad_reloj: u64,
+    /// Abrir el programa desde otros equipos de la red (celular). Requiere contraseña; cambia al reiniciar.
+    #[serde(default)]
+    acceso_red: bool,
+}
+
+fn cincuenta_mil() -> u64 {
+    50_000
 }
 
 fn quince() -> u64 {
@@ -39,7 +49,7 @@ fn si() -> bool {
 
 impl Default for Config {
     fn default() -> Self {
-        Config { ip: "192.168.68.101".into(), puerto: 4370, password: 0, auto_minutos: 15, iniciar_con_windows: true, alerta_minutos: 15 }
+        Config { ip: "192.168.68.101".into(), puerto: 4370, password: 0, auto_minutos: 15, iniciar_con_windows: true, alerta_minutos: 15, capacidad_reloj: 50_000, acceso_red: false }
     }
 }
 
@@ -59,6 +69,8 @@ struct Estado {
     pantalla_visible: u64,
     #[serde(skip)]
     seq: u64,
+    /// Checadas guardadas en el reloj en la última descarga (para el aviso de memoria llena).
+    checadas_en_reloj: usize,
     /// Contraseñas incorrectas seguidas (frena la fuerza bruta).
     #[serde(skip)]
     fallos: u32,
@@ -103,9 +115,100 @@ fn clave_ok(guardada: &str, dada: &str) -> bool {
 /// Solo la propia pantalla del programa: bloquea páginas web ajenas (CSRF) y el DNS rebinding.
 /// `Host` debe ser este equipo, `Origin` (si viene) también, y el encabezado propio `X-Clave` debe venir:
 /// un encabezado propio obliga al navegador a preguntar antes (preflight), y aquí no se le responde.
-fn peticion_local(host: Option<&str>, origen: Option<&str>, con_x_clave: bool, puerto: u16) -> bool {
-    let local = |h: &str| h == format!("127.0.0.1:{puerto}") || h == format!("localhost:{puerto}");
-    con_x_clave && host.is_some_and(local) && origen.is_none_or(|o| o.strip_prefix("http://").is_some_and(local))
+/// Con `red` (acceso desde el celular) también se acepta una IP privada como `Host`, pero nunca un nombre
+/// de dominio: el DNS rebinding necesita un dominio, así que solo IPs (y "localhost") lo bloquean.
+fn peticion_local(host: Option<&str>, origen: Option<&str>, con_x_clave: bool, puerto: u16, red: bool) -> bool {
+    let valido = |h: &str| {
+        h.rsplit_once(':').is_some_and(|(nombre, p)| {
+            p == puerto.to_string()
+                && (nombre == "localhost" || nombre.parse::<std::net::Ipv4Addr>().is_ok_and(|ip| ip.is_loopback() || red && ip.is_private()))
+        })
+    };
+    con_x_clave && host.is_some_and(valido) && origen.is_none_or(|o| host.is_some_and(|h| o.strip_prefix("http://") == Some(h)))
+}
+
+/// IP de esta PC en la red del reloj (para mostrar la dirección que se abre desde el celular).
+fn ip_local(ip_reloj: &str) -> Option<std::net::IpAddr> {
+    let s = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
+    s.connect((ip_reloj.trim(), 4370)).ok()?; // UDP: no manda nada, solo elige la interfaz
+    s.local_addr().ok().map(|a| a.ip())
+}
+
+/// Vuelve a abrir el programa (oculto) en 2 s y termina este. Para actualizar o cambiar el acceso de red.
+fn reiniciar() {
+    if let Ok(exe) = std::env::current_exe() {
+        let _ = comando("powershell")
+            .args(["-NoProfile", "-NonInteractive", "-Command", "Start-Sleep 2; Start-Process -FilePath $env:RC_EXE -ArgumentList '--oculto' -WorkingDirectory $env:RC_DIR"])
+            .env("RC_EXE", &exe)
+            .env("RC_DIR", carpeta())
+            .spawn();
+    }
+    std::thread::spawn(|| {
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        std::process::exit(0);
+    });
+}
+
+const REPO: &str = "riantorres1975/reloj-checador";
+
+fn version(v: &str) -> (u32, u32, u32) {
+    let mut n = v.trim_start_matches('v').split('.').map(|x| x.parse().unwrap_or(0));
+    (n.next().unwrap_or(0), n.next().unwrap_or(0), n.next().unwrap_or(0))
+}
+
+/// Última versión publicada en GitHub (con PowerShell: sin agregar un cliente HTTPS al programa).
+fn ultima_version() -> Result<Value, String> {
+    let script = format!(
+        "[Console]::OutputEncoding=[Text.Encoding]::UTF8; [Net.ServicePointManager]::SecurityProtocol='Tls12';
+        $r=Invoke-RestMethod -UseBasicParsing -TimeoutSec 20 -Headers @{{'User-Agent'='RelojChecador'}} 'https://api.github.com/repos/{REPO}/releases/latest';
+        [pscustomobject]@{{tag=$r.tag_name; notas=$r.body; url=$r.html_url; exe=($r.assets|?{{$_.name -eq 'RelojChecador.exe'}}).browser_download_url}}|ConvertTo-Json -Compress"
+    );
+    let out = comando("powershell").args(["-NoProfile", "-NonInteractive", "-Command", &script]).output().map_err(|e| e.to_string())?;
+    let r: Value = serde_json::from_slice(&out.stdout).map_err(|_| "No se pudo consultar GitHub (¿hay internet?)".to_string())?;
+    let nueva = r["tag"].as_str().unwrap_or("").trim_start_matches('v').to_string();
+    let actual = env!("CARGO_PKG_VERSION");
+    Ok(json!({ "actual": actual, "nueva": nueva, "hay_nueva": version(&nueva) > version(actual),
+               "notas": r["notas"], "url": r["url"], "exe": r["exe"] }))
+}
+
+/// Descarga la versión nueva de GitHub, reemplaza el .exe (Windows deja renombrar el que está corriendo) y reinicia.
+// ponytail: si la versión nueva no arrancara, queda RelojChecador.viejo.exe hasta el siguiente arranque bueno; sin vuelta atrás automática.
+fn actualizar(compartido: &Compartido) -> Result<Value, String> {
+    let v = ultima_version()?;
+    if v["hay_nueva"] != json!(true) {
+        return Err("Ya tienes la versión más reciente".into());
+    }
+    let url = v["exe"].as_str().unwrap_or("");
+    if !url.starts_with(&format!("https://github.com/{REPO}/releases/download/")) {
+        return Err("La versión nueva no trae el programa para descargar".into());
+    }
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let (nuevo, viejo) = (exe.with_extension("nuevo.exe"), exe.with_extension("viejo.exe"));
+    let ok = comando("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command",
+            "[Net.ServicePointManager]::SecurityProtocol='Tls12'; Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 -Uri $env:RC_URL -OutFile $env:RC_DESTINO"])
+        .env("RC_URL", url)
+        .env("RC_DESTINO", &nuevo)
+        .status()
+        .is_ok_and(|s| s.success());
+    let bytes = std::fs::read(&nuevo).unwrap_or_default();
+    if !ok || bytes.len() < 100_000 || !bytes.starts_with(b"MZ") {
+        let _ = std::fs::remove_file(&nuevo);
+        return Err("No se pudo descargar la versión nueva".into());
+    }
+    let _ = std::fs::remove_file(&viejo);
+    std::fs::rename(&exe, &viejo).map_err(|e| format!("No se pudo reemplazar el programa: {e}"))?;
+    if let Err(e) = std::fs::rename(&nuevo, &exe) {
+        let _ = std::fs::rename(&viejo, &exe);
+        return Err(format!("No se pudo reemplazar el programa: {e}"));
+    }
+    {
+        let mut db = bloquear(compartido);
+        registrar(&mut db, "Programa", format!("Actualizado de la versión {} a la {}", v["actual"].as_str().unwrap_or(""), v["nueva"].as_str().unwrap_or("")));
+        let _ = guardar(&db);
+    }
+    reiniciar();
+    Ok(json!({ "ok": true, "version": v["nueva"] }))
 }
 
 fn ahora_unix() -> u64 {
@@ -172,6 +275,9 @@ struct Empleado {
     /// Área o puesto (ej. "Cocina", "Ventas"); libre, vacío = sin área.
     #[serde(default)]
     area: String,
+    /// Fecha de baja "YYYY-MM-DD" (último día trabajado); vacía = activo. Se conserva su historial.
+    #[serde(default)]
+    baja: String,
 }
 
 const TIPOS_AUSENCIA: [&str; 3] = ["Vacaciones", "Permiso", "Incapacidad"];
@@ -236,8 +342,93 @@ struct Db {
     // ponytail: plain text in the local data file; it keeps out curious users, not someone with access to the PC's files.
     #[serde(default)]
     clave: String,
+    /// Historial de cambios hechos a mano (checadas, empleados, horarios, configuración...), del más viejo al más nuevo.
+    #[serde(default)]
+    historial: Vec<Cambio>,
     #[serde(skip)]
     estado: Estado,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+struct Cambio {
+    /// "YYYY-MM-DD HH:MM:SS" hora local de la PC.
+    fecha: String,
+    /// Checadas, Empleados, Horarios, Festivos, Configuración, Contraseña, Reloj, Programa.
+    tipo: String,
+    detalle: String,
+}
+
+/// Se conservan los últimos HISTORIAL cambios.
+const HISTORIAL: usize = 5000;
+
+fn registrar(db: &mut Db, tipo: &str, detalle: String) {
+    let fecha = ahora_local().map(|t| t.format(FMT).to_string()).unwrap_or_default();
+    db.historial.push(Cambio { fecha, tipo: tipo.into(), detalle });
+    let sobran = db.historial.len().saturating_sub(HISTORIAL);
+    db.historial.drain(..sobran);
+}
+
+/// Qué campos cambiaron entre dos versiones de lo mismo (empleado, horario, configuración).
+fn campos_cambiados(antes: &impl Serialize, despues: &impl Serialize) -> Vec<String> {
+    let (a, b) = (serde_json::to_value(antes).unwrap_or_default(), serde_json::to_value(despues).unwrap_or_default());
+    let nombre = |k: &str| match k {
+        "area" => "área", "vacaciones" => "ausencias", "ingreso" => "fecha de ingreso", "sueldo_hora" => "sueldo por hora",
+        "comida_salida" => "salida a comer", "comida_entrada" => "regreso de comida", "dias" => "días",
+        "auto_minutos" => "descarga automática", "alerta_minutos" => "aviso de no llegada", "iniciar_con_windows" => "iniciar con Windows",
+        "password" => "contraseña de comunicación", "capacidad_reloj" => "capacidad del reloj", "acceso_red" => "acceso desde la red",
+        otro => otro,
+    }.to_string();
+    a.as_object().map_or(vec![], |o| o.iter().filter(|(k, v)| b.get(k.as_str()) != Some(*v)).map(|(k, _)| nombre(k)).collect())
+}
+
+/// Resume en el historial lo que cambió al guardar (empleados, horarios, festivos, configuración).
+fn registrar_guardado(db: &mut Db, antes: (&Config, &[Horario], &[Empleado], &[Festivo])) {
+    let mut cambios: Vec<(&str, String)> = vec![];
+    let quien = |e: &Empleado| format!("{} (ID {})", e.nombre, e.id);
+    for e in &db.empleados {
+        match antes.2.iter().find(|x| x.id == e.id) {
+            None => cambios.push(("Empleados", format!("Empleado agregado: {}", quien(e)))),
+            Some(x) => {
+                if x.baja != e.baja {
+                    cambios.push(("Empleados", if e.baja.is_empty() { format!("Reactivado: {}", quien(e)) } else { format!("Baja: {} desde {}", quien(e), e.baja) }));
+                }
+                let c: Vec<String> = campos_cambiados(x, e).into_iter().filter(|c| c != "baja").collect();
+                if !c.is_empty() {
+                    cambios.push(("Empleados", format!("{}: cambió {}", quien(e), c.join(", "))));
+                }
+            }
+        }
+    }
+    for x in antes.2.iter().filter(|x| !db.empleados.iter().any(|e| e.id == x.id)) {
+        cambios.push(("Empleados", format!("Empleado eliminado: {}", quien(x))));
+    }
+    for h in &db.horarios {
+        match antes.1.iter().find(|x| x.id == h.id) {
+            None => cambios.push(("Horarios", format!("Horario agregado: {}", h.nombre))),
+            Some(x) => {
+                let c = campos_cambiados(x, h);
+                if !c.is_empty() {
+                    cambios.push(("Horarios", format!("Horario {}: cambió {}", h.nombre, c.join(", "))));
+                }
+            }
+        }
+    }
+    for x in antes.1.iter().filter(|x| !db.horarios.iter().any(|h| h.id == x.id)) {
+        cambios.push(("Horarios", format!("Horario eliminado: {}", x.nombre)));
+    }
+    for f in db.festivos.iter().filter(|f| !antes.3.iter().any(|x| x.fecha == f.fecha && x.nombre == f.nombre)) {
+        cambios.push(("Festivos", format!("Festivo agregado: {} {}", f.fecha, f.nombre)));
+    }
+    for x in antes.3.iter().filter(|x| !db.festivos.iter().any(|f| f.fecha == x.fecha && f.nombre == x.nombre)) {
+        cambios.push(("Festivos", format!("Festivo quitado: {} {}", x.fecha, x.nombre)));
+    }
+    let c = campos_cambiados(antes.0, &db.config);
+    if !c.is_empty() {
+        cambios.push(("Configuración", format!("Cambió {}", c.join(", "))));
+    }
+    for (tipo, detalle) in cambios {
+        registrar(db, tipo, detalle);
+    }
 }
 
 fn carpeta() -> PathBuf {
@@ -487,6 +678,10 @@ fn checadas_del_dia(db: &Db, id: &str, d: NaiveDate) -> Vec<(NaiveDateTime, bool
 }
 
 fn dia(db: &Db, e: &Empleado, d: NaiveDate, hoy: NaiveDate) -> Option<Fila> {
+    // Dado de baja: sin filas después de su último día (las de antes se conservan).
+    if NaiveDate::parse_from_str(&e.baja, "%Y-%m-%d").is_ok_and(|b| d > b) {
+        return None;
+    }
     let p = checadas_del_dia(db, &e.id, d);
     let tiempos: Vec<NaiveDateTime> = p.iter().map(|x| x.0).collect();
     let fecha = d.to_string();
@@ -635,6 +830,7 @@ fn sincronizar(db: &Compartido) -> Result<Value, String> {
     });
     let mut db = bloquear(db);
     let (usuarios, registros) = leido.inspect_err(|e| db.estado.ultimo_error = e.clone())?;
+    db.estado.checadas_en_reloj = registros.len();
     let r = combinar(&mut db, usuarios, registros);
     if r.is_ok() {
         (db.estado.ultima_sync, db.estado.ultimo_error) = (ahora_unix(), String::new());
@@ -647,7 +843,8 @@ fn combinar(db: &mut Db, usuarios: Vec<zk::User>, registros: Vec<(String, NaiveD
     for u in usuarios {
         if !db.empleados.iter().any(|e| e.id == u.user_id) {
             let nombre = if u.name.is_empty() { format!("Empleado {}", u.user_id) } else { u.name };
-            db.empleados.push(Empleado { id: u.user_id, nombre, horarios: vec![], horario: None, vacaciones: vec![], ingreso: String::new(), sueldo_hora: 0.0, area: String::new() });
+            registrar(db, "Empleados", format!("Empleado nuevo desde el reloj: {nombre} (ID {})", u.user_id));
+            db.empleados.push(Empleado { id: u.user_id, nombre, horarios: vec![], horario: None, vacaciones: vec![], ingreso: String::new(), sueldo_hora: 0.0, area: String::new(), baja: String::new() });
             nuevos_emp += 1;
         }
     }
@@ -681,6 +878,8 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
             let usuarios: Vec<Value> = zk.users()?.into_iter().map(|u| json!({ "id": u.user_id, "nombre": u.name })).collect();
             return Ok(json!({ "ms": ms, "hora": hora.format(FMT).to_string(), "usuarios": usuarios }));
         }
+        (Method::Get, "/api/actualizacion") => return ultima_version(),
+        (Method::Post, "/api/actualizar") => return actualizar(compartido),
         (Method::Post, "/api/abrir_carpeta") => {
             std::process::Command::new("explorer").arg(carpeta()).spawn().map_err(|e| e.to_string())?;
             return Ok(json!({ "ok": true }));
@@ -692,6 +891,9 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
             let i: In = serde_json::from_str(cuerpo).map_err(|e| format!("Datos inválidos: {e}"))?;
             let t = NaiveDateTime::parse_from_str(&i.hora, FMT).map_err(|_| "Hora inválida")?;
             conectar(compartido)?.set_time(t)?;
+            let mut db = bloquear(compartido);
+            registrar(&mut db, "Reloj", format!("Hora del reloj ajustada a {}", i.hora));
+            let _ = guardar(&db);
             return Ok(json!({ "ok": true }));
         }
         (Method::Post, "/api/cerrar") => {
@@ -712,8 +914,10 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
             "ultimo_evento": db.estado.seq, "estado": db.estado,
             "ahora": ahora_local().map(|t| t.format(FMT).to_string()), "version": env!("CARGO_PKG_VERSION"),
             "carpeta": carpeta().display().to_string(),
+            "url_red": if db.config.acceso_red { ip_local(&db.config.ip).map(|ip| format!("http://{ip}:{PUERTO_WEB}")) } else { None },
             "respaldos": respaldos().iter().filter_map(|r| r.file_name()?.to_str().map(String::from)).collect::<Vec<_>>()
         })),
+        (Method::Get, "/api/historial") => Ok(json!(db.historial.iter().rev().collect::<Vec<_>>())),
         (Method::Get, "/api/vacaciones") => {
             let hoy = query(url, "hoy").and_then(|s| NaiveDate::parse_from_str(&s, "%Y-%m-%d").ok()).ok_or("Fecha inválida")?;
             Ok(json!(db.empleados.iter().filter_map(|e| saldo_vacaciones(&db, e, hoy)).collect::<Vec<_>>()))
@@ -740,9 +944,11 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
             struct In { empleado: String, hora: String, #[serde(default)] nota: String, #[serde(default)] quitar: bool }
             let i: In = serde_json::from_str(cuerpo).map_err(|e| format!("Datos inválidos: {e}"))?;
             let t = NaiveDateTime::parse_from_str(&i.hora, FMT).map_err(|_| "Hora inválida (YYYY-MM-DD HH:MM:SS)")?.format(FMT).to_string();
-            if !db.empleados.iter().any(|e| e.id == i.empleado) {
+            let Some(quien) = db.empleados.iter().find(|e| e.id == i.empleado).map(|e| format!("{} (ID {})", e.nombre, e.id)) else {
                 return Err("Empleado no encontrado".into());
-            }
+            };
+            let nota = if i.nota.trim().is_empty() { String::new() } else { format!(" · nota: {}", i.nota.trim()) };
+            let detalle = format!("{} {quien} {t}{nota}", if i.quitar { "Checada quitada:" } else { "Checada agregada a mano:" });
             if i.quitar {
                 let manual = db.manuales.iter().find(|m| m.0 == i.empleado && m.1 == t).cloned();
                 match manual {
@@ -760,6 +966,7 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
                     db.manuales.insert((i.empleado, t, i.nota.trim().to_string()));
                 }
             }
+            registrar(&mut db, "Checadas", detalle);
             guardar(&db)?;
             Ok(json!({ "ok": true }))
         }
@@ -771,7 +978,16 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
             if !clave_ok(&db.clave, &i.actual) {
                 return Err("La contraseña actual no es correcta".into());
             }
+            if i.nueva.is_empty() && db.config.acceso_red {
+                return Err("Primero desactiva el acceso desde la red (celular): sin contraseña cualquiera en la red entraría".into());
+            }
+            let accion = match (db.clave.is_empty(), i.nueva.is_empty()) {
+                (true, _) => "Contraseña puesta",
+                (false, true) => "Contraseña quitada",
+                _ => "Contraseña cambiada",
+            };
             db.clave = nueva_clave(&i.nueva);
+            registrar(&mut db, "Contraseña", accion.into());
             guardar(&db)?;
             Ok(json!({ "ok": true }))
         }
@@ -805,6 +1021,9 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
                 if !(e.sueldo_hora >= 0.0) {
                     return Err(format!("Sueldo por hora inválido de '{}'", e.nombre));
                 }
+                if !e.baja.is_empty() && NaiveDate::parse_from_str(&e.baja, "%Y-%m-%d").is_err() {
+                    return Err(format!("Fecha de baja inválida de '{}'", e.nombre));
+                }
             }
             for f in &i.festivos {
                 if NaiveDate::parse_from_str(&f.fecha, "%Y-%m-%d").is_err() || f.nombre.trim().is_empty() {
@@ -819,13 +1038,26 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
             if i.config.auto_minutos > 1440 || i.config.alerta_minutos > 1440 {
                 return Err("Los minutos deben ser de 0 a 1440".into());
             }
+            if !(100..=1_000_000).contains(&i.config.capacidad_reloj) {
+                return Err("La capacidad del reloj debe ser de 100 a 1,000,000 checadas".into());
+            }
+            if i.config.acceso_red && db.clave.is_empty() {
+                return Err("Para abrir el programa desde el celular primero pon una contraseña".into());
+            }
             let cambio_inicio = db.config.iniciar_con_windows != i.config.iniciar_con_windows;
+            let cambio_red = db.config.acceso_red != i.config.acceso_red;
+            let antes = (db.config.clone(), std::mem::take(&mut db.horarios), std::mem::take(&mut db.empleados), std::mem::take(&mut db.festivos));
             (db.config, db.horarios, db.empleados, db.festivos) = (i.config, i.horarios, i.empleados, i.festivos);
+            registrar_guardado(&mut db, (&antes.0, &antes.1, &antes.2, &antes.3));
             guardar(&db)?;
             if cambio_inicio {
                 iniciar_con_sistema(db.config.iniciar_con_windows);
             }
-            Ok(json!({ "ok": true }))
+            // El servidor escucha en la red o solo en esta PC desde que arranca: se reinicia solo.
+            if cambio_red {
+                reiniciar();
+            }
+            Ok(json!({ "ok": true, "reinicia": cambio_red }))
         }
         (Method::Get, "/api/reporte") => {
             let fecha = |k| query(url, k).and_then(|s| NaiveDate::parse_from_str(&s, "%Y-%m-%d").ok()).ok_or("Fechas inválidas");
@@ -1020,7 +1252,7 @@ fn tiempo_real(db: Compartido) {
 }
 
 /// Responde una petición /api/... Las que hablan con el reloj van en otro hilo para no congelar la pantalla.
-fn atender_api(db: &Compartido, mut req: tiny_http::Request, puerto: u16) {
+fn atender_api(db: &Compartido, mut req: tiny_http::Request, puerto: u16, red: bool) {
     let cab = |n: &'static str| req.headers().iter().find(|h| h.field.equiv(n)).map(|h| h.value.as_str().to_string());
     let (host, origen, clave) = (cab("Host"), cab("Origin"), cab("X-Clave"));
     let respuesta = |codigo: u16, v: Value| {
@@ -1028,7 +1260,7 @@ fn atender_api(db: &Compartido, mut req: tiny_http::Request, puerto: u16) {
             .with_status_code(codigo)
             .with_header(Header::from_bytes("Content-Type", "application/json; charset=utf-8").unwrap())
     };
-    if !peticion_local(host.as_deref(), origen.as_deref(), clave.is_some(), puerto) {
+    if !peticion_local(host.as_deref(), origen.as_deref(), clave.is_some(), puerto, red) {
         let _ = req.respond(respuesta(403, json!({ "error": "Solo desde la pantalla del programa" })));
         return;
     }
@@ -1037,7 +1269,7 @@ fn atender_api(db: &Compartido, mut req: tiny_http::Request, puerto: u16) {
         return;
     }
     let url = req.url().to_string();
-    let lenta = matches!(url.split('?').next(), Some("/api/sincronizar" | "/api/hora_reloj" | "/api/info_reloj" | "/api/ajustar_hora"));
+    let lenta = matches!(url.split('?').next(), Some("/api/sincronizar" | "/api/hora_reloj" | "/api/info_reloj" | "/api/ajustar_hora" | "/api/actualizacion" | "/api/actualizar"));
     let db = db.clone();
     let atender = move || {
         let mut cuerpo = String::new();
@@ -1083,15 +1315,20 @@ fn main() {
     let puerto = std::env::var("RC_PUERTO").ok().and_then(|p| p.parse().ok()).unwrap_or(PUERTO_WEB);
     let url = format!("http://localhost:{puerto}");
     let oculto = std::env::args().any(|a| a == "--oculto");
-    // ponytail: localhost only, no login. Bind 0.0.0.0 + add auth if other PCs need access.
-    let Ok(server) = Server::http(("127.0.0.1", puerto)) else {
+    let mut db = cargar();
+    // Solo esta PC, salvo "acceso desde la red" (celular), que exige contraseña.
+    let red = db.config.acceso_red && !db.clave.is_empty();
+    let Ok(server) = Server::http((if red { "0.0.0.0" } else { "127.0.0.1" }, puerto)) else {
         // Ya está abierto (o el puerto está ocupado): solo se abre la pantalla.
         if !oculto {
             abrir_ventana(&url);
         }
         return;
     };
-    let mut db = cargar();
+    // Quedó de una actualización.
+    if let Ok(exe) = std::env::current_exe() {
+        let _ = std::fs::remove_file(exe.with_extension("viejo.exe"));
+    }
     if !db.clave.is_empty() && !db.clave.starts_with("s2$") {
         db.clave = nueva_clave(&db.clave); // versiones viejas la guardaban en texto
         // Que el texto tampoco quede en checador.json ni en los respaldos.
@@ -1125,7 +1362,7 @@ fn main() {
             Response::from_string(include_str!("index.html"))
                 .with_header(Header::from_bytes("Content-Type", "text/html; charset=utf-8").unwrap())
         } else {
-            atender_api(&db, req, puerto);
+            atender_api(&db, req, puerto, red);
             continue;
         };
         let _ = req.respond(resp);
@@ -1137,16 +1374,50 @@ mod tests {
     use super::*;
 
     #[test]
+    fn baja_e_historial() {
+        let mut db: Db = serde_json::from_str(r#"{
+            "horarios":[{"id":1,"nombre":"Oficina","entrada":"09:00","salida":"18:00","comida_salida":"","comida_entrada":"","tolerancia":10,"dias":[1,2,3,4,5]}],
+            "empleados":[{"id":"1","nombre":"Ana","horarios":[1]},{"id":"2","nombre":"Beto","horarios":[1]}],
+            "checadas":[["2","2026-12-14 09:00:00"],["2","2026-12-14 18:00:00"]]}"#).unwrap();
+        let d = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
+        // Beto se va el lunes 14: conserva ese día, ya no aparece (ni como falta) después.
+        let antes = (db.config.clone(), db.horarios.clone(), db.empleados.clone(), db.festivos.clone());
+        db.empleados[1].baja = "2026-12-14".into();
+        db.empleados[0].area = "Cocina".into();
+        db.empleados.push(Empleado { id: "3".into(), nombre: "Caro".into(), horarios: vec![1], horario: None, vacaciones: vec![], ingreso: String::new(), sueldo_hora: 0.0, area: String::new(), baja: String::new() });
+        db.horarios[0].tolerancia = 15;
+        registrar_guardado(&mut db, (&antes.0, &antes.1, &antes.2, &antes.3));
+        let filas = reporte(&db, d("2026-12-14"), d("2026-12-16"), d("2026-12-17"));
+        assert_eq!(filas.iter().filter(|f| f.empleado == "2").map(|f| f.fecha.as_str()).collect::<Vec<_>>(), ["2026-12-14"]);
+        assert_eq!(filas.iter().filter(|f| f.empleado == "1").count(), 3);
+        let h: Vec<&str> = db.historial.iter().map(|c| c.detalle.as_str()).collect();
+        assert_eq!(h, ["Ana (ID 1): cambió área", "Baja: Beto (ID 2) desde 2026-12-14", "Empleado agregado: Caro (ID 3)", "Horario Oficina: cambió tolerancia"]);
+        // Sin cambios no se registra nada.
+        let n = db.historial.len();
+        let igual = (db.config.clone(), db.horarios.clone(), db.empleados.clone(), db.festivos.clone());
+        registrar_guardado(&mut db, (&igual.0, &igual.1, &igual.2, &igual.3));
+        assert_eq!(db.historial.len(), n);
+    }
+
+    #[test]
     fn seguridad_origen_y_clave() {
         let p = 8080;
         // La pantalla del programa: sí.
-        assert!(peticion_local(Some("localhost:8080"), None, true, p));
-        assert!(peticion_local(Some("127.0.0.1:8080"), Some("http://127.0.0.1:8080"), true, p));
+        assert!(peticion_local(Some("localhost:8080"), None, true, p, false));
+        assert!(peticion_local(Some("127.0.0.1:8080"), Some("http://127.0.0.1:8080"), true, p, false));
         // Página ajena (CSRF), sin encabezado propio, o DNS rebinding: no.
-        assert!(!peticion_local(Some("localhost:8080"), Some("http://evil.com"), true, p));
-        assert!(!peticion_local(Some("localhost:8080"), None, false, p));
-        assert!(!peticion_local(Some("evil.com:8080"), None, true, p));
-        assert!(!peticion_local(None, None, true, p));
+        assert!(!peticion_local(Some("localhost:8080"), Some("http://evil.com"), true, p, false));
+        assert!(!peticion_local(Some("localhost:8080"), None, false, p, false));
+        assert!(!peticion_local(Some("evil.com:8080"), None, true, p, false));
+        assert!(!peticion_local(None, None, true, p, false));
+        assert!(!peticion_local(Some("127.0.0.1:9999"), None, true, p, false));
+        // Celular en la red: solo con el acceso activado, solo IP privada (nunca dominio) y mismo origen.
+        assert!(!peticion_local(Some("192.168.68.20:8080"), None, true, p, false));
+        assert!(peticion_local(Some("192.168.68.20:8080"), Some("http://192.168.68.20:8080"), true, p, true));
+        assert!(!peticion_local(Some("rebind.evil.com:8080"), Some("http://rebind.evil.com:8080"), true, p, true));
+        assert!(!peticion_local(Some("8.8.8.8:8080"), None, true, p, true));
+        assert!(!peticion_local(Some("192.168.68.20:8080"), Some("http://evil.com"), true, p, true));
+        assert!(version("v1.10.0") > version("1.9.9") && version("1.7.1") == version("v1.7.1"));
         // Contraseña con hash: no se guarda el texto, y la de versiones viejas en texto aún entra.
         let h = nueva_clave("Fiesta2026");
         assert!(h.starts_with("s2$") && !h.contains("Fiesta2026"));
@@ -1189,7 +1460,7 @@ mod tests {
         // Vacaciones: en lugar de falta (también en días futuros); si checó, se calcula normal.
         assert_eq!(calcular_dia(d, &[], Some(&h), d, Some("Vacaciones")).unwrap().incidencias, "Vacaciones");
         assert_eq!(calcular_dia(d, &[t("08:00"), t("13:00"), t("14:00"), t("17:00")], Some(&h), hoy, Some("Vacaciones")).unwrap().incidencias, "");
-        let e = Empleado { id: "1".into(), nombre: String::new(), horarios: vec![], horario: None, vacaciones: vec![Vacacion { desde: "2026-12-14".into(), hasta: "2026-12-18".into(), tipo: "Incapacidad".into(), nota: String::new() }], ingreso: String::new(), sueldo_hora: 0.0, area: String::new() };
+        let e = Empleado { id: "1".into(), nombre: String::new(), horarios: vec![], horario: None, vacaciones: vec![Vacacion { desde: "2026-12-14".into(), hasta: "2026-12-18".into(), tipo: "Incapacidad".into(), nota: String::new() }], ingreso: String::new(), sueldo_hora: 0.0, area: String::new(), baja: String::new() };
         assert_eq!((e.ausencia(d), e.ausencia(d + Duration::days(4)), e.ausencia(d + Duration::days(5))), (Some("Incapacidad"), Some("Incapacidad"), None));
         // Vacaciones guardadas por la versión 1.2 (sin tipo) se leen como "Vacaciones".
         let v: Vacacion = serde_json::from_str(r#"{"desde":"2026-12-14","hasta":"2026-12-15"}"#).unwrap();
@@ -1258,7 +1529,7 @@ mod tests {
             id, nombre: String::new(), entrada: e.into(), salida: s.into(), comida_salida: cs.into(), comida_entrada: ce.into(), tolerancia: 10, dias,
         };
         let todos = [h(1, "09:00", "14:00", "16:00", "19:00", vec![1, 2, 3, 4, 5]), h(2, "09:00", "", "", "15:00", vec![6])];
-        let e = Empleado { id: "1".into(), nombre: "Jose".into(), horarios: vec![1, 2], horario: None, vacaciones: vec![], ingreso: String::new(), sueldo_hora: 0.0, area: String::new() };
+        let e = Empleado { id: "1".into(), nombre: "Jose".into(), horarios: vec![1, 2], horario: None, vacaciones: vec![], ingreso: String::new(), sueldo_hora: 0.0, area: String::new(), baja: String::new() };
         let d = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
         let at = |f: &str, s: &str| NaiveDateTime::parse_from_str(&format!("{f} {s}:00"), FMT).unwrap();
         // Viernes 18-dic: horario Lun-Vie, 4 checadas, 8 horas.

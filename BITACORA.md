@@ -277,3 +277,45 @@
   - Un programa ya instalado en la PC podría mantener una conexión abierta sin mandar nada (tiny_http no tiene tiempo de espera), aunque ese programa también podría cerrar este directamente.
   - El protocolo del reloj no autentica al equipo.
   - Los datos en disco no están cifrados; se recomienda contraseña de Windows y BitLocker.
+
+### Versión 1.8.0: bajas, tarjeta para firmar, historial, áreas, memoria del reloj, actualizaciones y celular (pedido: "aplica todas", sin los cálculos de nómina)
+- **Claude (backend, 11 pruebas pasan, prueba nueva `baja_e_historial`):**
+  - **Bajas:** `Empleado.baja` con fecha. No hay filas ni avisos después de esa fecha, y el historial anterior se conserva.
+  - **Historial de cambios** (`GET /api/historial`, últimos 5,000) registra:
+    - Checadas agregadas o quitadas a mano, con su nota.
+    - Empleados agregados, eliminados, editados (qué campos), dados de baja o reactivados.
+    - Horarios, festivos, configuración y contraseña.
+    - Ajuste de hora del reloj, empleados nuevos que llegan desde el reloj y actualizaciones del programa.
+  - **Memoria del reloj:** el CLK-960 no informa su capacidad (`CMD_GET_FREE_SIZES` responde 4 bytes en cero; verificado con el reloj real, solo lectura).
+    - Se cuenta cuántas checadas hay en el reloj al descargar (`estado.checadas_en_reloj`).
+    - La capacidad se puede editar (`config.capacidad_reloj`); por defecto 50,000, como la del CLK-915.
+  - **Actualizaciones:**
+    - `GET /api/actualizacion` consulta la última versión en GitHub con PowerShell, para no agregar un cliente HTTPS.
+    - `POST /api/actualizar` descarga solo desde las versiones publicadas de este repositorio y verifica que el archivo sea un ejecutable (`MZ`, más de 100 KB).
+    - Renombra el programa en uso a `.viejo.exe` y se reinicia solo. El `.viejo.exe` se borra en el siguiente arranque.
+  - **Acceso desde el celular** (`config.acceso_red`):
+    - Escucha en la red solo si hay contraseña; no se puede quitar la contraseña mientras esté activo.
+    - El `Host` debe ser `localhost` o una IP (privada si el acceso está activo), nunca un dominio; así el DNS rebinding sigue bloqueado.
+    - `Origin` debe ser igual a `Host`.
+    - Al cambiar esta opción, el programa se reinicia solo. `url_red` trae la dirección que se abre desde el celular.
+  - **Verificado en una copia aislada:**
+    - La consulta a GitHub responde: 1.7.1, sin versión nueva.
+    - La baja queda en el historial.
+    - El acceso desde la red se rechaza sin contraseña.
+- **Codex (terminado):**
+  - **Bajas:** dar de baja y reactivar, filtro Activos/Bajas/Todos, y aviso de "dado de baja pero sigue en el reloj".
+  - **Tarjeta de asistencia imprimible:** desde el Reporte, una tarjeta por empleado del filtro; también desde la ficha.
+  - **Pestaña Historial:** búsqueda, filtro por tipo y fechas, y exportación a CSV y Excel.
+  - **Asistencia por área** en Estadísticas y en el Resumen, con Excel por área.
+  - **Barra de memoria del reloj:** ámbar desde el 80 %, rojo desde el 95 %.
+  - **Actualizaciones:** buscar y aplicar, con un aviso diario discreto.
+  - **Acceso desde el celular:** interruptor, dirección y código QR generado en la página.
+- **Claude, revisión con 52 empleados inventados (copia aislada):**
+  - El QR se decodifica con OpenCV a la dirección exacta (`http://192.168.68.50:8080`).
+  - "Imprimir tarjetas" filtrado por Cocina genera un PDF de 8 páginas, una tarjeta por empleado, con logo, tabla, totales y firmas.
+  - El historial, las bajas (49 de 52 activos), las estadísticas por área y la barra de memoria al 85 % se ven bien, sin errores en la página.
+- **Instalado:**
+  - Datos respaldados en `respaldo_antes_v18_2026-12-18.json`.
+  - Se conservan los 5 empleados, las checadas y la contraseña (hash).
+  - Conexión al reloj establecida. El servidor sigue solo en 127.0.0.1, porque el acceso por red está apagado.
+- **Pendiente por decisión del usuario:** día festivo trabajado (pago triple), prima dominical y prima vacacional.
