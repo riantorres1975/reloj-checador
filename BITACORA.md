@@ -150,3 +150,14 @@
 - Comprobado tras reiniciar la computadora: el programa arranca solo con `--oculto` y se conecta en tiempo real.
 - **README y capturas actualizados** con datos inventados: pantalla "Hoy" con avisos, reporte, edición de checadas, resumen, empleados con ausencias, horarios con festivos y checador.
 
+### Versión 1.4.0: más moderno y fácil de ver de un vistazo (pedido por el usuario: "aplica todas")
+- **Claude (backend, 9 pruebas pasan):**
+  - Cada fila del reporte trae el horario esperado del día (`horario`), para la línea de tiempo y el estado en vivo.
+  - **Alerta "no ha llegado":** aviso de Windows, una vez al día por persona, si alguien no ha checado `alerta_minutos` (15 por defecto) después de su entrada. No avisa si tiene ausencia o es festivo. La hora local se lee con `GetLocalTime` de Windows; chrono sin `clock` no tiene zona horaria.
+  - **Vacaciones por ley** (LFT, reforma 2023: 12 días el primer año, +2 por año hasta el 5.º, luego +2 cada 5 años) según la fecha de ingreso; los días tomados son días laborales de "Vacaciones" en el año de servicio en curso. `GET /api/vacaciones`.
+  - **Nómina:** horas normales y extra por empleado; las primeras 9 horas extra de cada semana se pagan dobles y las demás triples (LFT art. 67-68). Pago con el sueldo por hora del empleado. `GET /api/nomina`.
+  - Empleado: `ingreso` y `sueldo_hora`. `/api/datos` trae `ahora` (hora local de la PC).
+  - Verificado en una copia de ejemplo: la hora local coincide con Windows; 3 años de antigüedad dan 16 días; 63 min extra a $85.50 dan $179.55.
+- **Codex:** estado en vivo por empleado, línea de tiempo del día, calendario del mes, estadísticas con comparación contra el periodo anterior, ficha del empleado con vacaciones por ley, modo oscuro (automático/claro/oscuro), modo pantalla para tele (`/?pantalla`) y vista de nómina con Excel y CSV.
+- **Claude, revisión con capturas de una copia de ejemplo (sin errores en la página):** con un rango que incluía días futuros, las estadísticas comparaban 2 días contra 16. Codex lo corrigió: ahora se usan solo los días transcurridos, contra el mismo número de días anteriores. El servidor ahora también entrega la página en `/?pantalla`.
+- README con 13 capturas nuevas (datos inventados). Instalado y conectado en tiempo real.

@@ -25,6 +25,9 @@ struct Config {
     auto_minutos: u64,
     #[serde(default = "si")]
     iniciar_con_windows: bool,
+    /// Aviso de Windows si alguien no ha checado N minutos después de su entrada (0 = apagado).
+    #[serde(default = "quince")]
+    alerta_minutos: u64,
 }
 
 fn quince() -> u64 {
@@ -36,7 +39,7 @@ fn si() -> bool {
 
 impl Default for Config {
     fn default() -> Self {
-        Config { ip: "192.168.68.101".into(), puerto: 4370, password: 0, auto_minutos: 15, iniciar_con_windows: true }
+        Config { ip: "192.168.68.101".into(), puerto: 4370, password: 0, auto_minutos: 15, iniciar_con_windows: true, alerta_minutos: 15 }
     }
 }
 
@@ -60,6 +63,26 @@ struct Estado {
 
 fn ahora_unix() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
+}
+
+/// Fecha y hora local de la computadora.
+#[cfg(windows)]
+fn ahora_local() -> Option<NaiveDateTime> {
+    #[repr(C)]
+    struct SystemTime16([u16; 8]); // año, mes, día de la semana, día, hora, min, seg, ms
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetLocalTime(t: *mut SystemTime16);
+    }
+    let mut t = SystemTime16([0; 8]);
+    unsafe { GetLocalTime(&mut t) };
+    let [a, m, _, d, h, mi, s, _] = t.0;
+    NaiveDate::from_ymd_opt(a as i32, m as u32, d as u32)?.and_hms_opt(h as u32, mi as u32, s as u32)
+}
+
+#[cfg(not(windows))]
+fn ahora_local() -> Option<NaiveDateTime> {
+    None
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -93,6 +116,12 @@ struct Empleado {
     /// Se llama `vacaciones` por compatibilidad con los datos de la versión 1.2.
     #[serde(default)]
     vacaciones: Vec<Vacacion>,
+    /// Fecha de ingreso "YYYY-MM-DD" (para los días de vacaciones por ley); vacía = no se calcula.
+    #[serde(default)]
+    ingreso: String,
+    /// Sueldo por hora (para el pago de horas extra en la nómina); 0 = no se calcula.
+    #[serde(default)]
+    sueldo_hora: f64,
 }
 
 const TIPOS_AUSENCIA: [&str; 3] = ["Vacaciones", "Permiso", "Incapacidad"];
@@ -250,6 +279,8 @@ struct Fila {
     incidencias: String,
     /// Checadas del día: ("HH:MM:SS", es manual).
     checadas: Vec<(String, bool)>,
+    /// Horario esperado del día (entrada, [salida a comer, regreso,] salida) "HH:MM"; vacío si no es laboral.
+    horario: Vec<String>,
 }
 
 /// Momentos del horario de un día: entrada, (salida a comer, regreso de comida,) salida.
@@ -303,6 +334,9 @@ fn calcular_dia(fecha: NaiveDate, p: &[NaiveDateTime], h: Option<&Horario>, hoy:
     }
     let laboral = h.map_or(false, |h| h.dias.contains(&fecha.weekday().number_from_monday()));
     let mut f = Fila { fecha: fecha.to_string(), ..Default::default() };
+    if laboral {
+        f.horario = momentos(fecha, h).unwrap_or_default().into_iter().map(hm).collect();
+    }
     let mut inc: Vec<String> = vec![];
 
     if c.is_empty() {
@@ -425,6 +459,80 @@ fn reporte(db: &Db, desde: NaiveDate, hasta: NaiveDate, hoy: NaiveDate) -> Vec<F
     filas
 }
 
+/// Días de vacaciones por año de servicio cumplido (Ley Federal del Trabajo, reforma 2023).
+fn dias_por_ley(anios: i32) -> i64 {
+    match anios {
+        ..=0 => 0,
+        1..=5 => 10 + 2 * anios as i64,
+        _ => 22 + 2 * ((anios as i64 - 6) / 5),
+    }
+}
+
+/// Saldo de vacaciones del año de servicio en curso: derecho por ley menos días laborales tomados.
+fn saldo_vacaciones(db: &Db, e: &Empleado, hoy: NaiveDate) -> Option<Value> {
+    let ingreso = NaiveDate::parse_from_str(&e.ingreso, "%Y-%m-%d").ok()?;
+    let mut anios = hoy.year() - ingreso.year();
+    let aniversario = |a: i32| ingreso.with_year(ingreso.year() + a).or_else(|| ingreso.with_day(28)?.with_year(ingreso.year() + a));
+    if aniversario(anios)? > hoy {
+        anios -= 1;
+    }
+    let (desde, hasta) = (aniversario(anios.max(0))?, aniversario(anios.max(0) + 1)? - Duration::days(1));
+    // Días tomados: días laborales del horario dentro de periodos de "Vacaciones" en este año de servicio.
+    let mut tomados = 0;
+    let mut d = desde;
+    while d <= hasta {
+        let laboral = e.horario_del_dia(&db.horarios, d).is_some_and(|h| h.dias.contains(&d.weekday().number_from_monday()));
+        if laboral && e.ausencia(d) == Some("Vacaciones") {
+            tomados += 1;
+        }
+        d += Duration::days(1);
+    }
+    let derecho = dias_por_ley(anios);
+    Some(json!({
+        "empleado": e.id, "nombre": e.nombre, "ingreso": e.ingreso, "anios": anios.max(0),
+        "periodo_desde": desde.to_string(), "periodo_hasta": hasta.to_string(),
+        "derecho": derecho, "tomados": tomados, "restantes": derecho - tomados,
+        "siguiente": dias_por_ley(anios.max(0) + 1), "siguiente_fecha": (hasta + Duration::days(1)).to_string(),
+    }))
+}
+
+/// Nómina del periodo: horas normales y extra por empleado. Extra (LFT art. 67-68): las primeras
+/// 9 horas extra de cada semana se pagan dobles y las que pasen, triples.
+fn nomina(db: &Db, desde: NaiveDate, hasta: NaiveDate, hoy: NaiveDate) -> Vec<Value> {
+    let mut v = vec![];
+    for e in &db.empleados {
+        let (mut dias, mut total, mut extra, mut dobles, mut triples) = (0, 0i64, 0i64, 0i64, 0i64);
+        let mut semana = (0, 0i64); // (semana ISO, extra acumulada en ella)
+        let mut d = desde;
+        while d <= hasta {
+            if let Some(f) = dia(db, e, d, hoy) {
+                let min = f.horas.split_once(':').and_then(|(h, m)| Some(h.parse::<i64>().ok()? * 60 + m.parse::<i64>().ok()?)).unwrap_or(0);
+                if min > 0 {
+                    dias += 1;
+                }
+                total += min;
+                extra += f.extra;
+                let s = d.iso_week().week();
+                if semana.0 != s {
+                    semana = (s, 0);
+                }
+                let doble = f.extra.min((9 * 60 - semana.1).max(0));
+                dobles += doble;
+                triples += f.extra - doble;
+                semana.1 += f.extra;
+            }
+            d += Duration::days(1);
+        }
+        let pago = e.sueldo_hora * (dobles as f64 * 2.0 + triples as f64 * 3.0) / 60.0;
+        v.push(json!({
+            "empleado": e.id, "nombre": e.nombre, "dias": dias, "minutos_normales": total - extra, "minutos_extra": extra,
+            "minutos_dobles": dobles, "minutos_triples": triples, "sueldo_hora": e.sueldo_hora,
+            "pago_extra": (pago * 100.0).round() / 100.0,
+        }));
+    }
+    v
+}
+
 /// Qué fue la checada según su lugar en el día (entrada, comida, salida).
 fn evento(db: &Db, id: &str, t: NaiveDateTime, nueva: bool) -> Value {
     let e = db.empleados.iter().find(|e| e.id == id);
@@ -485,7 +593,7 @@ fn combinar(db: &mut Db, usuarios: Vec<zk::User>, registros: Vec<(String, NaiveD
     for u in usuarios {
         if !db.empleados.iter().any(|e| e.id == u.user_id) {
             let nombre = if u.name.is_empty() { format!("Empleado {}", u.user_id) } else { u.name };
-            db.empleados.push(Empleado { id: u.user_id, nombre, horarios: vec![], horario: None, vacaciones: vec![] });
+            db.empleados.push(Empleado { id: u.user_id, nombre, horarios: vec![], horario: None, vacaciones: vec![], ingreso: String::new(), sueldo_hora: 0.0 });
             nuevos_emp += 1;
         }
     }
@@ -534,8 +642,21 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
         (Method::Get, "/api/datos") => Ok(json!({
             "config": db.config, "horarios": db.horarios, "empleados": db.empleados, "festivos": db.festivos,
             "total_checadas": db.checadas.len() + db.manuales.len(), "con_clave": !db.clave.is_empty(),
-            "ultimo_evento": db.estado.seq, "estado": db.estado, "version": env!("CARGO_PKG_VERSION")
+            "ultimo_evento": db.estado.seq, "estado": db.estado,
+            "ahora": ahora_local().map(|t| t.format(FMT).to_string()), "version": env!("CARGO_PKG_VERSION")
         })),
+        (Method::Get, "/api/vacaciones") => {
+            let hoy = query(url, "hoy").and_then(|s| NaiveDate::parse_from_str(&s, "%Y-%m-%d").ok()).ok_or("Fecha inválida")?;
+            Ok(json!(db.empleados.iter().filter_map(|e| saldo_vacaciones(&db, e, hoy)).collect::<Vec<_>>()))
+        }
+        (Method::Get, "/api/nomina") => {
+            let fecha = |k| query(url, k).and_then(|s| NaiveDate::parse_from_str(&s, "%Y-%m-%d").ok()).ok_or("Fechas inválidas");
+            let (desde, hasta) = (fecha("desde")?, fecha("hasta")?);
+            if hasta < desde || (hasta - desde).num_days() > 366 {
+                return Err("El rango debe ser de máximo un año y 'desde' antes de 'hasta'".into());
+            }
+            Ok(json!(nomina(&db, desde, hasta, fecha("hoy")?)))
+        }
         (Method::Get, "/api/eventos") => {
             // Checadas en tiempo real después de `desde` (número de secuencia).
             let desde: u64 = query(url, "desde").and_then(|s| s.parse().ok()).unwrap_or(0);
@@ -606,6 +727,14 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
                     if !TIPOS_AUSENCIA.contains(&v.tipo.as_str()) {
                         return Err(format!("Tipo de ausencia inválido: {}", v.tipo));
                     }
+                }
+            }
+            for e in &i.empleados {
+                if !e.ingreso.is_empty() && NaiveDate::parse_from_str(&e.ingreso, "%Y-%m-%d").is_err() {
+                    return Err(format!("Fecha de ingreso inválida de '{}'", e.nombre));
+                }
+                if !(e.sueldo_hora >= 0.0) {
+                    return Err(format!("Sueldo por hora inválido de '{}'", e.nombre));
                 }
             }
             for f in &i.festivos {
@@ -738,6 +867,40 @@ fn notificar(titulo: &str, texto: &str) {
         .spawn();
 }
 
+/// Quién debía haber llegado hace más de `min` minutos y no ha checado (sin ausencia ni festivo).
+fn sin_llegar(db: &Db, ahora: NaiveDateTime, min: i64) -> Vec<(String, String)> {
+    let hoy = ahora.date();
+    db.empleados
+        .iter()
+        .filter_map(|e| {
+            let f = dia(db, e, hoy, hoy)?;
+            let entrada = hora(f.horario.first()?)?;
+            (f.incidencias == "Sin checar" && ahora >= hoy.and_time(entrada) + Duration::minutes(min)).then(|| (e.id.clone(), e.nombre.clone()))
+        })
+        .collect()
+}
+
+/// Avisa (una vez al día por persona) si alguien no ha llegado `alerta_minutos` después de su entrada.
+fn alerta_no_llegada(db: Compartido) {
+    std::thread::spawn(move || {
+        let mut avisados: BTreeSet<(NaiveDate, String)> = BTreeSet::new();
+        loop {
+            std::thread::sleep(std::time::Duration::from_secs(60));
+            let Some(ahora) = ahora_local() else { continue };
+            let d = bloquear(&db);
+            if d.config.alerta_minutos == 0 {
+                continue;
+            }
+            for (id, nombre) in sin_llegar(&d, ahora, d.config.alerta_minutos as i64) {
+                if avisados.insert((ahora.date(), id)) {
+                    notificar(&format!("{nombre} no ha llegado"), &format!("No ha checado entrada · {}", ahora.format("%H:%M")));
+                }
+            }
+            avisados.retain(|(f, _)| *f == ahora.date());
+        }
+    });
+}
+
 /// Tiempo real: una conexión abierta al reloj que avisa cada checada al instante.
 /// Si se corta, reconecta; la descarga automática sigue de respaldo por si se pierde algún aviso.
 fn tiempo_real(db: Compartido) {
@@ -787,6 +950,7 @@ fn main() {
     let db: Compartido = Arc::new(Mutex::new(db));
     descarga_automatica(db.clone());
     tiempo_real(db.clone());
+    alerta_no_llegada(db.clone());
     if !oculto {
         abrir_ventana(&url);
     }
@@ -799,7 +963,7 @@ fn main() {
         } else if url == "/logo.png" {
             Response::from_data(&include_bytes!("../assets/icono.png")[..])
                 .with_header(Header::from_bytes("Content-Type", "image/png").unwrap())
-        } else if url == "/" {
+        } else if url == "/" || url.starts_with("/?") {
             Response::from_string(include_str!("index.html"))
                 .with_header(Header::from_bytes("Content-Type", "text/html; charset=utf-8").unwrap())
         } else {
@@ -865,7 +1029,7 @@ mod tests {
         // Vacaciones: en lugar de falta (también en días futuros); si checó, se calcula normal.
         assert_eq!(calcular_dia(d, &[], Some(&h), d, Some("Vacaciones")).unwrap().incidencias, "Vacaciones");
         assert_eq!(calcular_dia(d, &[t("08:00"), t("13:00"), t("14:00"), t("17:00")], Some(&h), hoy, Some("Vacaciones")).unwrap().incidencias, "");
-        let e = Empleado { id: "1".into(), nombre: String::new(), horarios: vec![], horario: None, vacaciones: vec![Vacacion { desde: "2026-12-14".into(), hasta: "2026-12-18".into(), tipo: "Incapacidad".into(), nota: String::new() }] };
+        let e = Empleado { id: "1".into(), nombre: String::new(), horarios: vec![], horario: None, vacaciones: vec![Vacacion { desde: "2026-12-14".into(), hasta: "2026-12-18".into(), tipo: "Incapacidad".into(), nota: String::new() }], ingreso: String::new(), sueldo_hora: 0.0 };
         assert_eq!((e.ausencia(d), e.ausencia(d + Duration::days(4)), e.ausencia(d + Duration::days(5))), (Some("Incapacidad"), Some("Incapacidad"), None));
         // Vacaciones guardadas por la versión 1.2 (sin tipo) se leen como "Vacaciones".
         let v: Vacacion = serde_json::from_str(r#"{"desde":"2026-12-14","hasta":"2026-12-15"}"#).unwrap();
@@ -902,12 +1066,39 @@ mod tests {
     }
 
     #[test]
+    fn vacaciones_ley_nomina_y_alerta() {
+        assert_eq!([0, 1, 2, 5, 6, 10, 11, 16, 31].map(dias_por_ley), [0, 12, 14, 20, 22, 22, 24, 26, 32]);
+        let mut db: Db = serde_json::from_str(r#"{
+            "horarios":[{"id":1,"nombre":"","entrada":"09:00","salida":"17:00","tolerancia":10,"dias":[1,2,3,4,5]}],
+            "empleados":[{"id":"1","nombre":"Ana","horarios":[1],"ingreso":"2024-03-01","sueldo_hora":100,
+                "vacaciones":[{"desde":"2026-07-06","hasta":"2026-07-12"},{"desde":"2026-02-23","hasta":"2026-02-27"}]}],
+            "checadas":[["1","2026-12-14 09:00:00"],["1","2026-12-14 21:00:00"],["1","2026-12-15 09:00:00"],["1","2026-12-15 20:00:00"]]}"#).unwrap();
+        let d = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
+        // 2 años cumplidos el 1-mar-2026: 14 días; tomó 5 laborales en julio (el de febrero es del año anterior).
+        let s = saldo_vacaciones(&db, &db.empleados[0], d("2026-12-17")).unwrap();
+        assert_eq!((s["anios"].as_i64(), s["derecho"].as_i64(), s["tomados"].as_i64(), s["restantes"].as_i64()), (Some(2), Some(14), Some(5), Some(9)));
+        assert_eq!(s["periodo_desde"], "2026-03-01");
+        // Horas extra: lunes 4 h, martes 3 h = 7 h, todas dobles (menos de 9 en la semana): 7 * 100 * 2.
+        let n = &nomina(&db, d("2026-12-14"), d("2026-12-18"), d("2026-12-31"))[0];
+        assert_eq!((n["minutos_extra"].as_i64(), n["minutos_dobles"].as_i64(), n["minutos_triples"].as_i64()), (Some(420), Some(420), Some(0)));
+        assert_eq!(n["pago_extra"].as_f64(), Some(1400.0));
+        // Fila con horario esperado, para la línea de tiempo.
+        assert_eq!(dia(&db, &db.empleados[0], d("2026-12-14"), d("2026-12-31")).unwrap().horario, ["09:00", "17:00"]);
+        // No ha llegado: jueves 17-dic sin checadas; 9:20 con alerta de 15 min, sí; 9:10, todavía no.
+        let at = |s: &str| NaiveDateTime::parse_from_str(s, FMT).unwrap();
+        assert_eq!(sin_llegar(&db, at("2026-12-17 09:20:00"), 15), [("1".to_string(), "Ana".to_string())]);
+        assert!(sin_llegar(&db, at("2026-12-17 09:10:00"), 15).is_empty());
+        db.empleados[0].vacaciones.push(Vacacion { desde: "2026-12-17".into(), hasta: "2026-12-17".into(), tipo: "Permiso".into(), nota: String::new() });
+        assert!(sin_llegar(&db, at("2026-12-17 09:20:00"), 15).is_empty());
+    }
+
+    #[test]
     fn varios_horarios_por_empleado() {
         let h = |id, e: &str, cs: &str, ce: &str, s: &str, dias| Horario {
             id, nombre: String::new(), entrada: e.into(), salida: s.into(), comida_salida: cs.into(), comida_entrada: ce.into(), tolerancia: 10, dias,
         };
         let todos = [h(1, "09:00", "14:00", "16:00", "19:00", vec![1, 2, 3, 4, 5]), h(2, "09:00", "", "", "15:00", vec![6])];
-        let e = Empleado { id: "1".into(), nombre: "Jose".into(), horarios: vec![1, 2], horario: None, vacaciones: vec![] };
+        let e = Empleado { id: "1".into(), nombre: "Jose".into(), horarios: vec![1, 2], horario: None, vacaciones: vec![], ingreso: String::new(), sueldo_hora: 0.0 };
         let d = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
         let at = |f: &str, s: &str| NaiveDateTime::parse_from_str(&format!("{f} {s}:00"), FMT).unwrap();
         // Viernes 18-dic: horario Lun-Vie, 4 checadas, 8 horas.

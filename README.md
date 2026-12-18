@@ -9,14 +9,19 @@ Programa para controlar la asistencia de los empleados con el checador **Steren 
 - Recibe las checadas **en tiempo real**: aparecen en el reporte segundos después de checar. Además descarga todo de forma automática (cada 15 minutos por defecto) como respaldo y guarda un respaldo diario.
 - Horarios con entrada y salida, comida opcional, tolerancia y días laborales. Cada empleado puede tener varios horarios, por ejemplo "Lunes a viernes" y "Sábado".
 - Al checar aparece un aviso con nombre, hora y tipo de checada (entrada, comida, salida). Con la ventana minimizada o cerrada sale como notificación de Windows.
-- La pantalla principal muestra el día de hoy: quién ya llegó, quién no ha checado, retardos y ausencias.
+- La pantalla principal muestra **el estado de cada empleado en vivo** (trabajando, en comida, ya salió, no ha llegado, ausente) y una **línea de tiempo del día** contra su horario.
+- Aviso de Windows si alguien **no ha llegado** 15 minutos después de su entrada (configurable).
+- **Calendario del mes** con un cuadrito de color por empleado y día, y **estadísticas** (puntualidad, retardos, faltas, horas) comparadas con el periodo anterior.
+- **Ficha de cada empleado** con sus **vacaciones por ley** (Ley Federal del Trabajo, según su antigüedad) y su asistencia del mes.
+- **Nómina:** horas normales y extra por periodo; las primeras 9 horas extra de la semana dobles y las demás triples, con el pago si se captura el sueldo por hora.
+- **Modo oscuro** automático y **modo pantalla** para una tele junto al reloj, que saluda a cada quien al checar.
 - Vacaciones, permisos, incapacidades y días festivos: esos días no cuentan como falta.
 - Corrección de checadas a mano (agregar una olvidada con nota, o quitar una), horas extra y exportación a Excel (.xlsx) con formato.
 - Contraseña opcional para abrir el programa.
 - Reporte por fechas con entrada, comida, salida, horas trabajadas, horas extra, retardos, faltas, salidas anticipadas, comida excedida y checadas incompletas. Tiene resumen por empleado, se puede imprimir y exporta a CSV y Excel.
 - Ajusta la hora del reloj con la hora de la computadora.
 
-![Pantalla principal: el día de hoy y avisos de checada](docs/capturas/hoy.png)
+![Pantalla principal: estado en vivo, línea de tiempo y avisos de checada](docs/capturas/hoy.png)
 
 ## Instalación
 
@@ -32,12 +37,18 @@ Al cerrar la ventana, el programa sigue descargando checadas en segundo plano. P
 | | |
 |---|---|
 | **1. Horarios y festivos.** Crea un horario por cada grupo de días. Deja la comida vacía si ese horario no tiene comida. Abajo están los días festivos, con un botón para cargar los oficiales de México. | ![Horarios](docs/capturas/horarios.png) |
-| **2. Empleados.** Aparecen solos al descargar las checadas. Marca los horarios de cada uno. El **ID** debe coincidir con el número del empleado en el reloj. Aquí se registran vacaciones, permisos e incapacidades. | ![Empleados](docs/capturas/empleados.png) |
-| **3. Checador.** IP, descarga automática, inicio con Windows, sonido al checar, contraseña y hora del reloj. | ![Checador](docs/capturas/checador.png) |
-| **4. Hoy.** Al abrir, el programa muestra el día de hoy: presentes, sin checar, retardos y ausencias. Cada checada aparece al momento con un aviso. | ![Hoy](docs/capturas/hoy.png) |
+| **2. Empleados.** Aparecen solos al descargar las checadas. Marca los horarios de cada uno. El **ID** debe coincidir con el número del empleado en el reloj. Aquí se registran vacaciones, permisos e incapacidades, la fecha de ingreso (para las vacaciones por ley) y el sueldo por hora (para la nómina). | ![Empleados](docs/capturas/empleados.png) |
+| **3. Checador.** IP, descarga automática, inicio con Windows, aviso de "no ha llegado", sonido al checar, contraseña y hora del reloj. | ![Checador](docs/capturas/checador.png) |
+| **4. Hoy.** Al abrir, el programa muestra a cada empleado con su estado en vivo y la línea de tiempo del día: la barra gris es su horario y la de color lo que lleva trabajado. Cada checada aparece al momento con un aviso. | ![Hoy](docs/capturas/hoy.png) |
 | **5. Reporte.** Elige el periodo (hoy, semana, quincena, mes o fechas a mano) y el empleado. Se imprime o se exporta a CSV y Excel. | ![Reporte](docs/capturas/reporte.png) |
 | **6. Corregir checadas.** Con **Editar** se agrega una checada olvidada (con nota) o se quita una. | ![Editar checadas](docs/capturas/editar.png) |
 | **7. Resumen por empleado.** Días trabajados, faltas, ausencias, retardos, horas y horas extra del periodo. | ![Resumen](docs/capturas/resumen.png) |
+| **8. Nómina.** Horas normales y extra (dobles y triples) por empleado, con el pago de horas extra. Se exporta a Excel. | ![Nómina](docs/capturas/nomina.png) |
+| **9. Calendario.** El mes completo de todos: verde asistió, ámbar retardo, rojo falta, morado ausencia justificada. Un clic abre las checadas de ese día. | ![Calendario](docs/capturas/calendario.png) |
+| **10. Estadísticas.** Puntualidad, retardos, faltas y horas comparados con el periodo anterior, y gráficas por empleado. | ![Estadísticas](docs/capturas/estadisticas.png) |
+| **11. Ficha del empleado.** Un clic en el nombre: horarios, vacaciones por ley (derecho, tomados, restantes) y asistencia del mes. | ![Ficha](docs/capturas/ficha.png) |
+| **12. Modo oscuro.** Automático según Windows, o elegido en el encabezado. | ![Modo oscuro](docs/capturas/oscuro.png) |
+| **13. Modo pantalla.** Para una tele o monitor junto al reloj: hora grande, presentes del día y un saludo a pantalla completa al checar. | ![Modo pantalla](docs/capturas/pantalla.png) |
 
 Ejemplo: alguien trabaja de lunes a viernes de 9:00 a 14:00 y de 16:00 a 19:00, y los sábados de 9:00 a 15:00. Se crean dos horarios:
 

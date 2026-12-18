@@ -14,11 +14,22 @@
     --purple: #6044d7;
     --pale: #f0edff;
     --red: #ae2446;
-    --shadow: 0 2px 5px #1c254407, 0 1px 2px #1c254404;
+    --surface: #fff;
+    --base: #f6f7fb;
+    --soft: #f1f3f9;
+    --primary: #6044d7;
+    --border: #bfc7d8;
+    --focus: #4024b9;
+    --shadow: 0 3px 6px #281e5404, 0 6px 22px #251e5106;
+    --work: #7355de;
+    --shift: #dce0ed;
+    --late: #d38a16;
+    --overtime: #0d9872;
+    --now: #cb254c;
   }
   * { box-sizing: border-box }
   [hidden] { display: none !important }
-  body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #f6f7fb }
+  body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--base) }
   h1, h2, h3, p, fieldset { margin: 0 }
   h1 { font-size: 20px; letter-spacing: -.6px }
   h2 { font-size: clamp(25px, 3vw, 30px); line-height: 1.25; letter-spacing: -.9px }
@@ -26,41 +37,41 @@
   p { color: var(--muted); overflow-wrap: anywhere }
   svg { flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
   .defs { position: absolute; width: 0; height: 0 }
-  .wrap { width: min(1200px, 92%); margin-inline: auto }
+  .wrap { width: min(1280px, 93%); margin-inline: auto }
   .row, button, .brand, .bar, .heading, nav, .stat, .person, .actions, .notice { display: flex; align-items: center; gap: 10px }
   .bar, .heading, .notice { justify-content: space-between }
-  .panel, .stat { background: white; border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow) }
+  .panel, .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow) }
   button, input, select { font: inherit; font-size: 14px; color: inherit; min-height: 42px; border-radius: 9px }
   button {
     justify-content: center; gap: 8px; padding: 9px 16px; border: 1px solid transparent;
-    font-weight: 600; background: var(--purple); color: white; cursor: pointer;
+    font-weight: 600; background: var(--primary); color: white; cursor: pointer;
     transition: background .15s, border-color .15s;
   }
   button:hover { background: #4930b5 }
   button:disabled { opacity: .6; cursor: default }
-  button.sec { color: #36405b; background: white; border-color: #c8cfdf }
-  button.sec:hover:not(:disabled) { border-color: #9685e7; color: #4a31b8; background: #f9f8ff }
+  button.sec { color: var(--muted); background: var(--surface); border-color: var(--border) }
+  button.sec:hover:not(:disabled) { border-color: #9685e7; color: var(--purple); background: var(--pale) }
   button.remove { color: var(--red); background: transparent; padding-inline: 10px }
   button.remove:hover { background: #fff0f3 }
-  :focus-visible { outline: 3px solid #4024b9; outline-offset: 3px }
-  input, select { display: block; width: 100%; min-width: 0; padding: 8px 12px; background: white; border: 1px solid #bfc7d8 }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
+  input, select { display: block; width: 100%; min-width: 0; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border) }
   input:focus, select:focus { border-color: var(--purple) }
   input[type=date], input[type=time] { font-variant-numeric: tabular-nums; appearance: none }
-  label, legend, .column-label { display: block; color: #38435b; font-weight: 600; font-size: 14px; min-width: 0 }
+  label, legend, .column-label { display: block; color: var(--muted); font-weight: 600; font-size: 14px; min-width: 0 }
   label > :is(input,select,span.control) { margin-top: 6px; font-weight: 400; color: var(--ink) }
   fieldset { border: 0; padding: 0; min-width: 0 }
   legend { padding: 0; margin-bottom: 8px }
-  header { background: white; border-bottom: 1px solid var(--line) }
+  header { background: var(--surface); border-bottom: 1px solid var(--line) }
   .brand { white-space: nowrap }
   .mark { display: grid; place-items: center; width: 40px; height: 40px; background: linear-gradient(140deg,#8362fb,#5134c6); border-radius: 12px }
   .mark svg { width: 29px; height: 29px; color: white; stroke-width: 1.5 }
   nav { gap: 12px }
   nav button { position: relative; min-height: 76px; padding-inline: 13px; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: 15px }
-  nav button:hover { background: #faf9ff }
-  nav button[aria-current] { color: #583bcb }
+  nav button:hover { background: var(--pale) }
+  nav button[aria-current] { color: var(--purple) }
   nav button[aria-current]::after { content: ""; position: absolute; inset: auto 3px -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--purple) }
   nav button:focus-visible { outline-offset: -4px }
-  .status { display: grid; justify-items: end; gap: 3px; font-size: 13px; color: var(--muted) }
+  .status { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--muted) }
   .status .row { gap: 6px }
   .status svg { width: 16px; height: 16px }
   #ultima { font-weight: 600; color: var(--ink) }
@@ -91,22 +102,22 @@
   .control select { padding-left: 39px; text-overflow: ellipsis }
   #rangos, .tools { flex-wrap: wrap; padding: 0 24px 16px }
   #rangos { gap: 6px }
-  #rangos button { font-size: 13px; background: #f5f6fb; color: #46516b; padding: 5px 11px; min-height: 34px }
-  #rangos button:hover, #rangos button[aria-pressed=true] { background: var(--pale); color: #4932aa; border-color: #cdc3ff }
+  #rangos button { font-size: 13px; background: var(--soft); color: var(--muted); padding: 5px 11px; min-height: 34px }
+  #rangos button:hover, #rangos button[aria-pressed=true] { background: var(--pale); color: var(--purple); border-color: #cdc3ff }
   .tools { padding-top: 14px; border-top: 1px solid var(--line) }
-  .switch { display: flex; padding: 4px; border-radius: 10px; background: #f0f2f8 }
+  .switch { display: flex; padding: 4px; border-radius: 10px; background: var(--soft) }
   .switch button { background: transparent; color: var(--muted); min-height: 36px; padding: 6px 14px; border-radius: 7px }
-  .switch button:hover, .switch button[aria-pressed=true] { color: #5034be; background: white; box-shadow: var(--shadow) }
+  .switch button:hover, .switch button[aria-pressed=true] { color: var(--purple); background: var(--surface); box-shadow: var(--shadow) }
   .print-title { display: none }
   table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; font-variant-numeric: tabular-nums }
-  th, td { padding: 15px 12px; border-block-start: 1px solid #e8eaf2; overflow-wrap: anywhere }
-  th { background: #f8f9fc; color: #515c74; font-weight: 600; font-size: 13px; padding-block: 13px }
+  th, td { padding: 15px 12px; border-block-start: 1px solid var(--line); overflow-wrap: anywhere }
+  th { background: var(--soft); color: var(--muted); font-weight: 600; font-size: 13px; padding-block: 13px }
   :is(th,td):first-child { padding-left: 24px; width: 22% }
   :is(th,td):last-child { padding-right: 24px; width: 21% }
   .duration { font-weight: 600 }
   .summary th { overflow-wrap: normal }
   .summary td small { display: block; color: var(--muted) }
-  tbody tr:hover { background: #fcfbff }
+  tbody tr:hover { background: var(--pale) }
   .person { line-height: 1.4; text-align: left; font-weight: 600 }
   .person small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px }
   .avatar { flex: none; display: grid; place-items: center; width: 35px; height: 35px; border-radius: 50%; font-size: 12px }
@@ -114,18 +125,7 @@
   .cyan { background: #dcf7fb; color: #076779 }
   .orange { background: #ffeadb; color: #ad410d }
   .gray { background: #eef0f5; color: #535f75 }
-  .today { padding: 18px 22px; margin-bottom: 24px }
-  .today h3 { gap: 8px; margin-bottom: 14px }
-  .today h3 svg { color: var(--purple) }
-  .today time, .period { font-size: 14px; font-weight: 500; color: var(--muted) }
-  .period { margin: 0 0 10px }
-  #tarjetas { margin: 0; gap: 12px }
-  .card { padding: 12px 14px; border-radius: 11px }
-  .card strong { line-height: 1.2; font-size: 24px; margin-left: auto }
-  .card .row { font-size: 14px; font-weight: 600; gap: 7px }
-  .card ul { list-style: none; padding: 0; margin: 6px 0 0; color: var(--ink); font-size: 14px; max-height: 94px; overflow: auto; overflow-wrap: anywhere }
-  .card li + li { margin-top: 3px }
-  .card li:only-child:empty::after { content: "—" }
+  .period { color: var(--muted); font-size: 14px; font-weight: 500; margin: 4px 0 14px }
   .table-wrap { overflow-x: auto }
   .tools .actions { flex-wrap: wrap }
   .edit { padding: 6px 9px; min-height: 34px; gap: 5px; font-size: 13px }
@@ -147,18 +147,17 @@
   .empty p { margin-top: 5px; font-size: 14px }
   .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--muted); padding: 15px 24px; border-top: 1px solid var(--line) }
   .foot button { padding: 6px; min-height: 34px }
-  .edit-grid { display: grid; grid-template-columns: minmax(100px, .55fr) 1fr 1.4fr 95px; gap: 18px; align-items: center; padding: 14px 22px }
+  .edit-grid { display: grid; grid-template-columns: minmax(90px,.6fr) 1.2fr minmax(145px,.95fr) minmax(138px,.9fr) 1.7fr 94px; gap: 18px; align-items: center; padding: 14px 22px }
   .edit-grid + .edit-grid { border-top: 1px solid var(--line) }
-  .edit-grid:first-child { border-radius: 15px 15px 0 0; background: #f8f9fc }
-  .edit-grid > label span, .edit-grid legend { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden }
+  .edit-grid > label span { display: block; margin-bottom: 6px }
   .edit-grid :is(input,select) { margin: 0 }
   #tHorarios { display: grid; gap: 18px }
   .schedule, .settings { padding: 22px 24px }
   .schedule .bar { margin-top: 20px; flex-wrap: wrap; align-items: end }
   .fields { display: grid; grid-template-columns: 1.5fr repeat(5, 1fr); gap: 14px }
   .days { display: flex; gap: 7px; flex-wrap: wrap }
-  .days label { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 11px; background: #f4f5fa; border-radius: 9px; cursor: pointer }
-  .days label:has(:checked) { background: var(--pale); color: #4932aa }
+  .days label { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 11px; background: var(--soft); border-radius: 9px; cursor: pointer }
+  .days label:has(:checked) { background: var(--pale); color: var(--purple) }
   input[type=checkbox] { accent-color: var(--purple); margin: 0; width: 17px; height: 17px; min-height: 0; cursor: pointer; flex: none }
   .edit-grid .days input { flex: none; margin: 0 }
   .edit-grid .days span { overflow-wrap: anywhere }
@@ -201,10 +200,10 @@
   #listaChecadas button { margin-left: auto; min-height: 34px; padding-block: 6px }
   #listaChecadas .row + .row { margin-top: 5px }
   .close { background: transparent; color: var(--muted); min-height: 34px; width: 34px; padding: 0; flex: none }
-  .close:hover { color: var(--ink); background: #eff1f7 }
+  .close:hover { color: var(--ink); background: var(--soft) }
   #avisos { position: fixed; z-index: 5; bottom: 22px; right: 22px; width: min(420px,calc(100% - 44px)); display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; pointer-events: none }
   .toast {
-    position: relative; overflow: hidden; pointer-events: auto; background: white;
+    position: relative; overflow: hidden; pointer-events: auto; background: var(--surface);
     box-shadow: 0 10px 36px #1b20452b, 0 2px 6px #1b20450d; border-radius: 18px; border: 1px solid var(--line);
     animation: aparecer .32s cubic-bezier(.2,.8,.25,1); --accent: #12835f;
   }
@@ -237,7 +236,7 @@
   #automatico small { font-weight: 400 }
   #automatico label:has([type=checkbox]) { flex-wrap: nowrap; cursor: pointer }
   #lectura { margin-top: 16px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
-  #lectura:not(:empty) { padding: 12px 16px; border-radius: 10px; background: #f6f7fb }
+  #lectura:not(:empty) { padding: 12px 16px; border-radius: 10px; background: var(--base) }
   #lectura.rose:not(:empty) { background: #ffebef }
   #lectura strong { display: block }
   .settings .programa { padding: 0; border: 0 }
@@ -276,7 +275,7 @@
     .tile svg { width: 21px; height: 21px }
     .stat strong { font-size: 23px }
     .stat p { font-size: 13px }
-    .avatar { display: none }
+
     .heading { align-items: flex-start }
   }
   @media screen and (max-width: 820px) {
@@ -297,13 +296,9 @@
     tbody td:last-child { grid-column: 1/-1 }
     td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); font-weight: 500 }
     .avatar { display: grid }
-    .edit-grid { grid-template-columns: 1fr 1.5fr; gap: 12px; padding: 16px; align-items: end }
-    .edit-grid:first-child { display: none }
-    .edit-grid:nth-child(2) { border: 0 }
-    .edit-grid > label span, .edit-grid legend { position: static; clip-path: none; width: auto }
+    .edit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 16px; align-items: end }
     .edit-grid fieldset { grid-column: 1/-1 }
-    .edit-grid :is(input,select) { margin-top: 5px }
-    .edit-grid button { grid-column: -2/-1; justify-self: end }
+    .edit-grid > .remove { grid-column: 1/-1; justify-self: end }
     .settings .fields { grid-template-columns: 1fr }
     .fields { grid-template-columns: repeat(2,minmax(0,1fr)) }
     .schedule, .settings { padding: 16px }
@@ -317,12 +312,6 @@
     .vacaciones [data-periodo] label { max-width: none }
     #bloquear { order: 0; font-size: 12px; gap: 4px; min-height: 34px }
     header .status { order: 1 }
-    .today { padding: 12px; margin-bottom: 16px }
-    #tarjetas { gap: 7px }
-    .card { padding: 9px }
-    .card .row, .card ul { font-size: 13px }
-    .card svg { display: none }
-    .card strong { font-size: 20px }
     #avisos { width: calc(100% - 20px); bottom: 10px; right: 10px; gap: 7px }
     .toast .row { padding: 10px 10px 0 12px; gap: 9px }
     .toast .avatar { width: 35px; height: 35px; font-size: 16px }
@@ -332,8 +321,8 @@
     .kind { font-size: 13px; padding: 6px }
     dialog.panel { padding: 16px }
     .wrap { width: calc(100% - 28px) }
-    .brand { margin: auto }
-    .status { width: 100%; justify-items: center }
+    header .brand { margin: auto }
+    .status { width: 100%; justify-content: center }
     #hoy { display: none }
     .mark { width: 35px; height: 35px }
     nav { gap: 0 }
@@ -374,9 +363,9 @@
     #tabla.summary :is(th,td) { font-size: 7pt; width: auto; overflow-wrap: anywhere }
     #tabla.summary th { max-width: 55pt }
     @page { margin: 12mm }
-    body { color: black; background: white }
+    body { color: black; background: var(--surface) }
     main.wrap { width: 100%; padding: 0 }
-    header, main > :not(#reporte), button, .heading, .filters, #rangos, .tools, .foot,
+    header, main > :not(#reporte), button:not(.person), .heading, .filters, #rangos, .tools, .foot,
     .avatar, .tile, .badge::before, .empty svg { display: none !important }
     .print-title { display: block; font-size: 14pt; margin-bottom: 10pt }
     .panel, .stat { border: 0; box-shadow: none }
@@ -388,14 +377,254 @@
     thead { display: table-header-group }
     tr { break-inside: avoid }
     tr > :is(th,td):nth-child(n) { padding: 5pt 3pt; border-top: 1px solid #bbb }
-    .person, .badges, .badge { display: block }
+    .person, .badges, .badge { display: block !important }
     .badge { padding: 0; font-size: 8pt; background: none; color: black; font-weight: 400 }
+  }
+
+  /* Superficies y controles */
+  body { font-variant-numeric: tabular-nums }
+  header .bar:first-child { padding-block: 14px; border-bottom: 1px solid var(--line) }
+  .ajustes :is(button,select) { width: auto; min-height: 38px; padding-block: 6px }
+  #hoy { color: var(--muted); font-size: 14px; margin-right: 14px }
+  nav { gap: 6px }
+  nav button { min-height: 54px; padding-inline: 12px; font-size: 14px }
+  #tiempoReal { font-weight: 600 }
+  main { padding-top: 25px }
+  #reporte > .heading { margin-bottom: 16px; align-items: center }
+  #fechaHoy::first-letter, #fechaTele::first-letter { text-transform: uppercase }
+  #horaHoy { color: var(--purple); font-weight: 700 }
+  .tituloPeriodo { font-size: 24px }
+  .bloque { padding: 20px 24px; min-width: 0 }
+  .bloque .bar, #conteo { flex-wrap: wrap }
+  .desliza { overflow: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent }
+  .desliza:focus-visible { outline-offset: -3px }
+  .person, .capturar { padding: 0; background: none; min-height: 34px; color: var(--ink); justify-content: flex-start; overflow-wrap: anywhere; min-width: 0 }
+  .person:hover, .capturar:hover { color: var(--purple); background: none; text-decoration: underline }
+  .person span, .vivo span, .ranking span { min-width: 0 }
+  .person .avatar { font-size: 15px }
+  #alerta_minutos { margin: 0; width: 7em }
+  .edit-grid > .person { grid-column: 1/-1; justify-self: start; font-size: 17px }
+  .edit-grid > .person small { display: none }
+  .edit-grid { padding-block: 20px; gap: 14px }
+  .edit-grid > .remove { align-self: end }
+  .vacaciones { padding-top: 8px }
+  #notaNomina { font-size: 13px; padding: 0 20px 16px }
+  .capturar { display: inline; color: var(--purple); text-decoration: underline; font-size: 13px }
+  #tabla.pagos { min-width: 0 }
+  #tabla.pagos .totales { background: var(--pale); font-weight: 700 }
+  #tabla.pagos td:last-child { font-weight: 600 }
+  /* Panel del día */
+  #conteo { gap: 8px; margin: 0 0 16px }
+  #conteo span, .situacion { display: flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600 }
+  #conteo span { padding: 5px 12px; border-radius: 20px }
+  #conteo b { font-size: 16px; margin-left: 3px }
+  #conteo svg, .situacion svg { width: 16px; height: 16px; stroke-width: 2 }
+  #tarjetas { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,288px),1fr)); gap: 14px }
+  #tarjetas > p { grid-column: 1/-1 }
+  .vivo { color: var(--ink); text-align: left; padding: 17px 15px; justify-content: start; gap: 13px; min-height: 91px; transition: transform .16s, box-shadow .16s, border-color .16s }
+  .vivo:hover { transform: translateY(-2px); border-color: var(--purple); background: var(--surface); box-shadow: 0 6px 22px #4230881a }
+  .vivo .avatar, #nombreFicha .avatar, #presentes .avatar { width: 48px; height: 48px; font-weight: 700; font-size: 21px }
+  .vivo strong { display: block; font-size: 17px; letter-spacing: -.35px; line-height: 1.3; overflow-wrap: anywhere }
+  .vivo .badges { margin-top: 8px }
+  .vivo .badge { padding: 2px 7px; font-size: 11px; gap: 4px }
+  .situacion { margin-top: 4px; background: none }
+  .descanso { background: var(--soft); box-shadow: none; color: var(--muted) }
+  .descanso .avatar { filter: grayscale(1) }
+  .today { margin-bottom: 32px }
+  #jornada { margin-top: 20px }
+  .leyenda { display: flex; gap: 8px 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted) }
+  .leyenda span { display: inline-flex; align-items: center; gap: 6px; background: none; color: var(--muted) }
+  .leyenda span::before { content: ""; width: 12px; height: 10px; border-radius: 3px; background: var(--tono) }
+  .previsto { --tono: var(--shift) }
+  .real { --tono: var(--work) }
+  .tarde { --tono: var(--late) }
+  .extra { --tono: var(--overtime) }
+  .marca { --tono: var(--ink) }
+  .leyenda .marca::before { width: 2px; height: 13px }
+  #linea { --ancho: 170px; position: relative; margin: 0 20px 0 0; min-width: calc(var(--ancho) + var(--horas)*46px); padding-top: 32px }
+  .eje, .cursorHora { margin-left: var(--ancho); position: relative }
+  .eje { height: 26px; color: var(--muted); font-size: 12px }
+  .eje span { position: absolute; transform: translateX(-50%) }
+  .renglon { display: grid; grid-template-columns: var(--ancho) 1fr; border-top: 1px solid var(--line); align-items: center; min-height: 38px }
+  .renglon > span { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; padding-right: 24px; font-weight: 600; font-size: 14px }
+  .pista { position: relative; height: 38px; background: linear-gradient(to right,var(--line) 1px, transparent 1px) 0 0 / calc(100% / var(--horas)) 100%; border-right: 1px solid var(--line) }
+  .pista i { position: absolute; top: 13px; border-radius: 4px; height: 12px; background: var(--tono); min-width: 3px }
+  .pista .previsto { height: 20px; top: 9px; border-radius: 6px }
+  .pista .marca::after { content: ""; position: absolute; inset: -3px -3px }
+  .pista .marca { height: 20px; top: 9px; min-width: 2px; transform: translateX(-1px); box-shadow: 0 0 0 1px var(--surface) }
+  .pista small { color: var(--muted); padding-left: 12px; line-height: 38px }
+  .cursorHora { position: absolute; inset: 0; pointer-events: none }
+  .cursorHora i { position: absolute; top: 6px; bottom: 0; border-left: 2px solid var(--now) }
+  .cursorHora b { position: absolute; white-space: nowrap; background: var(--now); color: white; font-size: 11px; line-height: 21px; padding-inline: 7px; border-radius: 7px; font-style: normal }
+  /* Calendario y ficha */
+  .green { --tono: #15986e }
+  .amber { --tono: #d48b11 }
+  .violet { --tono: #8456dd }
+  .blue { --tono: #347adb }
+  .rose { --tono: #df4268 }
+  .gray { --tono: #a2aabd }
+  .meses button { font-size: 24px; padding: 0 15px; line-height: 1 }
+  #cuadricula { --persona: 170px; margin-top: 20px; min-width: calc(var(--persona) + var(--dias)*30px) }
+  .filaMes { display: grid; grid-template-columns: var(--persona) repeat(var(--dias),1fr); gap: 0; align-items: center; border-top: 1px solid var(--line) }
+  #mensual .desliza { scroll-padding-left: 175px }
+  .filaMes > :first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); padding: 9px 8px 9px 0; align-self: stretch }
+  .cabMes { color: var(--muted); font-size: 12px; text-align: center; border: 0; margin-bottom: 6px }
+  .cabMes strong { text-align: left; font-size: 14px }
+  .cabMes b { display: block; font-size: 14px }
+  .activo { color: var(--purple) }
+  .celda { width: calc(100% - 5px); min-height: 0; aspect-ratio: 1; max-width: 38px; border-radius: 7px; padding: 0; justify-self: center; border: 1px solid color-mix(in srgb, var(--tono) 42%,transparent); font-weight: 700; font-size: 13px }
+  .celda:hover, .celda:focus-visible { background: var(--primary); color: white; outline-offset: 0 }
+  .celda.actual { outline: 2px solid var(--purple); outline-offset: 0 }
+  .celda.actual:focus-visible { outline: 3px solid var(--focus) }
+  #ficha { width: min(94%,650px); padding: 0 24px 24px }
+  #ficha > .bar { position: sticky; top: 0; padding-block: 18px; background: var(--surface); border-bottom: 1px solid var(--line); margin-bottom: 12px }
+  #nombreFicha { display: flex; gap: 12px; align-items: center; overflow-wrap: anywhere }
+  #detalleFicha h3 { margin: 20px 0 6px }
+  #detalleFicha p, .reciente { font-size: 14px }
+  .medidas { display: grid; grid-template-columns: repeat(3,1fr); padding: 12px; margin-block: 10px; gap: 8px; background: var(--soft); border-radius: 12px; text-align: center }
+  .medidas b { font-size: 21px }
+  .mini { display: grid; grid-template-columns: repeat(7,1fr); gap: 5px; text-align: center; margin: 14px auto; max-width: 350px; font-size: 13px }
+  .mini .celda { width: 100% }
+  .reciente { padding: 8px 0; border-bottom: 1px solid var(--line) }
+  /* Estadísticas */
+  #graficas { margin-top: 20px }
+  .comparativas, .kpis { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-block: 18px }
+  .kpis { grid-template-columns: repeat(5,minmax(0,1fr)) }
+  .kpis > div { padding: 18px }
+  .kpis strong { font-size: 29px; letter-spacing: -.6px; display: block; margin-bottom: 6px; overflow-wrap: anywhere }
+  .kpis span { border-radius: 6px; padding: 3px 7px; font-size: 13px; font-weight: 600 }
+  .kpis small { margin-top: 8px; display: block; color: var(--muted) }
+  #graficas p { font-size: 14px }
+  .ranking { display: grid; align-items: center; grid-template-columns: minmax(80px,1fr) 1.8fr 60px; gap: 10px; font-size: 14px; margin-top: 16px; overflow-wrap: anywhere }
+  .ranking b { text-align: right }
+  .ranking div { height: 12px; background: var(--soft); border-radius: 8px }
+  .ranking i { display: block; background: var(--tono); height: 100%; border-radius: inherit }
+  .columnas { display: flex; gap: 8px; text-align: center; font-size: 13px; margin-top: 18px }
+  .columnas > div { flex: 1 0 64px }
+  .columnas div div { display: flex; align-items: end; height: 140px; background: linear-gradient(to top,var(--line) 1px,transparent 1px) 0 0 / 100% 25%; margin-block: 6px }
+  .columnas i { display: block; width: min(60%,64px); margin: 0 auto; background: linear-gradient(#977af4,var(--work)); border-radius: 7px 7px 0 0 }
+  .columnas span { color: var(--muted) }
+
+  @media screen {
+    :root.oscuro {
+      color-scheme: dark;
+      --ink: #f2f1ff; --muted: #bcc1d8; --line: #35384f; --border: #505572;
+      --purple: #bba6ff; --primary: #6848d8; --pale: #372c60; --red: #ff9cb6;
+      --base: #111321; --surface: #1b1e30; --soft: #272b40; --focus: #cabbff;
+      --shadow: 0 6px 18px #08091426; --shift: #454b68; --work: #9d81fb;
+      --late: #ffb951; --overtime: #40d5a6; --now: #d42a54;
+    }
+    .oscuro .violet { color: #cbbaff }
+    .oscuro .green { color: #72e7bd; background: #153e38 }
+    .oscuro .amber, .oscuro #pendiente { color: #ffcb75; background: #49351d; border-color: #815924 }
+    .oscuro .rose, .oscuro #lectura.rose:not(:empty), .oscuro .remove:hover, .oscuro #salir:hover { color: #ffa7b9; background: #4d2234 }
+    .oscuro .blue { color: #96c2ff; background: #1d365a }
+    .oscuro .gray { color: #c1c8df; background: #30344b }
+    .oscuro .cyan { color: #78deee; background: #183e4d }
+    .oscuro .orange { color: #ffb789; background: #502e22 }
+    .oscuro .celda:hover, .oscuro .celda:focus-visible { color: white; background: var(--primary) }
+    .oscuro .situacion, .oscuro .leyenda span { background: none }
+    .oscuro .leyenda span { color: var(--muted) }
+    .oscuro .toast { background: var(--surface) }
+    .oscuro .toast.violet { --accent: var(--primary) }
+    .oscuro #acceso { background: radial-gradient(ellipse at top,#33255c,transparent 70%) }
+    .oscuro dialog::backdrop { background: #050614aa }
+    .oscuro #tiempoReal.conectado::before { background: #54e4ac }
+  }
+  body.kiosco :is(header,main), body.inicio #tele, body:has(#acceso:not([hidden])) #tele { display: none }
+  #tele { background: radial-gradient(ellipse at 50% -12%,#352760,transparent 65%),#0f1020; color: #f6f5ff; min-height: 100dvh; padding: 6vh 5vw; display: grid; align-content: center; text-align: center; overflow-wrap: anywhere }
+  #tele .brand { justify-content: center; font-size: clamp(20px,2.6vw,38px); font-weight: 600 }
+  #tele time { display: block; font-size: clamp(54px,min(15vw,23vh),280px); font-weight: 700; line-height: 1.2; letter-spacing: -.04em }
+  #tele p { font-size: clamp(19px,2.8vw,52px) }
+  #ampliarTele { position: fixed; top: 12px; right: 12px; background: #ffffff12; padding: 10px; color: #ddd7fc }
+  #ampliarTele:hover { background: var(--primary) }
+  #tituloPresentes { margin: 6vh auto 3vh; font-size: clamp(19px,2.2vw,36px) }
+  #presentes { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap }
+  #presentes > div { text-align: left; padding: 14px 20px; border-radius: 18px; background: #ffffff0c; border: 1px solid #ffffff20; font-size: clamp(18px,1.8vw,40px); font-weight: 600; max-width: 100% }
+  #presentes p { font-size: clamp(15px,1.2vw,26px); font-weight: 400 }
+  #saludo { animation: aparecer .25s ease-out }
+  #saludo .avatar { margin: 0 auto 3vh; width: 18vmin; height: 18vmin; font-size: 9vmin; font-weight: 700; background: #7250de; color: white }
+  #saludo h1 { font-size: clamp(32px,min(6vw,9vh),110px); line-height: 1.15 }
+  #saludo strong { display: inline-block; margin-top: 2vh; font-size: clamp(22px,3vw,64px); padding: 8px 30px; border-radius: 50px }
+  #estadoTele { color: #ffc978; margin-top: 16px }
+  @media screen and (max-width: 1230px) {
+    .status { display: grid; gap: 0; justify-items: end }
+    nav { gap: 0 }
+    nav button { padding-inline: 8px }
+  }
+  @media screen and (max-width: 1050px) {
+    .navegacion { flex-wrap: wrap; gap: 0; padding-top: 8px }
+    .navegacion nav { width: 100%; order: 3; justify-content: space-between }
+    .status { display: flex; gap: 12px; justify-content: center; width: 100% }
+    #hoy { display: none }
+    .edit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end }
+    .edit-grid fieldset { grid-column: 1/-1 }
+    .kpis { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  }
+  @media screen and (max-width: 820px) {
+    .comparativas { grid-template-columns: 1fr }
+    .navegacion nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px; padding-block: 8px }
+    nav button { min-height: 42px; padding: 6px; border-radius: 8px; font-size: 13px }
+    nav button[aria-current] { background: var(--pale) }
+    nav button[aria-current]::after { display: none }
+    .bloque { padding: 16px }
+    #cuadricula { --persona: 122px }
+    #mensual .desliza { scroll-padding-left: 125px }
+    .eje { margin-left: 0; display: grid; grid-template-columns: var(--ancho) 1fr }
+    .eje::before { content: ""; position: sticky; left: 0; z-index: 1; margin-right: 17px; background: var(--surface) }
+    .eje > div { position: relative }
+    .filaMes .avatar { display: none }
+    .filaMes .person { font-size: 13px }
+    #linea { --ancho: 130px }
+    .renglon > span { position: sticky; left: 0; z-index: 1; background: var(--surface); line-height: 38px; font-size: 13px }
+    #tabla.pagos tr { grid-template-columns: repeat(2,minmax(0,1fr)) }
+    .edit-grid > .remove { grid-column: 1/-1 }
+    .meses button { width: auto }
+  }
+  @media screen and (max-width: 640px) {
+    .ajustes { width: 100%; justify-content: center; flex-wrap: wrap; gap: 6px }
+    .ajustes select { font-size: 14px }
+    #bloquear { font-size: 0; padding-inline: 8px; gap: 0 }
+    .status { flex-wrap: wrap; font-size: 12px; gap: 3px 12px }
+    #reporte > .heading { align-items: stretch; gap: 12px }
+    #conteo { gap: 6px }
+    #conteo span { font-size: 12px; padding: 4px 8px; gap: 4px }
+    #conteo b { font-size: 14px }
+    #tarjetas { gap: 9px }
+    .vivo { min-height: 78px; padding: 12px }
+    .vivo strong { font-size: 16px }
+    .situacion { font-size: 13px }
+    .leyenda { font-size: 12px; gap: 6px 12px }
+    .kpis { grid-template-columns: 1fr 1fr; gap: 10px }
+    .kpis > div { padding: 12px }
+    .kpis strong { font-size: 23px }
+    .switch button { font-size: 12px }
+    .meses { width: 100%; gap: 6px }
+    .meses input { flex: 1 }
+    #ficha { padding: 0 14px 14px }
+    #detalleFicha .medidas p { font-size: 12px }
+    .medidas { padding: 10px 4px; gap: 3px }
+    .medidas b { font-size: 18px }
+    .edit-grid { grid-template-columns: minmax(0,1fr) }
+    .ranking { grid-template-columns: 1fr 1fr 49px; gap: 6px; font-size: 13px }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important }
+    .vivo:hover { transform: none }
+  }
+  @media print {
+    .tituloPeriodo, #tele, dialog { display: none !important }
+    .person { color: black; font-size: 8pt; min-height: 0 }
+    #notaNomina { font-size: 8pt; padding-left: 0 }
   }
 </style>
 
 </head>
 <body class="inicio">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></symbol>
+  <symbol id="ampliar" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="tendencia" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 3 6-8m-5 0h5v5"/></symbol>
   <symbol id="candado" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
   <symbol id="lapiz" viewBox="0 0 24 24"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zm10-10 4 4"/></symbol>
   <symbol id="cruz" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -438,18 +667,29 @@
 <header>
   <div class="wrap bar">
     <div class="brand"><img src="/logo.png" alt="" width="40" height="40" style="display:block"><h1>Reloj Checador</h1></div>
+    <div class="row ajustes">
+      <div id="hoy" class="row"><svg aria-hidden="true"><use href="#calendario"/></svg><time></time></div>
+      <select id="tema" aria-label="Tema de la aplicación" title="Tema">
+        <option value="auto">Automático</option><option value="claro">Claro</option><option value="oscuro">Oscuro</option>
+      </select>
+      <button class="sec" id="pantalla"><svg aria-hidden="true"><use href="#monitor"/></svg>Modo pantalla</button>
+      <button class="sec" id="bloquear" title="Bloquear" aria-label="Bloquear" hidden><svg aria-hidden="true"><use href="#candado"/></svg>Bloquear</button>
+    </div>
+  </div>
+  <div class="wrap bar navegacion">
     <nav aria-label="Secciones">
       <button data-tab="reporte" aria-current="page"><svg aria-hidden="true"><use href="#grafica"/></svg>Reporte</button>
+      <button data-tab="mensual"><svg aria-hidden="true"><use href="#calendario"/></svg>Calendario</button>
+      <button data-tab="estadisticas"><svg aria-hidden="true"><use href="#tendencia"/></svg>Estadísticas</button>
       <button data-tab="empleados"><svg aria-hidden="true"><use href="#grupo"/></svg>Empleados</button>
       <button data-tab="horarios"><svg aria-hidden="true"><use href="#reloj"/></svg>Horarios</button>
       <button data-tab="config"><svg aria-hidden="true"><use href="#huella"/></svg>Checador</button>
     </nav>
     <div class="status">
-      <div id="hoy" class="row"><svg aria-hidden="true"><use href="#calendario"/></svg><time></time></div>
       <div class="row" role="status"><svg aria-hidden="true"><use href="#sync"/></svg><span id="ultima">Última descarga: —</span></div>
       <span id="tiempoReal" class="row" role="status" hidden></span>
     </div>
-    <button class="sec" id="bloquear" title="Bloquear" hidden><svg aria-hidden="true"><use href="#candado"/></svg>Bloquear</button>
+
   </div>
 </header>
 <main class="wrap">
@@ -470,13 +710,22 @@
   <section id="reporte" aria-labelledby="tituloReporte">
     <h2 class="print-title" id="tituloImpresion"></h2>
     <div class="heading">
-      <h2 id="tituloReporte">Reporte de asistencia</h2>
+      <div><h2 id="tituloReporte">Asistencia de hoy</h2>
+        <p class="row"><time id="fechaHoy"></time> · <time id="horaHoy"></time></p></div>
       <button class="sincronizar"><svg aria-hidden="true"><use href="#sync"/></svg>Descargar checadas</button>
     </div>
-    <section class="panel today" aria-labelledby="tituloHoy">
-      <h3 class="row" id="tituloHoy"><svg aria-hidden="true"><use href="#calendario"/></svg>Hoy <time id="fechaHoy"></time></h3>
-      <div class="stats" id="tarjetas" aria-live="polite">Consultando asistencia…</div>
+    <section class="today" aria-label="Estado en vivo">
+      <div id="conteo" class="row" aria-live="polite"></div>
+      <div id="tarjetas">Consultando asistencia…</div>
+      <div class="panel bloque" id="jornada" hidden>
+        <div class="bar"><h3>Línea de tiempo</h3><div class="leyenda">
+          <span class="previsto">Horario</span><span class="real">Trabajado</span>
+          <span class="tarde">Retardo</span><span class="extra">Extra</span><span class="marca">Checada</span>
+        </div></div>
+        <div class="desliza" tabindex="0" role="region" aria-label="Horario y checadas de hoy"><div id="linea"></div></div>
+      </div>
     </section>
+    <h2 class="tituloPeriodo">Reporte de asistencia</h2>
     <h3 class="period" id="periodoReporte">Resumen del periodo</h3>
     <div class="stats" aria-label="Resumen del reporte" role="group" aria-live="polite" aria-atomic="true">
       <div class="stat"><span class="tile violet"><svg aria-hidden="true"><use href="#asiste"/></svg></span><div><p>Asistencias</p><strong id="asistencias">—</strong></div></div>
@@ -484,7 +733,7 @@
       <div class="stat"><span class="tile rose"><svg aria-hidden="true"><use href="#ausente"/></svg></span><div><p>Faltas</p><strong id="faltas">—</strong></div></div>
       <div class="stat"><span class="tile green"><svg aria-hidden="true"><use href="#reloj"/></svg></span><div><p>Horas trabajadas</p><strong id="horas">—</strong></div></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="panelReporte">
       <form id="filtros" class="filters">
         <label>Desde<input type="date" id="desde" required></label>
         <label>Hasta<input type="date" id="hasta" required></label>
@@ -499,10 +748,11 @@
         <button data-rango="mes">Este mes</button>
         <button data-rango="pasado">Mes pasado</button>
       </div>
-      <div class="bar tools">
+      <div class="bar tools" id="herramientas">
         <div class="switch" role="group" aria-label="Vista del reporte">
           <button id="detalle" aria-pressed="true">Detalle</button>
           <button id="resumen" aria-pressed="false">Resumen por empleado</button>
+          <button id="nomina" aria-pressed="false">Nómina</button>
         </div>
         <div class="actions">
           <button id="nuevaChecada" disabled><svg aria-hidden="true"><use href="#mas"/></svg>Agregar checada</button>
@@ -511,6 +761,7 @@
           <button id="excel" class="sec" disabled><svg aria-hidden="true"><use href="#bajar"/></svg>Excel</button>
         </div>
       </div>
+      <p id="notaNomina" hidden>Horas extra: las primeras 9 a la semana dobles, las demás triples (LFT art. 67-68). El pago total incluye solo sueldos capturados.</p>
       <div class="table-wrap">
       <table id="tabla" aria-labelledby="detalle">
         <thead><tr id="columnas"></tr></thead>
@@ -530,6 +781,24 @@
         </div>
       </div>
     </div>
+  </section>
+  <section id="mensual" aria-labelledby="tituloMes" hidden>
+    <div class="heading"><div><h2 id="tituloMes">Calendario</h2><p>Selecciona un día para revisar o editar las checadas.</p></div>
+      <div class="row meses">
+        <button class="sec" id="mesAntes" aria-label="Mes anterior">‹</button>
+        <input type="month" id="mesElegido" aria-label="Mes del calendario" required>
+        <button class="sec" id="mesDespues" aria-label="Mes siguiente">›</button>
+      </div>
+    </div>
+    <div class="panel bloque">
+      <div class="leyenda" id="claveMes"></div>
+      <div class="desliza" tabindex="0" role="region" aria-label="Asistencia mensual por empleado"><div id="cuadricula"></div></div>
+    </div>
+  </section>
+  <section id="estadisticas" aria-labelledby="tituloStats" hidden>
+    <div class="heading"><h2 id="tituloStats">Estadísticas</h2></div>
+    <div id="filtrosStats" class="panel"></div>
+    <div id="graficas" aria-live="polite"></div>
   </section>
   <section id="empleados" aria-labelledby="tituloEmpleados" hidden>
     <div class="heading">
@@ -576,6 +845,10 @@
           <input id="auto_minutos" type="number" min="0" step="1" required aria-describedby="apagado">
           minutos <small id="apagado">(0 = apagado)</small>
         </label>
+        <label class="row">Avisar si alguien no ha llegado (minutos después de su entrada)
+          <input id="alerta_minutos" type="number" min="0" step="1" required aria-describedby="alertaAyuda">
+          <small id="alertaAyuda">0 = apagado</small>
+        </label>
         <label class="row"><input id="iniciar_con_windows" type="checkbox">Iniciar automáticamente con Windows</label>
         <label class="row"><input type="checkbox" role="switch" id="sonido">Sonido al checar</label>
       </div>
@@ -611,6 +884,20 @@
     </div>
   </section>
 </main>
+<dialog id="ficha" class="panel" aria-labelledby="nombreFicha">
+  <div class="bar"><h2 id="nombreFicha"></h2><button class="close" id="cerrarFicha" aria-label="Cerrar ficha"><svg aria-hidden="true"><use href="#cruz"/></svg></button></div>
+  <div id="detalleFicha" aria-live="polite"></div>
+</dialog>
+<div id="tele" hidden>
+  <button id="ampliarTele" title="Pantalla completa" aria-label="Pantalla completa"><svg aria-hidden="true"><use href="#ampliar"/></svg></button>
+  <div id="reposo">
+    <div class="brand"><img src="/logo.png" alt="" width="44" height="44">Reloj Checador</div>
+    <time id="relojTele"></time><p id="fechaTele"></p>
+    <h2 id="tituloPresentes">Presentes de hoy</h2><div id="presentes"></div>
+  </div>
+  <div id="saludo" role="status" hidden></div>
+  <div id="estadoTele" role="status"></div>
+</div>
 <aside id="avisos" aria-label="Checadas en tiempo real" aria-live="polite" aria-relevant="additions"></aside>
 <dialog id="editor" class="panel" aria-labelledby="tituloEditor">
   <div class="bar">
@@ -660,6 +947,457 @@ const dos = n => String(n).padStart(2,'0');
 const iso = d => [d.getFullYear(), dos(d.getMonth()+1), dos(d.getDate())].join('-');
 const horaLocal = d => iso(d) + ' ' + [d.getHours(),d.getMinutes(),d.getSeconds()].map(dos).join(':');
 
+
+// El reloj de referencia es el de la PC que ejecuta el servidor.
+// El servidor incrustado sirve HTML solo en "/". El fragmento no viaja al servidor.
+const esPantalla = location.hash === '#pantalla' || new URLSearchParams(location.search).has('pantalla');
+if (location.hash === '#pantalla') history.replaceState(null,'','/?pantalla');
+const oscuro = matchMedia('(prefers-color-scheme: dark)');
+$('tema').value = localStorage.getItem('tema') || 'auto';
+function aplicarTema() {
+  document.documentElement.classList.toggle('oscuro', esPantalla || $('tema').value === 'oscuro' ||
+    ($('tema').value !== 'claro' && oscuro.matches));
+}
+$('tema').onchange = () => { localStorage.setItem('tema',$('tema').value); aplicarTema(); };
+oscuro.addEventListener('change', aplicarTema);
+aplicarTema();
+$('pantalla').onclick = () => window.open('/#pantalla','_blank');
+document.body.classList.toggle('kiosco',esPantalla);
+$('tele').hidden = !esPantalla;
+$('ampliarTele').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { $('estadoTele').textContent = 'No se pudo activar la pantalla completa.'; }
+};
+document.onfullscreenchange = () => {
+  const b = $('ampliarTele');
+  b.title = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
+  b.setAttribute('aria-label',b.title);
+};
+let desfase = 0, minutoVisto = '', hoyFilas = [];
+const relojPC = () => new Date(Date.now() + desfase);
+const hoyPC = () => iso(relojPC());
+const minutosDe = h => Number(h.slice(0,2))*60 + Number(h.slice(3,5));
+const minutosAhora = () => minutosDe(horaLocal(relojPC()).slice(11));
+function sincronizarHora(ahora) {
+  const ms = Date.parse(ahora?.replace(' ','T'));
+  if (Number.isFinite(ms)) desfase = ms - Date.now();
+  actualizarFecha();
+  pintarReloj();
+}
+function pintarReloj() {
+  const ahora = relojPC(), hora = horaLocal(ahora).slice(11);
+  if (esPantalla) {
+    $('relojTele').textContent = hora;
+    $('fechaTele').textContent = ahora.toLocaleDateString('es-MX',{dateStyle:'full'});
+  }
+  if (minutoVisto === hora.slice(0,5)) return;
+  minutoVisto = hora.slice(0,5);
+  $('horaHoy').textContent = minutoVisto;
+  if (guardado && $('acceso').hidden && $('final').hidden) {
+    if (fechaActual.dateTime === hoyPC()) consultarHoy();
+    else actualizarFecha();
+  }
+}
+
+const nombreDe = f => f.nombre?.trim() || 'ID ' + f.empleado;
+function avatar(f) {
+  const colores = ['violet','blue','green','amber','cyan','orange'];
+  const tono = colores[String(f.empleado).slice(-1).charCodeAt(0) % colores.length] || 'violet';
+  return `<span class="avatar ${tono}" aria-hidden="true">${esc(Array.from(nombreDe(f))[0].toUpperCase())}</span>`;
+}
+const estados = [
+  ['Trabajando','green','asiste'], ['En comida','amber','comida'], ['Sin llegar','gray','reloj'],
+  ['Salieron','blue','salida'], ['Ausencias','violet','calendario'], ['Descanso','gray','reloj']
+];
+function situacion(f, ahora, alerta) {
+  const inicio = f.horario?.[0];
+  if (f.salida) return [3, 'Ya salió a las ' + f.salida];
+  if (f.regreso_comida) return [0, 'Trabajando desde ' + f.regreso_comida];
+  if (f.salida_comida) return [1, 'En comida desde ' + f.salida_comida];
+  if (f.entrada) return [0, 'Trabajando desde ' + f.entrada];
+  if (justificacion(f.incidencias)) return [4, f.incidencias.startsWith('Festivo:') ? 'Festivo' : f.incidencias];
+  if (!inicio) return [5, 'Descanso'];
+  return [2, 'No ha llegado · entrada ' + inicio, alerta > 0 && ahora >= minutosDe(inicio)+alerta];
+}
+function pintarHoy(registros) {
+  const porId = new Map(registros.map(f => [f.empleado,f]));
+  // El reporte omite los descansos. El borrador aún no se refleja en el servidor.
+  const datos = $('pendiente').hidden ? D : JSON.parse(guardado);
+  for (const e of datos.empleados) if (!porId.has(e.id)) porId.set(e.id,{empleado:e.id,nombre:e.nombre,horario:[],checadas:[]});
+  const ahora = minutosAhora();
+  hoyFilas = Array.from(porId.values(), f => {
+    f.horario ??= [];
+    f.checadas ??= [];
+    const [tipo, texto, vencido] = situacion(f,ahora,datos.config.alerta_minutos);
+    return {...f,tipo,texto,vencido};
+  }).sort((a,b) => a.tipo-b.tipo);
+  if (esPantalla) {
+    $('estadoTele').textContent = D.estado?.tiempo_real ? '' : 'Tiempo real desconectado';
+    const lista = hoyFilas.filter(f => f.tipo < 2);
+    $('tituloPresentes').textContent = 'Presentes de hoy · ' + lista.length;
+    $('presentes').innerHTML = lista.map(f => `<div class="row">${avatar(f)}<div>${esc(nombreDe(f))}<p>${esc(f.texto)}</p></div></div>`).join('') || '<p>Aún no hay personas presentes.</p>';
+    return;
+  }
+  const conteo = estados.slice(0,5).map(([nombre,color,icon],i) =>
+    `<span class="${color}">${icono(icon)}${nombre} <b>${hoyFilas.filter(f => f.tipo === i).length}</b></span>`).join('');
+  if ($('conteo').innerHTML !== conteo) $('conteo').innerHTML = conteo;
+  const tarjetas = hoyFilas.map(f => {
+    const [,color,icon] = estados[f.tipo];
+    return `<button class="vivo panel ${f.tipo === 5 ? 'descanso' : ''}" data-ficha="${esc(f.empleado)}">
+      ${avatar(f)}<span class="datosVivo"><strong>${esc(nombreDe(f))}</strong>
+      <span class="situacion ${f.vencido ? 'rose' : color}">${icono(f.vencido ? 'alarma' : icon)}${esc(f.texto)}</span>
+      ${f.retardo || f.extra ? `<span class="badges">
+        ${f.retardo ? `<span class="badge amber">Retardo ${f.retardo} min</span>` : ''}
+        ${f.extra ? `<span class="badge green">Horas extra ${duracion(f.extra)}</span>` : ''}</span>` : ''}
+      </span></button>`;
+  }).join('') || '<p>Agrega empleados o descarga las checadas para ver la asistencia.</p>';
+  const activo = $('tarjetas').contains(document.activeElement) ? document.activeElement.dataset.ficha : null;
+  $('tarjetas').innerHTML = tarjetas;
+  if (activo != null) Array.from($('tarjetas').children).find(b => b.dataset.ficha === activo)?.focus({preventScroll:true});
+  $('jornada').hidden = !hoyFilas.length;
+  if (hoyFilas.length) pintarLinea(ahora);
+}
+
+function pintarLinea(ahora) {
+  let inicio = 420, fin = 1260;
+  for (const f of hoyFilas) {
+    for (const h of [...f.horario,...f.checadas.map(c => c[0]),f.entrada,f.salida, f.salida_comida,f.regreso_comida].filter(Boolean)) {
+      inicio = Math.min(inicio, minutosDe(h));
+      fin = Math.max(fin, minutosDe(h));
+    }
+  }
+  inicio = Math.floor(Math.min(inicio,ahora)/60)*60;
+  fin = Math.ceil(Math.max(fin,ahora)/60)*60;
+  const pos = m => (m-inicio)*100/(fin-inicio);
+  const tramo = (a,b,clase,titulo) => b > a ? `<i class="${clase}" style="left:${pos(a)}%;width:${pos(b)-pos(a)}%"
+    title="${esc(titulo)} · ${duracion(a)} – ${duracion(b)}"></i>` : '';
+  const horas = (fin-inicio)/60;
+  let eje = '';
+  for (let i=0;i<=horas;i++) eje += `<span style="left:${100*i/horas}%">${inicio/60+i}:00</span>`;
+  const filasDia = hoyFilas.map(f => {
+    const hs = f.horario.map(minutosDe);
+    let barras = '';
+    for (let i=0;i+1<hs.length;i+=2) barras += tramo(hs[i],hs[i+1],'previsto','Horario');
+    const en = f.entrada && minutosDe(f.entrada), hasta = f.salida ? minutosDe(f.salida) : ahora;
+    if (f.entrada) {
+      const corte = f.salida_comida ? minutosDe(f.salida_comida) : f.regreso_comida && hs.length===4 ? Math.max(en,hs[1]) : hasta;
+      barras += tramo(en,corte,'real','Trabajado');
+      if (f.regreso_comida) barras += tramo(minutosDe(f.regreso_comida),hasta,'real','Trabajado');
+      if (f.retardo) barras += tramo(hs[0],en,'tarde','Retardo');
+      if (f.extra) barras += tramo(Math.max(en,hasta-f.extra),hasta,'extra','Horas extra');
+    }
+    for (const [h,manual] of f.checadas) barras += `<i class="marca" style="left:${pos(minutosDe(h))}%" title="${manual?'Manual':'Checada'} · ${esc(h)}"></i>`;
+    const detalle = [nombreDe(f),f.texto,f.horario.join(' – '),f.checadas.map(c=>c[0]).join(', '),f.incidencias].filter(Boolean).join(' · ');
+    return `<div class="renglon"><span title="${esc(nombreDe(f))}">${esc(nombreDe(f))}</span>
+      <div class="pista" role="img" aria-label="${esc(detalle)}">${barras || `<small>${esc(f.texto)}</small>`}</div></div>`;
+  }).join('');
+  const primerDibujo = !$('linea').childElementCount;
+  $('linea').style.setProperty('--horas',horas);
+  $('linea').innerHTML = `<div class="eje"><div>${eje}</div></div>${filasDia}
+    <div class="cursorHora"><i style="left:${pos(ahora)}%"><b style="transform:translateX(-${Math.min(85,Math.max(15,pos(ahora)))}%)">Ahora ${duracion(ahora)}</b></i></div>`;
+  if (primerDibujo) centrarDia($('linea').parentElement,$('linea').querySelector('.cursorHora i'));
+}
+function centrarDia(contenedor,marca) {
+  contenedor.scrollLeft = 0;
+  if (marca) contenedor.scrollLeft = Math.max(0,marca.getBoundingClientRect().left-contenedor.getBoundingClientRect().left-contenedor.clientWidth*.72);
+}
+
+let esperaSaludo;
+function saludar() {
+  if (!$('saludo').hidden || !cola.length || !$('acceso').hidden) return;
+  const e = cola.shift(), nombre = nombreDe(e);
+  const frases = {'Entrada':`¡Bienvenida/o, ${nombre}!`, 'Salida a comer':'¡Buen provecho!',
+    'Regreso de comida':'¡De regreso!', 'Salida':'¡Hasta mañana!'};
+  const retraso = e.incidencias?.match(/Retardo \d+ min/)?.[0];
+  $('saludo').innerHTML = `${avatar(e)}<p>${esc(e.tipo)}${e.tipo === 'Entrada' ? '' : ' · ' + esc(nombre)}</p>
+    <h1>${esc(frases[e.tipo] || '¡Checada registrada!')}</h1>
+    <time>${esc(e.hora.slice(11,19))}</time>
+    ${frases[e.tipo] ? `<strong class="${retraso?'amber':'green'}">${retraso || 'A tiempo ✓'}</strong>` : ''}`;
+  $('saludo').hidden = false;
+  $('reposo').hidden = true;
+  esperaSaludo = setTimeout(() => {
+    $('saludo').hidden = true;
+    $('reposo').hidden = false;
+    saludar();
+  },5000);
+}
+
+// Fechas civiles a mediodía para sumar días sin desplazar el mes por la zona horaria.
+function desplazar(fecha,n) {
+  const d = new Date(fecha+'T12:00:00');
+  d.setDate(d.getDate()+n);
+  return iso(d);
+}
+const rangoAPI = (desde,hasta,ruta='reporte') => api(`/api/${ruta}?desde=${desde}&hasta=${hasta}&hoy=${hoyPC()}`);
+function fechasMes(mes) {
+  const [a,m] = mes.split('-').map(Number);
+  return Array.from({length:new Date(a,m,0).getDate()},(_,i)=>`${mes}-${dos(i+1)}`);
+}
+const categorias = {
+  green:['Asistió','✓'], amber:['Retardo o incidencia','!'], rose:['Falta','×'],
+  violet:['Ausencia justificada','A'], blue:['Festivo','F'], gray:['Descanso, sin checar o futuro','']
+};
+const leyendaMes = Object.entries(categorias).map(([clase,[texto]])=>`<span class="${clase}">${texto}</span>`).join('');
+$('claveMes').innerHTML = leyendaMes;
+function categoria(f,fecha) {
+  if (fecha > hoyPC()) return 'gray';
+  if (f?.incidencias?.startsWith('Festivo:')) return 'blue';
+  if (justificacion(f?.incidencias)) return 'violet';
+  if (f?.incidencias === 'Falta') return 'rose';
+  if (!f || f.incidencias === 'Sin checar') return 'gray';
+  if (f.retardo || f.incidencias?.split(', ').some(t=>t && !t.startsWith('Horas extra '))) return 'amber';
+  return f.entrada ? 'green' : 'gray';
+}
+function celdaMes(e,fecha,f,mini=false) {
+  const color = categoria(f,fecha), [estado,simbolo] = categorias[color];
+  const detalle = [e.nombre || e.id,fechaLegible(fecha),fecha > hoyPC() ? 'Futuro' : !f ? 'Descanso' :
+    f.incidencias === 'Sin checar' ? 'Sin checar' : estado, f?.checadas?.map(c=>c[0]).join(' · '),
+    f?.incidencias !== 'Sin checar' && f?.incidencias, f?.horas && `${f.horas} h`].filter(Boolean).join(' · ');
+  return `<button class="celda ${color} ${fecha===hoyPC()?'actual':''}" data-dia-mes="${fecha}" data-id="${esc(e.id)}"
+    title="${esc(detalle)}" aria-label="${esc(detalle)}">${mini ? Number(fecha.slice(-2)) : simbolo}</button>`;
+}
+let revisionMes = 0, filasMes = new Map();
+async function cargarMes() {
+  if ($('mensual').hidden || !guardado || !$('acceso').hidden) return;
+  const mes = $('mesElegido').value, rev = ++revisionMes, zona = $('cuadricula');
+  if (!mes) { zona.textContent = 'Elige un mes.'; return; }
+  const fechas = fechasMes(mes);
+  if (zona.dataset.mes !== mes) zona.textContent = 'Consultando asistencia…';
+  try {
+    const datos = await rangoAPI(fechas[0],fechas.at(-1));
+    if (rev !== revisionMes) return;
+    filasMes = new Map(datos.map(f=>[f.empleado+'|'+f.fecha,f]));
+    const empleados = JSON.parse(guardado).empleados;
+    const cabecera = fechas.map(fecha => {
+      const dia = DIAS[(new Date(fecha+'T12:00:00').getDay()+6)%7];
+      return `<div class="${fecha===hoyPC()?'activo':''}">${dia.slice(0,2)}<b>${Number(fecha.slice(-2))}</b></div>`;
+    }).join('');
+    const foco = document.activeElement, cambioMes = zona.dataset.mes !== mes;
+    zona.style.setProperty('--dias',fechas.length);
+    zona.dataset.mes = mes;
+    zona.innerHTML = empleados.length ? `<div class="filaMes cabMes"><strong>Empleado</strong>${cabecera}</div>` +
+      empleados.map(e=>`<div class="filaMes">${persona({empleado:e.id,nombre:e.nombre})}
+        ${fechas.map(d=>celdaMes(e,d,filasMes.get(e.id+'|'+d))).join('')}</div>`).join('') : '<p>Aún no hay empleados.</p>';
+    if (cambioMes) centrarDia(zona.parentElement,zona.querySelector('.actual'));
+    if (foco.dataset.diaMes) Array.from(zona.querySelectorAll('.celda')).find(b=>b.dataset.id===foco.dataset.id &&
+      b.dataset.diaMes===foco.dataset.diaMes)?.focus({preventScroll:true});
+  } catch(e) { if (rev===revisionMes) zona.textContent = e.message; }
+}
+$('mesElegido').onchange = cargarMes;
+for (const [id,n] of [['mesAntes',-1],['mesDespues',1]]) $(id).onclick = () => {
+  const [a,m] = ($('mesElegido').value || hoyPC().slice(0,7)).split('-').map(Number);
+  $('mesElegido').value = iso(new Date(a,m-1+n,1)).slice(0,7);
+  cargarMes();
+};
+$('cuadricula').onkeydown = evento => {
+  const celda = evento.target.closest('.celda');
+  if (!celda) return;
+  const fila = celda.parentElement, columna = Array.from(fila.children).indexOf(celda);
+  const destino = {ArrowLeft:celda.previousElementSibling,ArrowRight:celda.nextElementSibling,
+    ArrowUp:fila.previousElementSibling?.children[columna],ArrowDown:fila.nextElementSibling?.children[columna]}[evento.key];
+  if (destino?.classList?.contains('celda')) {
+    evento.preventDefault();
+    destino.focus();
+  }
+};
+$('cuadricula').onclick = evento => {
+  const b = evento.target.closest('[data-dia-mes]');
+  if (!b) return;
+  const {id, diaMes:fecha} = b.dataset;
+  abrirEditor(filasMes.get(id+'|'+fecha) || {empleado:id,fecha,checadas:[]});
+};
+
+const dinero = new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'});
+const moneda = n => dinero.format(n);
+let revisionFicha = 0;
+$('cerrarFicha').onclick = () => $('ficha').close();
+$('ficha').onclose = () => { revisionFicha++; actualizarReporte(); };
+document.addEventListener('click',evento=>{
+  const b = evento.target.closest('[data-ficha]');
+  if (b) abrirFicha(b.dataset.ficha,b.closest('[data-index]')?.dataset.index);
+  const sueldo = evento.target.closest('[data-sueldo]');
+  if (sueldo) {
+    abrir('empleados');
+    const i = D.empleados.findIndex(e=>e.id===sueldo.dataset.sueldo);
+    const campo = $('tEmpleados').querySelector(`[data-index="${i}"] [data-key="sueldo_hora"]`);
+    if (campo) { campo.scrollIntoView({block:'center'}); campo.focus(); }
+  }
+});
+function medidas(pares) {
+  return `<div class="medidas">${pares.map(([k,v])=>`<div><p>${k}</p><b>${v}</b></div>`).join('')}</div>`;
+}
+async function abrirFicha(id,indice) {
+  const guardados = JSON.parse(guardado);
+  const e = indice != null ? D.empleados[indice] : guardados.empleados.find(e=>e.id===id);
+  const catalogo = indice != null ? D.horarios : guardados.horarios;
+  const ficha = $('ficha'), zona = $('detalleFicha'), rev = ++revisionFicha;
+  const hoy = hoyPC(), fechas = fechasMes(hoy.slice(0,7));
+  const nombre = e?.nombre || hoyFilas.find(f=>f.empleado===id)?.nombre || 'Empleado';
+  $('nombreFicha').innerHTML = avatar({empleado:id,nombre}) + esc(nombre);
+  zona.textContent = 'Consultando ficha…';
+  ficha.showModal();
+  ficha.scrollTop = 0;
+  const horarios = (e?.horarios || []).map(k=>catalogo.find(h=>h.id===k)).filter(Boolean).map(h=>{
+    const dias = DIAS.filter((d,j)=>h.dias.includes(j+1)).map(d=>d.slice(0,3)).join(', ');
+    const turnos = [h.entrada,h.comida_salida,h.comida_entrada,h.salida].filter(Boolean).join(' – ');
+    return `<p><b>${esc(h.nombre)}</b> · ${dias} · ${esc(turnos)} · ${h.tolerancia} min de tolerancia</p>`;
+  }).join('');
+  if (indice != null && !guardados.empleados.some(e=>e.id===id)) {
+    zona.innerHTML = `<p>Guarda el empleado para consultar su asistencia y vacaciones.</p><h3>Horarios</h3>${horarios || '<p>Sin horarios asignados.</p>'}`;
+    return;
+  }
+  const [historial,saldos] = await Promise.allSettled([rangoAPI(desplazar(hoy,-89),hoy),api('/api/vacaciones?hoy='+hoy)]);
+  if (rev!==revisionFicha || !ficha.open) return;
+  const saldo = saldos.value?.find(v=>v.empleado===id);
+  const anios = saldo?.anios, cumple = anios+1;
+  const lista = (historial.value || []).filter(f=>f.empleado===id);
+  const mes = lista.filter(f=>f.fecha>=fechas[0]), m = indicadores(mes);
+  const ultimas = lista.filter(f=>f.retardo || f.incidencias==='Falta').sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,5);
+  const inicio = (new Date(fechas[0]+'T12:00:00').getDay()+6)%7;
+  zona.innerHTML = `<p>ID ${esc(id || 'pendiente')} · Ingreso ${e?.ingreso ? esc(fechaLegible(e.ingreso)) : 'sin registrar'} · ${e?.sueldo_hora ? moneda(e.sueldo_hora)+'/h' : 'Sin sueldo registrado'}</p>
+    <h3>Horarios</h3>${horarios || '<p>Sin horarios asignados.</p>'}
+    <h3>Vacaciones por ley</h3>${saldo ? `
+    <p>Antigüedad de ${anios} ${anios===1?'año':'años'} · ${fechaLegible(saldo.periodo_desde)} al ${fechaLegible(saldo.periodo_hasta)}</p>
+    ${medidas([['Derecho',saldo.derecho],['Tomados',saldo.tomados],['Restantes',saldo.restantes]])}
+    <p>Cumple ${cumple} ${cumple===1?'año':'años'} el ${fechaLegible(saldo.siguiente_fecha)} y tendrá ${saldo.siguiente} días.</p>` :
+    `<p>${saldos.reason ? 'No se pudo consultar el saldo.' : 'Registra y guarda la fecha de ingreso para consultar la antigüedad y el saldo.'}</p>`}
+    ${historial.reason ? '<p>No se pudo consultar la asistencia.</p>' : `
+    <h3>Asistencia · ${relojPC().toLocaleDateString('es-MX',{month:'long',year:'numeric'})}</h3>
+    ${medidas([['Puntualidad',porcentaje(m.puntualidad)],['Horas',duracion(m.minutos)],['Horas extra',duracion(m.extra)]])}
+    <div class="mini">${DIAS.map(d=>`<b>${d.slice(0,2)}</b>`).join('')}${'<span></span>'.repeat(inicio)}
+      ${fechas.map(d=>celdaMes({id,nombre},d,mes.find(f=>f.fecha===d),true)).join('')}</div>
+    <div class="leyenda">${leyendaMes}</div>
+    <h3>Faltas y retardos · últimos 90 días</h3>
+    ${ultimas.map(f=>`<div class="bar reciente">${fechaLegible(f.fecha)}<span class="badge ${f.retardo?'amber':'rose'}">${f.retardo?'Retardo '+f.retardo+' min':'Falta'}</span></div>`).join('') || '<p>Sin faltas ni retardos.</p>'}`}`;
+}
+$('detalleFicha').onclick = evento => {
+  const b = evento.target.closest('[data-dia-mes]');
+  if (!b || consultando || ocupado) return;
+  $('ficha').close();
+  abrirEditor({empleado:b.dataset.id,fecha:b.dataset.diaMes, nombre:$('nombreFicha').textContent});
+};
+
+const porcentaje = n => n == null ? '—' : n.toLocaleString('es-MX',{maximumFractionDigits:1})+'%';
+const seleccionar = lista => filtro.value ? lista.filter(f=>f.empleado===filtro.value) : lista;
+function indicadores(lista) {
+  const m = {minutos:0,extra:0,faltas:0,retardos:0,asistencias:0};
+  for (const f of lista) {
+    if (f.entrada) m.asistencias++;
+    if (f.retardo>0) m.retardos++;
+    if (f.incidencias==='Falta') m.faltas++;
+    if (f.horas) {
+      const [h,min] = f.horas.split(':').map(Number);
+      m.minutos += h*60+min;
+    }
+    m.extra += f.extra || 0;
+  }
+  m.puntualidad = m.asistencias ? 100*(m.asistencias-m.retardos)/m.asistencias : null;
+  return m;
+}
+function ranking(lista,campo,titulo,clase,formato) {
+  const orden = [...lista].sort((a,b)=>b[campo]-a[campo]), max = orden[0]?.[campo] || 1;
+  return `<div class="panel bloque"><h3>${titulo}</h3>${orden.map(f=>
+    `<div class="ranking"><span>${esc(nombreDe(f))}</span><div><i class="${clase}" style="width:${100*f[campo]/max}%"></i></div><b>${formato(f[campo])}</b></div>`
+  ).join('') || '<p>Sin registros.</p>'}</div>`;
+}
+function graficaSemanas(lista,desde,hasta) {
+  const semanas = new Map();
+  for (let d=desde;d<=hasta;d=desplazar(d,1)) {
+    const lunes = desplazar(d,-((new Date(d+'T12:00:00').getDay()+6)%7));
+    if (!semanas.has(lunes)) semanas.set(lunes,{inicio:d,lista:[]});
+    semanas.get(lunes).fin = d;
+  }
+  for (const f of lista) {
+    const d = new Date(f.fecha+'T12:00:00');
+    semanas.get(desplazar(f.fecha,-((d.getDay()+6)%7)))?.lista.push(f);
+  }
+  return `<div class="panel bloque semanal"><h3>Puntualidad por semana</h3>
+    <p>Entradas sin retardo entre todas las asistencias. Semanas de lunes a domingo.</p>
+    <div class="desliza" tabindex="0" role="region" aria-label="Puntualidad semanal">
+    <div class="columnas">${Array.from(semanas.values(),s=>{
+      const m = indicadores(s.lista), valor = porcentaje(m.puntualidad);
+      const detalle = `${fechaLegible(s.inicio)} al ${fechaLegible(s.fin)} · ${valor} · ${m.asistencias} asistencias`;
+      return `<div title="${detalle}" role="img" aria-label="${detalle}"><b>${valor}</b>
+        <div><i style="height:${m.puntualidad ?? 0}%"></i></div><span>${s.inicio.slice(8)}/${s.inicio.slice(5,7)}</span></div>`;
+    }).join('')}</div></div></div>`;
+}
+let revisionStats = 0;
+async function pintarStats() {
+  const zona = $('graficas'), rev = ++revisionStats;
+  if ($('estadisticas').hidden) return;
+  if (totalReporte===undefined) { zona.textContent = $('sinFilas').textContent.trim(); return; }
+  const desde = $('desde').value, hoy = hoyPC();
+  if (desde > hoy) { zona.textContent = 'El periodo aún no empieza'; return; }
+  const hastaHoy = $('hasta').value > hoy;
+  const hasta = hastaHoy ? hoy : $('hasta').value;
+  const dias = 1+(Date.parse(hasta)-Date.parse(desde))/86400000;
+  const ini = desplazar(desde,-dias), fin = desplazar(desde,-1);
+  const actual = seleccionar(hastaHoy ? filas.filter(f=>f.fecha<=hasta) : filas), m = indicadores(actual);
+  zona.textContent = 'Comparando periodos…';
+  let previo;
+  try { previo = indicadores(seleccionar(await rangoAPI(ini,fin))); }
+  catch { /* Los indicadores actuales siguen disponibles sin la comparación. */ }
+  if (rev!==revisionStats) return;
+  const kpis = [
+    ['puntualidad','Puntualidad',porcentaje,1],['retardos','Retardos',String,-1],
+    ['faltas','Faltas',String,-1],['minutos','Horas trabajadas',duracion,1],['extra','Horas extra',duracion,-1]
+  ];
+  const empleados = resumir(actual);
+  const rangoLegible = (inicio,fin) => {
+    const primero = hastaHoy && inicio.slice(0,4)===fin.slice(0,4)
+      ? new Date(inicio+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})
+      : fechaLegible(inicio);
+    return `${primero} al ${fechaLegible(fin)}`;
+  };
+  zona.innerHTML = `<p>${rangoLegible(desde,hasta)}${hastaHoy ? ' (hasta hoy)' : ''} · ${previo ? `Comparado con ${rangoLegible(ini,fin)}` : 'No se pudo consultar el periodo anterior'}</p>
+    <div class="kpis">${kpis.map(([k,titulo,formato,sentido])=>{
+      const antes = previo?.[k], dif = m[k]==null || antes==null ? null : m[k]-antes;
+      const cambio = dif == null ? 'Sin comparación' : !dif ? 'Sin cambio' :
+        `${dif>0?'↑':'↓'} ${k==='puntualidad' ? Number(Math.abs(dif).toFixed(1))+' pp' : formato(Math.abs(dif))}`;
+      return `<div class="panel"><p>${titulo}</p><strong>${formato(m[k])}</strong>
+        <span class="${!dif?'gray':dif*sentido>0?'green':'rose'}">${cambio}</span>
+        <small>Anterior · ${antes==null?'—':formato(antes)}</small></div>`;
+    }).join('')}</div>
+    <div class="comparativas">${ranking(empleados,'minutos','Horas por empleado','real',duracion)}
+    ${ranking(empleados,'retardos','Retardos por empleado','tarde',String)}</div>${graficaSemanas(actual,desde,hasta)}`;
+}
+
+// La nómina se solicita solo al abrir esa vista y al actualizar sus fechas o datos.
+let nomina = false, pagos = null, revisionPagos = 0;
+const camposPago = ['dias','minutos_normales','minutos_extra','minutos_dobles','minutos_triples','pago_extra'];
+const etiquetasPago = ['Días trabajados','Horas normales','Horas extra','Dobles','Triples','Pago de horas extra'];
+function sumaPagos() {
+  const suma = {empleado:'Totales', nombre:''};
+  for (const k of camposPago) suma[k] = visibles.reduce((n,f)=>n+(f[k] || 0),0);
+  suma.sueldo_hora = visibles.some(f=>f.sueldo_hora>0);
+  suma.pago_extra = Math.round(suma.pago_extra*100)/100;
+  return suma;
+}
+function filaPago(f,final=false) {
+  const importe = f.sueldo_hora ? moneda(f.pago_extra) : '—' + (final ? '' :
+    ` <button class="capturar" data-sueldo="${esc(f.empleado)}">Capturar sueldo</button>`);
+  return `<tr class="${final?'totales':''}"><td>${final?'Totales':persona(f)}</td>${camposPago.map((k,i)=>
+    `<td data-label="${etiquetasPago[i]}">${k==='pago_extra'?importe:valorCampo(f,k)}</td>`).join('')}</tr>`;
+}
+async function consultarPagos() {
+  if (!nomina || pagos || totalReporte===undefined) return;
+  const rev = ++revisionPagos;
+  $('tReporte').replaceChildren();
+  $('pie').hidden = true;
+  $('imprimir').disabled = $('exportar').disabled = $('excel').disabled = true;
+  estadoReporte('Consultando nómina…','');
+  try {
+    const datos = await rangoAPI($('desde').value,$('hasta').value,'nomina');
+    if (rev!==revisionPagos) return;
+    pagos = datos;
+    if (nomina) filtrar();
+  } catch(e) {
+    if (rev===revisionPagos && nomina) estadoReporte('No se pudo consultar la nómina',e.message);
+  }
+}
+
 function abrir(id) {
   for (const boton of tabs) {
     const activo = boton.dataset.tab === id;
@@ -667,7 +1405,16 @@ function abrir(id) {
     if (activo) boton.setAttribute('aria-current', 'page');
     else boton.removeAttribute('aria-current');
   }
-  if (id === 'reporte') actualizarReporte();
+  if (id === 'estadisticas') {
+    $('filtrosStats').append($('filtros'),$('rangos'));
+    $('consultar').lastChild.textContent = 'Ver estadísticas';
+    pintarStats();
+  } else if (id === 'reporte') {
+    $('consultar').lastChild.textContent = 'Ver reporte';
+    $('herramientas').before($('filtros'),$('rangos'));
+    consultarPagos();
+  } else if (id === 'mensual') cargarMes();
+  if (id === 'reporte' || id === 'estadisticas') actualizarReporte();
 }
 for (const boton of tabs) boton.onclick = () => abrir(boton.dataset.tab);
 
@@ -721,6 +1468,12 @@ function bloquear() {
   recordarClave('');
   $('formClave').reset();
   $('editor').close();
+  $('ficha').close();
+  revisionMes++; revisionStats++; revisionPagos++;
+  clearTimeout(esperaSaludo);
+  $('saludo').hidden = true;
+  $('reposo').hidden = false;
+  $('presentes').replaceChildren();
   cola.length = 0;
   $('avisos').replaceChildren();
   $('errorAcceso').textContent = '';
@@ -746,6 +1499,7 @@ $('entrar').onsubmit = async evento => {
     $('msg').hidden = true;
     // El bloqueo también puede ocurrir mientras se edita un borrador.
     if (guardado && !$('pendiente').hidden) {
+      sincronizarHora(datos.ahora);
       Object.assign(D, {estado:datos.estado, total_checadas:datos.total_checadas, con_clave:datos.con_clave});
       ultimoEvento = datos.ultimo_evento ?? 0;
       pintarEstado();
@@ -865,7 +1619,7 @@ function justificacion(texto) {
   return texto?.startsWith('Festivo:') ? 'festivos' : ausencias[texto]?.[0];
 }
 function insigniaHoy(e) {
-  const hoy = iso(new Date());
+  const hoy = hoyPC();
   const periodo = e.vacaciones.find(v => v.desde && v.desde <= hoy && hoy <= v.hasta);
   const tipo = ausencias[periodo?.tipo];
   return tipo ? `<span class="badge ${tipo[1]}">${tipo[2]}</span>` : '';
@@ -886,10 +1640,12 @@ function vacacionesHTML(e) {
 }
 function pintarEmpleados() {
   $('tEmpleados').innerHTML = D.empleados.length ?
-    `<div class="edit-grid column-label" aria-hidden="true"><span>ID en el reloj</span><span>Nombre</span><span>Horarios</span></div>` +
     D.empleados.map((e,i) => `<div class="edit-grid" data-index="${i}">
+      ${persona({empleado:e.id,nombre:e.nombre})}
       <label><span>ID en el reloj</span><input data-key="id" value="${esc(e.id)}" required></label>
       <label><span>Nombre</span><input data-key="nombre" value="${esc(e.nombre)}"></label>
+      <label><span>Fecha de ingreso</span><input type="date" data-key="ingreso" value="${esc(e.ingreso)}"></label>
+      <label><span>Sueldo por hora ($)</span><input type="number" min="0" step="0.01" placeholder="Opcional" data-key="sueldo_hora" value="${esc(e.sueldo_hora || '')}"></label>
       <fieldset><legend>Horarios</legend><div class="days">${opciones(e)}</div>
         <p class="amber" role="status">${esc(avisoHorarios(e))}</p></fieldset>
       ${quitar('empleado',i)}
@@ -944,7 +1700,7 @@ $('agregarFestivo').onclick = () => {
   $('tFestivos').lastElementChild.querySelector('input').focus();
 };
 $('cargarFestivos').onclick = () => {
-  const anio = new Date().getFullYear();
+  const anio = relojPC().getFullYear();
   const lunes = (mes,n) => 1 + (8 - new Date(anio,mes-1,1).getDay()) % 7 + 7*(n-1);
   const oficiales = [
     [1,1,'Año Nuevo'], [2,lunes(2,1),'Día de la Constitución'],
@@ -960,7 +1716,7 @@ $('cargarFestivos').onclick = () => {
   cambios();
 };
 function pintar() {
-  for (const id of [...camposConexion,'auto_minutos']) $(id).value = D.config[id];
+  for (const id of [...camposConexion,'auto_minutos','alerta_minutos']) $(id).value = D.config[id];
   $('iniciar_con_windows').checked = D.config.iniciar_con_windows;
   $('version').textContent = D.version ? 'Versión ' + D.version : '';
   pintarEstado();
@@ -1055,11 +1811,13 @@ async function consultarEventos() {
       ultimoEvento = e.seq;
       cola.push(e);
     }
-    mostrarAvisos();
+    if (esPantalla) saludar();
+    else mostrarAvisos();
     sonar();
     // Una repetida genera un evento aunque el total de checadas no cambie.
-    pendienteReporte = true;
+    pendienteReporte = !esPantalla;
     consultarHoy();
+    cargarMes();
     refrescarEstado();
   } catch { /* El siguiente sondeo retoma la última secuencia recibida. */ }
   finally { sondeando = false; }
@@ -1068,22 +1826,33 @@ async function refrescarEstado() {
   if (!guardado || !$('acceso').hidden || !$('final').hidden) return;
   const revision = ++revisionEstado;
   try {
-    const {estado, total_checadas, con_clave, ultimo_evento} = await api('/api/datos');
+    const datos = await api('/api/datos');
+    const {estado, total_checadas, con_clave, ultimo_evento} = datos;
     // Una carga completa o un cierre puede haberse adelantado a esta respuesta.
     if (revision !== revisionEstado) return;
+    sincronizarHora(datos.ahora);
+    if (esPantalla) {
+      D.empleados = datos.empleados;
+      D.config = datos.config;
+      $('estadoTele').textContent = estado?.tiempo_real ? '' : 'Tiempo real desconectado';
+    }
     if (ultimo_evento < D.ultimo_evento) ultimoEvento = 0; // Reinicio del servidor.
     D.ultimo_evento = ultimo_evento;
     if (D.con_clave !== con_clave) {
       D.con_clave = con_clave;
       pintarClave();
     }
-    if (D.total_checadas !== total_checadas && !pendienteReporte) consultarHoy();
+    if (D.total_checadas !== total_checadas) {
+      consultarHoy();
+      cargarMes();
+    }
     D.estado = estado;
     D.total_checadas = total_checadas;
     $('sinConexion').hidden = true;
   } catch {
     if (revision !== revisionEstado) return;
     $('sinConexion').hidden = false;
+    if (esPantalla) $('estadoTele').textContent = 'Sin conexión · Reintentando…';
     actualizarReporte();
     return;
   }
@@ -1097,7 +1866,8 @@ function actualizarReporte() {
   }
 }
 function puedeActualizarReporte() {
-  return !ocupado && !consultando && $('acceso').hidden && !$('editor').open && $('pendiente').hidden && !$('reporte').hidden &&
+  return !esPantalla && !ocupado && !consultando && $('acceso').hidden && !$('editor').open && !$('ficha').open &&
+    $('pendiente').hidden && (!$('reporte').hidden || !$('estadisticas').hidden) &&
     !document.activeElement.matches('input');
 }
 function actualizarFiltro() {
@@ -1127,7 +1897,8 @@ $('tEmpleados').oninput = ({target:t}) => {
     fila.querySelector('[data-ausencia]').innerHTML = insigniaHoy(e);
   } else {
     const k = t.dataset.key;
-    e[k] = k === 'id' ? t.value.trim() : t.value;
+    e[k] = k === 'id' ? t.value.trim() : k === 'sueldo_hora' ? +t.value : t.value;
+    if (k==='nombre' || k==='id') fila.querySelector('.person').outerHTML = persona({empleado:e.id,nombre:e.nombre});
   }
   cambios();
 };
@@ -1148,7 +1919,7 @@ $('tHorarios').onchange = ({target:t}) => {
   if (t.dataset.dia || t.dataset.key === 'nombre') pintarEmpleados();
 };
 $('agregarEmpleado').onclick = () => {
-  D.empleados.push({id:'', nombre:'', horarios:[], vacaciones:[]});
+  D.empleados.push({id:'', nombre:'', ingreso:'', sueldo_hora:0, horarios:[], vacaciones:[]});
   pintarEmpleados();
   cambios();
   $('tEmpleados').lastElementChild.querySelector('input').focus();
@@ -1244,8 +2015,12 @@ async function cargar(datos) {
     revisionEstado++;
     $('sinConexion').hidden = true;
     D.config.auto_minutos ??= 15;
+    D.config.alerta_minutos ??= 0;
+    sincronizarHora(D.ahora);
     D.config.iniciar_con_windows ??= true;
     for (const e of D.empleados) {
+      e.ingreso ??= '';
+      e.sueldo_hora ??= 0;
       if (!Array.isArray(e.horarios)) e.horarios = typeof e.horario === 'number' ? [e.horario] : [];
       if (!Array.isArray(e.vacaciones)) e.vacaciones = [];
       for (const v of e.vacaciones) {
@@ -1361,6 +2136,7 @@ $('salir').onclick = async () => {
     await api('/api/cerrar', {});
     clearInterval(sondeo);
     clearInterval(sondeoEventos);
+    clearInterval(tic);
     sesion++;
     cola.length = 0;
     $('avisos').replaceChildren();
@@ -1378,6 +2154,8 @@ $('salir').onclick = async () => {
 
 function vaciarReporte(titulo, ayuda = '') {
   totalReporte = undefined;
+  revisionStats++; revisionPagos++; pagos = null;
+  $('graficas').textContent = [titulo,ayuda].join(' ');
   filas = visibles = [];
   $('tReporte').replaceChildren();
   $('pie').hidden = true;
@@ -1404,7 +2182,7 @@ function revisarFechas() {
   return desde && hasta && !invertidas;
 }
 function periodo(tipo) {
-  const hoy = new Date();
+  const hoy = relojPC();
   if (tipo === 'hoy') return [iso(hoy), iso(hoy)];
   const anio = hoy.getFullYear(), mes = hoy.getMonth(), dia = hoy.getDate();
   const fecha = (mes, dia) => iso(new Date(anio, mes, dia, 12));
@@ -1431,34 +2209,28 @@ $('filtros').onsubmit = async evento => {
   $('msg').hidden = true;
   if (guardado || await cargar()) await verReporte();
 };
-const consultarDia = fecha => api(`/api/reporte?desde=${fecha}&hasta=${fecha}&hoy=${iso(new Date())}`);
+const consultarDia = fecha => rangoAPI(fecha,fecha);
 let reintentarHoy = false;
 async function consultarHoy() {
   const revision = ++revisionHoy;
   try {
-    const registros = await consultarDia(iso(new Date()));
+    const registros = await consultarDia(hoyPC());
     if (revision !== revisionHoy) return;
-    const grupos = [
-      ['Presentes','green','asiste', f => f.entrada],
-      ['Sin checar','gray','ausente', f => f.incidencias === 'Sin checar'],
-      ['Retardos de hoy','amber','alarma', f => f.retardo > 0],
-      ['Ausencias justificadas','violet','calendario', f => justificacion(f.incidencias)]
-    ];
-    $('tarjetas').innerHTML = grupos.map(([titulo,color,icon,incluir]) => {
-      const lista = registros.filter(incluir);
-      return `<div class="card ${color}"><div class="row">${icono(icon)}${titulo}<strong>${lista.length}</strong></div>
-        <ul>${lista.map(f => `<li>${esc(f.nombre.trim() || 'ID ' + f.empleado)}</li>`).join('') || '<li></li>'}</ul></div>`;
-    }).join('');
+    pintarHoy(registros);
     reintentarHoy = false;
   } catch {
     if (revision !== revisionHoy) return;
-    $('tarjetas').textContent = 'No se pudo consultar la asistencia de hoy. Se reintentará en unos segundos.';
+    $('conteo').replaceChildren();
+    $('jornada').hidden = true;
+    $(esPantalla?'presentes':'tarjetas').textContent = 'No se pudo consultar la asistencia de hoy. Se reintentará en unos segundos.';
     reintentarHoy = true;
   }
 }
 async function verReporte(automatico = false) {
   if (consultando || ocupado) return;
   if (!automatico) consultarHoy();
+  if (esPantalla) return;
+  cargarMes();
   if (!revisarFechas()) {
     vaciarReporte('Revisa las fechas del reporte', 'Selecciona un periodo válido.');
     return;
@@ -1469,9 +2241,10 @@ async function verReporte(automatico = false) {
   controles();
   if (!automatico) vaciarReporte('Consultando reporte…');
   try {
-    filas = await api(`/api/reporte?desde=${$('desde').value}&hasta=${$('hasta').value}&hoy=${iso(new Date())}`);
-    filtrar(automatico ? pagina : 0);
+    filas = await rangoAPI($('desde').value,$('hasta').value);
     totalReporte = total;
+    revisionPagos++; pagos = null;
+    filtrar(automatico ? pagina : 0);
   } catch (e) {
     if (automatico) {
       pendienteReporte = true;
@@ -1485,22 +2258,26 @@ async function verReporte(automatico = false) {
   }
 }
 filtro.onchange = () => {
-  if (filas.length) filtrar();
+  if (totalReporte!==undefined) filtrar();
 };
-function cambiarVista(esResumen) {
+function cambiarVista(esResumen,esNomina=false) {
   resumen = esResumen;
-  $('detalle').setAttribute('aria-pressed', !resumen);
-  $('resumen').setAttribute('aria-pressed', resumen);
-  $('tabla').classList.toggle('summary', resumen);
-  $('tabla').setAttribute('aria-labelledby', resumen ? 'resumen' : 'detalle');
-  const titulos = resumen
+  nomina = esNomina;
+  const vista = nomina ? 'nomina' : resumen ? 'resumen' : 'detalle';
+  for (const id of ['detalle','resumen','nomina']) $(id).setAttribute('aria-pressed', id===vista);
+  $('notaNomina').hidden = !nomina;
+  $('tabla').classList.toggle('summary', resumen || nomina);
+  $('tabla').classList.toggle('pagos', nomina);
+  $('tabla').setAttribute('aria-labelledby', vista);
+  const titulos = nomina ? ['Empleado',...etiquetasPago] : resumen
     ? ['Empleado','Días trabajados','Faltas','Vacaciones','Permisos','Incapacidades','Festivos','Retardos','Minutos de retardo','Horas trabajadas','Horas extra','Incidencias']
     : ['Empleado','Fecha','Entrada','Sale a comer','Regreso','Salida','Horas','Extra','Incidencias','Acción'];
   $('columnas').innerHTML = titulos.map(t => `<th scope="col">${t}</th>`).join('');
-  if (filas.length) filtrar();
+  if (totalReporte!==undefined) filtrar();
 }
 $('detalle').onclick = () => cambiarVista(false);
 $('resumen').onclick = () => cambiarVista(true);
+$('nomina').onclick = () => cambiarVista(false,true);
 
 const duracion = minutos => Math.floor(minutos / 60) + ':' + dos(minutos % 60);
 function resumir(detalle) {
@@ -1542,10 +2319,11 @@ function resumir(detalle) {
   }));
 }
 function filtrar(paginaInicial = 0) {
-  const detalle = filtro.value ? filas.filter(f => f.empleado === filtro.value) : filas;
+  pintarStats();
+  const detalle = seleccionar(filas);
   const empleados = resumir(detalle);
-  visibles = resumen ? empleados : detalle;
-  if (!resumen && esHoy()) {
+  visibles = nomina ? seleccionar(pagos || []) : resumen ? empleados : detalle;
+  if (!nomina && !resumen && esHoy()) {
     const hora = f => f.entrada || f.checadas?.[0]?.[0] || '24:00';
     visibles = detalle.slice().sort((a,b) => hora(a).localeCompare(hora(b)));
   }
@@ -1557,11 +2335,12 @@ function filtrar(paginaInicial = 0) {
   $('imprimir').disabled = $('exportar').disabled = $('excel').disabled = !visibles.length;
   $('pie').hidden = !visibles.length;
   $('sinFilas').hidden = !!visibles.length;
-  const vista = resumen ? 'Resumen por empleado' : 'Detalle de asistencia';
+  const vista = nomina ? 'Nómina' : resumen ? 'Resumen por empleado' : 'Detalle de asistencia';
   const desde = fechaLegible($('desde').value);
   const periodo = esHoy() ? desde : `${desde} al ${fechaLegible($('hasta').value)}`;
   $('tituloImpresion').textContent = `${vista} · ${periodo}`;
   $('periodoReporte').textContent = 'Resumen del periodo · ' + periodo;
+  if (nomina && !pagos) { consultarPagos(); return; }
   if (!visibles.length) {
     estadoReporte('Sin registros en este periodo', filtro.value ?
       'Selecciona otro empleado o cambia las fechas.' : 'Prueba con otras fechas o descarga las checadas del reloj.');
@@ -1577,11 +2356,8 @@ function fechaLegible(fecha) {
   return Number.isNaN(dia.getTime()) ? fecha : fechaCorta.format(dia);
 }
 function persona(f) {
-  const nombre = f.nombre.trim() || 'Sin nombre';
-  const iniciales = nombre.split(/\s+/).slice(0,2).map(p => p[0]).join('').toUpperCase();
-  const color = ['violet','blue','green','amber'][f.empleado.charCodeAt(f.empleado.length-1) % 4] || 'violet';
-  return `<div class="person"><span aria-hidden="true" class="avatar ${color}">${esc(iniciales)}</span>
-    <div>${esc(nombre)}<small>ID ${esc(f.empleado)}</small></div></div>`;
+  return `<button type="button" class="person" data-ficha="${esc(f.empleado)}" title="Ver ficha de ${esc(nombreDe(f))}">
+    ${avatar(f)}<span>${esc(nombreDe(f))}<small>ID ${esc(f.empleado)}</small></span></button>`;
 }
 function incidencias(texto) {
   if (!texto) return '<span class="badge green">Sin incidencias</span>';
@@ -1594,6 +2370,7 @@ function incidencias(texto) {
   }).join('');
 }
 function filaHTML(f,i) {
+  if (nomina) return filaPago(f);
   if (resumen) return `<tr>
     <td>${persona(f)}</td>
     <td data-label="Días trabajados">${f.dias_trabajados}</td>
@@ -1624,8 +2401,8 @@ function mostrarPagina(n) {
   pagina = n;
   const inicio = pagina * porPagina, fin = Math.min(inicio + porPagina, visibles.length);
   const paginas = Math.ceil(visibles.length / porPagina);
-  $('tReporte').innerHTML = visibles.slice(inicio,fin).map(filaHTML).join('');
-  const unidad = resumen ? 'empleado' : 'registro';
+  $('tReporte').innerHTML = visibles.slice(inicio,fin).map(filaHTML).join('') + (nomina ? filaPago(sumaPagos(),true) : '');
+  const unidad = resumen || nomina ? 'empleado' : 'registro';
   $('cantidad').textContent = (paginas > 1 ? `${inicio+1}–${fin} de ` : '') +
     `${visibles.length} ${unidad}${visibles.length === 1 ? '' : 's'}`;
   $('paginas').hidden = paginas === 1;
@@ -1651,9 +2428,9 @@ function abrirEditor(f) {
     $('personaDia').add(new Option(`${f.nombre} · ID ${f.empleado}`, f.empleado));
   }
   if (f || filtro.value) $('personaDia').value = f?.empleado || filtro.value;
-  $('fechaDia').value = f?.fecha || iso(new Date());
+  $('fechaDia').value = f?.fecha || hoyPC();
   editor.showModal();
-  listarChecadas(f);
+  listarChecadas(f?.checadas ? f : undefined);
   if (f) $('horaDia').focus();
 }
 $('nuevaChecada').onclick = () => abrirEditor();
@@ -1717,7 +2494,7 @@ $('formChecada').onsubmit = e => {
 $('imprimir').onclick = () => window.print();
 window.addEventListener('beforeprint', () => {
   if (!$('reporte').hidden && visibles.length > porPagina) {
-    $('tReporte').innerHTML = visibles.map(filaHTML).join('');
+    $('tReporte').innerHTML = visibles.map(filaHTML).join('') + (nomina ? filaPago(sumaPagos(),true) : '');
   }
 });
 window.addEventListener('afterprint', () => {
@@ -1727,6 +2504,7 @@ window.addEventListener('afterprint', () => {
 // La exportación usa todas las filas filtradas, incluidas las demás páginas.
 function columnasExportacion() {
   const comunes = [['empleado','ID',14],['nombre','Empleado',30]];
+  if (nomina) return comunes.concat(camposPago.map((k,i)=>[k,etiquetasPago[i],i===5?24:18]));
   return comunes.concat(resumen ? [
     ['dias_trabajados','Días trabajados',19],['faltas','Faltas',11],['vacaciones','Vacaciones',15],
     ['permisos','Permisos',13],['incapacidades','Incapacidades',18],['festivos','Festivos',12],
@@ -1740,6 +2518,8 @@ function columnasExportacion() {
   ]);
 }
 function valorCampo(f,k) {
+  if (nomina && k.startsWith('minutos_')) return duracion(f[k]);
+  if (nomina && k==='pago_extra' && !f.sueldo_hora) return '—';
   return k === 'extra' || k === 'horas_extra' ? duracion(f.extra || 0) : f[k];
 }
 function descargar(blob, nombre) {
@@ -1758,9 +2538,11 @@ function exportar() {
     if (/^\s*[=+@-]/.test(texto)) texto = "'" + texto;
     return '"' + texto.replace(/"/g,'""') + '"';
   };
-  const csv = [cols.join(','), ...visibles.map(f => cols.map(c => celda(valorCampo(f,c))).join(','))].join('\r\n');
+  const datos = nomina ? [...visibles,sumaPagos()] : visibles;
+  const encabezado = nomina ? columnasExportacion().map(([,titulo])=>celda(titulo)).join(',') : cols.join(',');
+  const csv = [encabezado, ...datos.map(f => cols.map(c => celda(valorCampo(f,c))).join(','))].join('\r\n');
   descargar(new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'}),
-    `${resumen ? 'resumen' : 'checadas'}_${$('desde').value}_${$('hasta').value}.csv`);
+    `${nomina ? 'nomina' : resumen ? 'resumen' : 'checadas'}_${$('desde').value}_${$('hasta').value}.csv`);
 }
 $('exportar').onclick = exportar;
 
@@ -1806,16 +2588,16 @@ function libroExcel() {
     const encabezado = n === 1;
     const celdas = cols.map(([k,titulo],i) => {
       let v = encabezado ? titulo : final ? (i === 0 ? 'Totales' : totales[k]) : valorCampo(f,k);
-      const tiempo = ['horas','extra','horas_extra'].includes(k);
+      const tiempo = ['horas','extra','horas_extra'].includes(k) || (nomina && k.startsWith('minutos_'));
       const reloj = ['entrada','salida','salida_comida','regreso_comida'].includes(k);
       if (!encabezado && !final) {
         if ((tiempo || reloj) && v) {
           const [h,m,s=0] = v.split(':').map(Number);
           v = (h*3600 + m*60 + s) / 86400;
         }
-        if (resumen && typeof v === 'number') totales[k] = (totales[k] || 0) + v;
+        if ((nomina || resumen) && typeof v === 'number') totales[k] = (totales[k] || 0) + v;
       }
-      const estilo = encabezado ? 1 : final ? (tiempo ? 4 : 1) : tiempo ? 2 : reloj ? 3 : 0;
+      const estilo = encabezado ? 1 : k==='pago_extra' ? (final ? 6 : 5) : final ? (tiempo ? 4 : 1) : tiempo ? 2 : reloj ? 3 : 0;
       const celda = `<c r="${String.fromCharCode(65+i)}${n}" s="${estilo}"`;
       return typeof v === 'number' ? `${celda}><v>${v}</v></c>` :
         `${celda} t="inlineStr"><is><t xml:space="preserve">${texto(v)}</t></is></c>`;
@@ -1823,8 +2605,9 @@ function libroExcel() {
     return `<row r="${n}" ht="${encabezado || final ? 24 : 18}" customHeight="1">${celdas}</row>`;
   }
   const filasXML = [fila(null,1), ...visibles.map((f,i) => fila(f,i+2))];
-  if (resumen) filasXML.push(fila(null,visibles.length+2,true));
-  const estilos = [[0,0,0],[1,2,0],[0,0,164],[0,0,165],[1,2,164]];
+  if (nomina) totales.pago_extra = valorCampo(sumaPagos(),'pago_extra');
+  if (nomina || resumen) filasXML.push(fila(null,visibles.length+2,true));
+  const estilos = [[0,0,0],[1,2,0],[0,0,164],[0,0,165],[1,2,164],[0,0,166],[1,2,166]];
   return zipExcel({
     '[Content_Types].xml':`<Types xmlns="${ns}/package/2006/content-types">
       <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
@@ -1834,16 +2617,16 @@ function libroExcel() {
       <Override PartName="/xl/styles.xml" ContentType="${mime}styles+xml"/></Types>`,
     '_rels/.rels':relaciones([['officeDocument','xl/workbook.xml']]),
     'xl/workbook.xml':`<workbook xmlns="${hoja}" xmlns:r="${rel}"><sheets>
-      <sheet name="${resumen ? 'Resumen' : 'Detalle'}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      <sheet name="${nomina ? 'Nómina' : resumen ? 'Resumen' : 'Detalle'}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
     'xl/_rels/workbook.xml.rels':relaciones([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),
     'xl/styles.xml':`<styleSheet xmlns="${hoja}">
-      <numFmts count="2"><numFmt numFmtId="164" formatCode="[h]:mm"/><numFmt numFmtId="165" formatCode="hh:mm"/></numFmts>
+      <numFmts count="3"><numFmt numFmtId="164" formatCode="[h]:mm"/><numFmt numFmtId="165" formatCode="hh:mm"/><numFmt numFmtId="166" formatCode="&quot;$&quot;#,##0.00"/></numFmts>
       <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
       <fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>
         <fill><patternFill patternType="solid"><fgColor rgb="FF6044D7"/><bgColor indexed="64"/></patternFill></fill></fills>
       <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
       <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-      <cellXfs count="5">${estilos.map(([font,fill,fmt]) =>
+      <cellXfs count="7">${estilos.map(([font,fill,fmt]) =>
         `<xf numFmtId="${fmt}" fontId="${font}" fillId="${fill}" borderId="0" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/>`).join('')}</cellXfs>
       <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
     'xl/worksheets/sheet1.xml':`<worksheet xmlns="${hoja}">
@@ -1853,23 +2636,25 @@ function libroExcel() {
       <sheetData>${filasXML.join('')}</sheetData></worksheet>`
   });
 }
-$('excel').onclick = () => descargar(libroExcel(), `reporte_${$('desde').value}_${$('hasta').value}.xlsx`);
+$('excel').onclick = () => descargar(libroExcel(), `${nomina?'nomina':'reporte'}_${$('desde').value}_${$('hasta').value}.xlsx`);
 
 const fechaActual = document.querySelector('#hoy time');
 const esHoy = () => $('desde').value === fechaActual.dateTime && $('hasta').value === fechaActual.dateTime;
 function actualizarFecha() {
-  const ahora = new Date();
+  const ahora = relojPC();
   const fecha = iso(ahora);
   if (fechaActual.dateTime === fecha) return;
   if (!fechaActual.dateTime || esHoy()) $('desde').value = $('hasta').value = fecha;
+  if (!$('mesElegido').value || $('mesElegido').value===fechaActual.dateTime.slice(0,7)) $('mesElegido').value = fecha.slice(0,7);
   fechaActual.dateTime = fecha;
   fechaActual.textContent = ahora.toLocaleDateString('es-MX', {day:'numeric', month:'long', year:'numeric'});
-  $('fechaHoy').textContent = fechaLegible(fecha);
+  $('fechaHoy').textContent = ahora.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
   $('cargarFestivos').textContent = 'Cargar festivos de México · ' + ahora.getFullYear();
   document.querySelectorAll('[data-ausencia]').forEach((b,i) => b.innerHTML = insigniaHoy(D.empleados[i]));
   if (guardado && $('acceso').hidden) {
     consultarHoy();
-    pendienteReporte = true;
+    cargarMes();
+    pendienteReporte = !esPantalla;
   }
   revisarFechas();
 }
@@ -1881,7 +2666,15 @@ const sondeo = setInterval(() => {
   refrescarEstado();
 }, 10000);
 const sondeoEventos = setInterval(consultarEventos, 3000);
-cargar().then(ok => { if (ok) verReporte(); });
+const tic = setInterval(pintarReloj,1000);
+async function iniciar() {
+  if (await cargar()) verReporte();
+  else if (esPantalla && $('acceso').hidden) {
+    $('estadoTele').textContent = 'Sin conexión · Reintentando…';
+    setTimeout(iniciar,10000);
+  }
+}
+iniciar();
 </script>
 </body>
 </html>
