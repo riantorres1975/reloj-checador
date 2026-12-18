@@ -55,9 +55,9 @@ Al cerrar la ventana, el programa sigue descargando checadas en segundo plano. P
 | **10. Estadísticas.** Puntualidad, retardos, faltas y horas comparados con el periodo anterior, y gráficas por empleado. | ![Estadísticas](docs/capturas/estadisticas.png) |
 | **11. Ficha del empleado.** Un clic en el nombre: horarios, vacaciones por ley (derecho, tomados, restantes) y asistencia del mes. | ![Ficha](docs/capturas/ficha.png) |
 | **12. Modo oscuro.** Automático según Windows, o elegido en el encabezado. | ![Modo oscuro](docs/capturas/oscuro.png) |
+| **13. Modo pantalla.** Para una tele o monitor junto al reloj: hora grande, presentes del día y un saludo a pantalla completa al checar. | ![Modo pantalla](docs/capturas/pantalla.png) |
 | **14. Historial de cambios.** Quién agregó o quitó una checada a mano, cambios a empleados, horarios y configuración. Con filtros y exportación a Excel. | ![Historial](docs/capturas/historial.png) |
 | **15. Tarjeta para firmar.** En el Reporte, "Imprimir tarjetas" saca una hoja por empleado del filtro actual, con totales y firmas. También desde la ficha del empleado. | ![Tarjeta de asistencia](docs/capturas/tarjeta.png) |
-| **13. Modo pantalla.** Para una tele o monitor junto al reloj: hora grande, presentes del día y un saludo a pantalla completa al checar. | ![Modo pantalla](docs/capturas/pantalla.png) |
 
 Ejemplo: alguien trabaja de lunes a viernes de 9:00 a 14:00 y de 16:00 a 19:00, y los sábados de 9:00 a 15:00. Se crean dos horarios:
 
