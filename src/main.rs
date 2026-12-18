@@ -621,6 +621,19 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
             let t = conectar(compartido)?.time()?;
             return Ok(json!({ "hora": t.format(FMT).to_string() }));
         }
+        (Method::Get, "/api/info_reloj") => {
+            // Solo lectura: prueba la conexión, la hora del reloj y quién está registrado en él.
+            let inicio = std::time::Instant::now();
+            let mut zk = conectar(compartido)?;
+            let ms = inicio.elapsed().as_millis() as u64;
+            let hora = zk.time()?;
+            let usuarios: Vec<Value> = zk.users()?.into_iter().map(|u| json!({ "id": u.user_id, "nombre": u.name })).collect();
+            return Ok(json!({ "ms": ms, "hora": hora.format(FMT).to_string(), "usuarios": usuarios }));
+        }
+        (Method::Post, "/api/abrir_carpeta") => {
+            std::process::Command::new("explorer").arg(carpeta()).spawn().map_err(|e| e.to_string())?;
+            return Ok(json!({ "ok": true }));
+        }
         (Method::Post, "/api/ajustar_hora") => {
             // La hora viene del navegador (hora local de la computadora).
             #[derive(Deserialize)]
@@ -646,7 +659,9 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
             "config": db.config, "horarios": db.horarios, "empleados": db.empleados, "festivos": db.festivos,
             "total_checadas": db.checadas.len() + db.manuales.len(), "con_clave": !db.clave.is_empty(),
             "ultimo_evento": db.estado.seq, "estado": db.estado,
-            "ahora": ahora_local().map(|t| t.format(FMT).to_string()), "version": env!("CARGO_PKG_VERSION")
+            "ahora": ahora_local().map(|t| t.format(FMT).to_string()), "version": env!("CARGO_PKG_VERSION"),
+            "carpeta": carpeta().display().to_string(),
+            "respaldos": respaldos().iter().filter_map(|r| r.file_name()?.to_str().map(String::from)).collect::<Vec<_>>()
         })),
         (Method::Get, "/api/vacaciones") => {
             let hoy = query(url, "hoy").and_then(|s| NaiveDate::parse_from_str(&s, "%Y-%m-%d").ok()).ok_or("Fecha inválida")?;
@@ -908,6 +923,8 @@ fn alerta_no_llegada(db: Compartido) {
 /// Si se corta, reconecta; la descarga automática sigue de respaldo por si se pierde algún aviso.
 fn tiempo_real(db: Compartido) {
     std::thread::spawn(move || loop {
+        // Al (re)conectar, primero se baja lo que se checó mientras no había red.
+        let _ = sincronizar(&db); // si falla, el error queda en el estado y el tiempo real sigue
         if let Ok(mut zk) = conectar(&db) {
             bloquear(&db).estado.tiempo_real = true;
             // Sin avisos en 5 min se reconecta, para detectar conexiones muertas (reloj apagado o sin red).

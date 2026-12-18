@@ -290,28 +290,37 @@ impl Zk {
         if d.len() <= 4 {
             return Ok(vec![]);
         }
-        let d = &d[4..];
-        let size = record_size(d, count, &[40, 16, 8], |r, s| match s {
-            40 => texto(&r[2..26]) && fecha_ok(&r[27..31]),
-            16 => fecha_ok(&r[4..8]),
-            _ => fecha_ok(&r[3..7]),
-        });
-        let Some(size) = size else {
-            if d.len() > 12 && &d[8..12] == b"SS21" {
-                return Ok(clk960(d, users));
-            }
-            return Err(format!("Formato de checadas desconocido ({} bytes)", d.len()));
-        };
-        Ok(d.chunks_exact(size).filter_map(|r| match size {
-            40 => Some((cstr(&r[2..26]), decode_time(&r[27..31])?)),
-            16 => Some((u32::from_le_bytes(r[..4].try_into().ok()?).to_string(), decode_time(&r[4..8])?)),
-            _ => {
-                let uid = u16::from_le_bytes([r[0], r[1]]);
-                let id = users.iter().find(|u| u.uid == uid).map_or(uid.to_string(), |u| u.user_id.clone());
-                Some((id, decode_time(&r[3..7])?))
-            }
-        }).collect())
+        parse_attendance(&d[4..], count, users)
     }
+}
+
+/// Attendance buffer (after its 4-byte size) -> (user id, time).
+fn parse_attendance(d: &[u8], count: usize, users: &[User]) -> R<Vec<(String, NaiveDateTime)>> {
+    if count > 0 && d.len() == count * 22 {
+        return Ok(clk960(d, users)); // CLK-960 sin bloque de huella: no confundir con registros de 8 o 16 bytes
+    }
+    let size = record_size(d, count, &[40, 16, 8], |r, s| match s {
+        40 => texto(&r[2..26]) && fecha_ok(&r[27..31]),
+        16 => fecha_ok(&r[4..8]),
+        _ => fecha_ok(&r[3..7]),
+    });
+    let Some(size) = size else {
+        // CLK-960: pages with a template block ("SS21"), or bare 22-byte records once the log was cleared.
+        let v = clk960(d, users);
+        if !v.is_empty() || (d.len() > 12 && &d[8..12] == b"SS21") {
+            return Ok(v);
+        }
+        return Err(format!("Formato de checadas desconocido ({} bytes)", d.len()));
+    };
+    Ok(d.chunks_exact(size).filter_map(|r| match size {
+        40 => Some((cstr(&r[2..26]), decode_time(&r[27..31])?)),
+        16 => Some((u32::from_le_bytes(r[..4].try_into().ok()?).to_string(), decode_time(&r[4..8])?)),
+        _ => {
+            let uid = u16::from_le_bytes([r[0], r[1]]);
+            let id = users.iter().find(|u| u.uid == uid).map_or(uid.to_string(), |u| u.user_id.clone());
+            Some((id, decode_time(&r[3..7])?))
+        }
+    }).collect())
 }
 
 /// CLK-960 fw 6.60: the attendance buffer comes in pages; each page is a fingerprint-template block
@@ -412,6 +421,14 @@ mod tests {
         let users = [User { uid: 1, user_id: "1".into(), name: String::new() }, User { uid: 2, user_id: "2".into(), name: String::new() }];
         let r: Vec<String> = clk960(&d, &users).iter().map(|(id, t)| format!("{id} {t}")).collect();
         assert_eq!(r, ["1 2026-12-17 12:15:37", "2 2026-12-17 12:29:54", "1 2026-12-17 17:07:46"]);
+        // Tras borrar las checadas el reloj manda solo registros de 22 bytes, sin bloque de huella (66 bytes = 3).
+        let mut d = hex("01 00 31 00 00 00 09 00 00 00 a0 00 01 e9 7f a6 33 00 00 00 00 00");
+        d.extend(hex("02 00 32 00 00 00 09 00 00 00 d0 00 01 42 83 a6 33 00 00 00 00 00"));
+        d.extend(hex("01 00 31 00 00 00 09 00 00 00 a0 00 01 62 c4 a6 33 00 00 00 00 00"));
+        assert_eq!(parse_attendance(&d, 3, &users).unwrap().len(), 3);
+        // 8 registros = 176 bytes, múltiplo de 8 y 16: el conteo del reloj decide que son de 22.
+        let d8: Vec<u8> = d.iter().copied().cycle().take(22 * 8).collect();
+        assert_eq!(parse_attendance(&d8, 8, &users).unwrap().len(), 8);
     }
 
     #[test]

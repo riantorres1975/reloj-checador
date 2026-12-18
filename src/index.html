@@ -220,26 +220,8 @@
   @keyframes aparecer { from { opacity: 0; transform: translate(22px,12px) scale(.97) } }
   @keyframes cuenta { to { transform: scaleX(0) } }
   @media (prefers-reduced-motion: reduce) { .toast, .toast::after { animation: none } }
-  .settings .fields { grid-template-columns: 1fr .6fr 1.4fr; margin-bottom: 8px }
-  #clave { font-size: 14px; margin-bottom: 20px }
-  .settings .bar { flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 20px }
-  .settings + .settings { margin-top: 18px }
   .settings h3 { margin-bottom: 10px }
-  .settings .row { flex-wrap: wrap }
-  .settings .actions { flex-wrap: wrap; margin-top: 16px }
   .settings p, .settings small { font-size: 14px; color: var(--muted) }
-  #auto_minutos { margin: 0; width: 7em }
-  #automatico { display: grid; gap: 14px }
-  #automatico small { font-weight: 400 }
-  #automatico label:has([type=checkbox]) { flex-wrap: nowrap; cursor: pointer }
-  #lectura { margin-top: 16px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
-  #lectura:not(:empty) { padding: 12px 16px; border-radius: 10px; background: var(--base) }
-  #lectura.rose:not(:empty) { background: #ffebef }
-  #lectura strong { display: block }
-  .settings .programa { padding: 0; border: 0 }
-  .programa h3 { margin: 0 }
-  #salir { color: var(--red); border-color: #ebbec9 }
-  #salir:hover { color: var(--red); background: #fff0f3 }
   #final { margin: 10vh auto; max-width: 56ch; text-align: center; padding: 32px }
   #final p { margin-top: 12px }
   .notice { padding: 12px 18px; border-radius: 12px; margin-bottom: 20px; flex-wrap: wrap; font-size: 14px; font-weight: 600; overflow-wrap: anywhere }
@@ -296,7 +278,6 @@
     .edit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 16px; align-items: end }
     .edit-grid fieldset { grid-column: 1/-1 }
     .edit-grid > .remove { grid-column: 1/-1; justify-self: end }
-    .settings .fields { grid-template-columns: 1fr }
     .fields { grid-template-columns: repeat(2,minmax(0,1fr)) }
     .settings { padding: 16px }
     .foot { flex-wrap: wrap; padding: 14px 16px; font-size: 13px }
@@ -399,7 +380,6 @@
   .person:hover, .capturar:hover { color: var(--purple); background: none; text-decoration: underline }
   .person span, .vivo span, .ranking span { min-width: 0 }
   .person .avatar { font-size: 15px }
-  #alerta_minutos { margin: 0; width: 7em }
   .edit-grid > .person { grid-column: 1/-1; justify-self: start; font-size: 17px }
   .edit-grid > .person small { display: none }
   .edit-grid { padding-block: 20px; gap: 14px }
@@ -651,7 +631,7 @@
     .oscuro .violet { color: #cbbaff }
     .oscuro .green { color: #72e7bd; background: #153e38 }
     .oscuro .amber, .oscuro #pendiente { color: #ffcb75; background: #49351d; border-color: #815924 }
-    .oscuro .rose, .oscuro #lectura.rose:not(:empty), .oscuro .remove:hover, .oscuro #salir:hover { color: #ffa7b9; background: #4d2234 }
+    .oscuro .rose, .oscuro .remove:hover { color: #ffa7b9; background: #4d2234 }
     .oscuro .blue { color: #96c2ff; background: #1d365a }
     .oscuro .gray { color: #c1c8df; background: #30344b }
     .oscuro .cyan { color: #78deee; background: #183e4d }
@@ -772,11 +752,87 @@
     .person { color: black; font-size: 8pt; min-height: 0 }
     #notaNomina { font-size: 8pt; padding-left: 0 }
   }
+  /* Checador */
+  main:has(#config:not([hidden])) #errorDescarga { display: none }
+  #config > :is(.panel,.preferencias) + * { margin-top: 16px }
+  #config .heading { margin-bottom: 16px }
+  #config .actions, #acerca { flex-wrap: wrap }
+  #config p, #version, #resumenComparacion { font-size: 14px }
+  #config h3 svg, .metricasReloj svg { color: var(--purple) }
+  #estadoReloj h3 { font-size: 14px; font-weight: 500; color: var(--muted) }
+  #estadoConexion { display: block; font-size: clamp(19px,2.2vw,24px); line-height: 1.25; letter-spacing: -.5px; background: none }
+  #falloReloj, #conexionPendiente, #lectura:not(:empty) { margin-top: 14px; padding: 10px 14px; border-radius: 10px }
+  #conexionPendiente { background: var(--pale); color: var(--purple) }
+  #conexion, #formClave { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px }
+  #conexion legend { float: left; color: var(--ink) }
+  #conexion .fields { clear: both; grid-template-columns: 1fr .6fr 1.3fr; margin-bottom: 12px }
+  .metricasReloj { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 10px; margin-block: 18px 16px }
+  .metricasReloj > div { background: var(--base); border-radius: 11px; padding: 13px 15px }
+  #config .metricasReloj p { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500 }
+  .metricasReloj svg { width: 17px; height: 17px }
+  .metricasReloj strong { display: block; font-size: clamp(17px,1.7vw,21px); letter-spacing: -.4px; margin-top: 5px; overflow-wrap: anywhere }
+  .horasReloj, .horasReloj > .row { flex-wrap: wrap; color: var(--muted); font-size: 14px; gap: 10px 22px }
+  .horasReloj strong { color: var(--ink); margin-left: 5px; white-space: nowrap }
+  #resumenComparacion:not(.badge) { color: var(--muted) }
+  #resumenComparacion.badge { font-size: 13px }
+  #diferencias { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,350px),1fr)); margin-top: 14px; gap: 16px; max-height: 245px }
+  #diferencias > div { border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; min-width: 0 }
+  #diferencias .row { flex-wrap: wrap; gap: 6px; margin-top: 10px }
+  #diferencias button { background: var(--pale); color: var(--purple); min-height: 34px; padding: 5px 10px; font-size: 13px; overflow-wrap: anywhere; max-width: 100% }
+  #diferencias button:hover { text-decoration: underline }
+  #diferencias button:focus-visible { outline-offset: -3px }
+  .preferencias { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px }
+  #automatico { grid-row: span 2; align-self: stretch; display: flex; flex-direction: column }
+  .opcion { flex: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 14px }
+  .opcion + .opcion { border-top: 1px solid var(--line) }
+  .opcion:last-child { padding-bottom: 0 }
+  label.opcion, .opcion > label { color: var(--ink); cursor: pointer }
+  .opcion small { display: block; font-size: 13px; color: var(--muted); font-weight: 400; margin-top: 3px }
+  .opcion .row { gap: 12px }
+  .opcion label.row { font-weight: 400; gap: 6px; font-size: 13px }
+  .opcion input[type=number] { width: 5em; min-height: 36px; padding: 5px 6px; margin: 0; text-align: center }
+  .opcion input:disabled { opacity: .55 }
+  #seguridad .bar + .bar, #formClave .actions, #datosReloj > * + * { margin-top: 12px }
+  #rutaDatos { padding: 8px 11px; background: var(--base); border-radius: 8px; user-select: all }
+  #version { color: var(--muted); font-weight: 400; margin-left: 8px; white-space: nowrap }
+  @media screen and (max-width: 1100px) {
+    .metricasReloj > div { padding: 12px 10px }
+    .metricasReloj svg { display: none }
+    .horasReloj strong { display: block; margin: 2px 0 0 }
+  }
+  @media screen and (max-width: 920px) {
+    .preferencias { grid-template-columns: minmax(0,1fr) }
+    .metricasReloj { grid-template-columns: repeat(6,minmax(0,1fr)) }
+    .metricasReloj > div { grid-column: span 2 }
+    .metricasReloj > div:nth-child(n+4) { grid-column: span 3 }
+    .metricasReloj svg { display: block }
+  }
+  @media screen and (max-width: 680px) {
+    #config .heading { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px }
+    #config .heading button { width: auto; min-height: 38px; padding-block: 6px }
+    #estadoReloj .tile { width: 42px; height: 42px }
+    #estadoReloj .actions { width: 100% }
+    #estadoReloj .actions button { flex: 1 1 auto }
+    #conexion .fields { grid-template-columns: 1.4fr 1fr }
+    #conexion label:last-child { grid-column: 1/-1 }
+    .metricasReloj { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-block: 12px }
+    #config .metricasReloj > div { grid-column: span 1; display: flex; flex-direction: column; justify-content: space-between }
+    #config .metricasReloj > div:first-child { grid-column: 1/-1; flex-direction: row; align-items: center; gap: 10px }
+    .metricasReloj > div:first-child strong { margin: 0 }
+    .metricasReloj svg { display: none }
+    .horasReloj > .row { width: 100%; justify-content: space-between; gap: 8px }
+    .opcion:has(input[type=number]) { flex-wrap: wrap }
+    .opcion > .row { justify-content: space-between; width: 100% }
+    #acerca button { padding-inline: 0 }
+  }
 </style>
 
 </head>
 <body class="inicio">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="actividad" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+  <symbol id="red" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></symbol>
+  <symbol id="carpeta" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/></symbol>
   <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></symbol>
   <symbol id="ampliar" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
   <symbol id="tendencia" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 3 6-8m-5 0h5v5"/></symbol>
@@ -1016,63 +1072,120 @@
     </div>
   </section>
   <section id="config" aria-labelledby="tituloConfig" hidden>
-    <div class="heading"><h2 id="tituloConfig">Checador</h2><p id="version"></p></div>
-    <div class="panel settings">
-      <h3>Conexión con el reloj</h3>
-      <div class="fields">
-        <label>Dirección IP del checador<input id="ip" required></label>
-        <label>Puerto<input id="puerto" type="number" min="1" max="65535" required></label>
-        <label>Contraseña de comunicación<input id="password" type="number" min="0" max="4294967295" required aria-describedby="clave"></label>
-      </div>
-      <p id="clave">Si el reloj no tiene contraseña, escribe 0.</p>
+    <div class="heading">
+      <h2 id="tituloConfig">Checador</h2>
+      <button class="sec" id="editarConexion" aria-expanded="false" aria-controls="conexion">
+        <svg aria-hidden="true"><use href="#lapiz"/></svg><span>Editar conexión</span>
+      </button>
+    </div>
+    <div class="panel bloque" id="estadoReloj">
       <div class="bar">
-        <p id="total"></p>
-        <button class="sincronizar"><svg aria-hidden="true"><use href="#sync"/></svg>Probar y descargar</button>
+        <div class="row" role="status">
+          <span class="tile violet" id="senalReloj"><svg aria-hidden="true"><use href="#huella"/></svg></span>
+          <div><h3>Estado del reloj</h3><strong id="estadoConexion">Sin comprobar</strong></div>
+        </div>
+        <div class="actions">
+          <button class="sec" id="probarConexion"><svg aria-hidden="true"><use href="#actividad"/></svg>Probar conexión</button>
+          <button class="sincronizar"><svg aria-hidden="true"><use href="#bajar"/></svg>Descargar checadas</button>
+        </div>
+      </div>
+      <p id="falloReloj" class="rose" role="status" hidden></p>
+      <fieldset id="conexion" hidden>
+        <legend>Conexión con el reloj</legend>
+        <div class="fields">
+          <label>Dirección IP<input id="ip" required pattern=".*\S.*" spellcheck="false"></label>
+          <label>Puerto<input id="puerto" type="number" min="1" max="65535" required></label>
+          <label>Contraseña de comunicación<input id="password" type="number" min="0" max="4294967295" required aria-describedby="clave"></label>
+        </div>
+        <div class="bar">
+          <p id="clave">Escribe 0 si el reloj no tiene contraseña de comunicación.</p>
+          <button class="sec sincronizar"><svg aria-hidden="true"><use href="#sync"/></svg>Probar y descargar</button>
+        </div>
+      </fieldset>
+      <p id="conexionPendiente" hidden>El estado corresponde a la conexión guardada. Guarda los cambios para probar la nueva conexión.</p>
+      <div class="metricasReloj">
+        <div><p><svg aria-hidden="true"><use href="#red"/></svg>Dirección IP</p><strong id="ipReloj">—</strong></div>
+        <div><p><svg aria-hidden="true"><use href="#actividad"/></svg>Respuesta</p><strong id="respuestaReloj">—</strong></div>
+        <div><p><svg aria-hidden="true"><use href="#sync"/></svg>Última descarga</p><strong id="ultimaReloj">—</strong></div>
+        <div><p><svg aria-hidden="true"><use href="#asiste"/></svg>Checadas guardadas</p><strong id="total">—</strong></div>
+        <div><p><svg aria-hidden="true"><use href="#grupo"/></svg>Empleados en el reloj</p><strong id="cantidadReloj">—</strong></div>
+      </div>
+      <div class="bar horasReloj">
+        <div class="row">
+          <div title="Hora estimada a partir de la última lectura del reloj">Hora del reloj <strong id="horaEquipo">—</strong></div>
+          <div>Hora de la PC <strong id="horaPC">—</strong></div>
+          <span class="badge" id="diferenciaHora" hidden></span>
+        </div>
+        <div class="actions">
+          <button class="sec edit" id="consultarHora"><svg aria-hidden="true"><use href="#reloj"/></svg>Consultar hora</button>
+          <button class="edit" id="ajustarHora" hidden>Ajustar hora</button>
+        </div>
+      </div>
+      <p id="lectura" role="status"></p>
+    </div>
+    <div class="panel bloque" id="comparacion">
+      <div class="bar">
+        <h3 class="row"><svg aria-hidden="true"><use href="#grupo"/></svg>Empleados del reloj vs. programa</h3>
+        <span id="resumenComparacion" role="status"></span>
+      </div>
+      <div id="diferencias" class="desliza" hidden></div>
+    </div>
+    <div class="preferencias">
+      <div class="panel bloque" id="automatico">
+        <h3 class="row"><svg aria-hidden="true"><use href="#sync"/></svg>Automático</h3>
+        <div class="opcion">
+          <label for="autoActivo">Descarga automática<small>Descarga las checadas en segundo plano con este intervalo.</small></label>
+          <div class="row"><label class="row"><input id="auto_minutos" type="number" min="1" step="1" required aria-label="Minutos entre descargas">min</label>
+            <input type="checkbox" role="switch" id="autoActivo" data-minutos="auto_minutos" aria-label="Descarga automática"></div>
+        </div>
+        <div class="opcion">
+          <label for="alertaActiva">Aviso de no llegada<small>Windows avisa si pasa este tiempo desde la entrada sin que la persona haya checado.</small></label>
+          <div class="row"><label class="row"><input id="alerta_minutos" type="number" min="1" step="1" required aria-label="Minutos después de la entrada">min</label>
+            <input type="checkbox" role="switch" id="alertaActiva" data-minutos="alerta_minutos" aria-label="Aviso de no llegada"></div>
+        </div>
+        <label class="opcion"><span>Iniciar con Windows<small>Abre el programa al iniciar sesión en esta PC.</small></span>
+          <input id="iniciar_con_windows" type="checkbox" role="switch"></label>
+        <label class="opcion"><span>Sonido al checar<small>Reproduce un tono en este navegador al recibir una checada.</small></span>
+          <input type="checkbox" role="switch" id="sonido"></label>
+      </div>
+      <div class="panel bloque" id="seguridad">
+        <div class="bar">
+          <h3 class="row"><svg aria-hidden="true"><use href="#candado"/></svg>Seguridad</h3>
+          <span class="badge" id="proteccion"></span>
+        </div>
+        <div class="bar">
+          <p>Contraseña de acceso al programa</p>
+          <button class="sec edit" id="editarClave" aria-expanded="false" aria-controls="formClave"></button>
+        </div>
+        <form id="formClave" hidden>
+          <p>Usa letras sin acentos ni ñ, números o símbolos del teclado inglés.</p>
+          <div class="row form-row">
+            <label hidden>Contraseña actual<input type="password" id="actual" autocomplete="current-password"></label>
+            <label>Nueva contraseña<input type="password" id="nueva" autocomplete="new-password" required></label>
+            <label>Confirmar contraseña<input type="password" id="confirmar" autocomplete="new-password" required></label>
+          </div>
+          <div class="actions">
+            <button id="ponerClave">Guardar contraseña</button>
+            <button id="quitarClave" type="button" class="remove" hidden>Quitar contraseña</button>
+          </div>
+        </form>
+        <p role="status" id="estadoClave"></p>
+      </div>
+      <div class="panel bloque" id="datosReloj">
+        <div class="bar">
+          <h3 class="row"><svg aria-hidden="true"><use href="#carpeta"/></svg>Datos y respaldos</h3>
+          <button class="sec edit" id="abrirCarpeta">Abrir carpeta</button>
+        </div>
+        <p id="rutaDatos"></p>
+        <div class="bar"><div><p>Último respaldo</p><strong id="fechaRespaldo"></strong></div>
+          <div><p>Respaldos guardados</p><strong id="numeroRespaldos"></strong></div></div>
+        <p>El programa guarda un respaldo automático por día.</p>
       </div>
     </div>
-    <div class="panel settings">
-      <h3>Funcionamiento en segundo plano</h3>
-      <div id="automatico">
-        <label class="row">Descargar checadas automáticamente cada
-          <input id="auto_minutos" type="number" min="0" step="1" required aria-describedby="apagado">
-          minutos <small id="apagado">(0 = apagado)</small>
-        </label>
-        <label class="row">Avisar si alguien no ha llegado (minutos después de su entrada)
-          <input id="alerta_minutos" type="number" min="0" step="1" required aria-describedby="alertaAyuda">
-          <small id="alertaAyuda">0 = apagado</small>
-        </label>
-        <label class="row"><input id="iniciar_con_windows" type="checkbox">Iniciar automáticamente con Windows</label>
-        <label class="row"><input type="checkbox" role="switch" id="sonido">Sonido al checar</label>
-      </div>
-    </div>
-    <form class="panel settings" id="formClave">
-      <h3>Contraseña</h3>
-      <p>Protege el acceso a la aplicación. Usa letras sin acentos ni ñ, números o símbolos del teclado inglés.</p>
-      <div class="row form-row">
-        <label hidden>Contraseña actual<input type="password" id="actual" autocomplete="current-password"></label>
-        <label>Nueva contraseña<input type="password" id="nueva" autocomplete="new-password" required></label>
-        <label>Confirmar contraseña<input type="password" id="confirmar" autocomplete="new-password" required></label>
-      </div>
-      <div class="actions">
-        <button id="ponerClave">Guardar contraseña</button>
-        <button id="quitarClave" type="button" class="remove" hidden>Quitar contraseña</button>
-      </div>
-      <p role="status" id="estadoClave"></p>
-    </form>
-    <div class="panel settings">
-      <h3>Hora del checador</h3>
-      <p>Compara la fecha y hora del reloj con la hora local de esta computadora.</p>
-      <div class="actions">
-        <button class="sec" id="consultarHora"><svg aria-hidden="true"><use href="#reloj"/></svg>Consultar hora</button>
-        <button id="ajustarHora">Poner la hora de esta computadora</button>
-      </div>
-      <div id="lectura" role="status" aria-atomic="true"></div>
-    </div>
-    <div class="panel settings">
-      <div class="bar programa">
-        <div><h3>Reloj Checador</h3><p>Si solo cierras esta página, el programa seguirá funcionando en segundo plano.</p></div>
-        <button class="sec" id="salir">Cerrar el programa</button>
-      </div>
+    <div class="panel bloque bar" id="acerca">
+      <div><h3>Acerca de Reloj Checador <span id="version"></span></h3>
+        <p>Si solo cierras esta página, el programa seguirá funcionando en segundo plano.</p></div>
+      <button class="remove" id="salir"><svg aria-hidden="true"><use href="#salida"/></svg>Cerrar programa</button>
     </div>
   </section>
 </main>
@@ -1126,6 +1239,8 @@ const sincronizadores = document.querySelectorAll('.sincronizar');
 const filtro = $('filtroEmpleado');
 const rangos = document.querySelectorAll('[data-rango]');
 const camposConexion = ['ip','puerto','password'];
+const intervalos = document.querySelectorAll('#automatico [data-minutos]');
+let conexionGuardada, infoReloj, errorReloj = '', diferenciaMs = null, probando = false, revisionReloj = 0;
 const porPagina = 25;
 let D = {config:{}, horarios:[], empleados:[], festivos:[]};
 let guardado = '', ocupado = false, consultando = false;
@@ -1180,6 +1295,7 @@ function sincronizarHora(ahora) {
 }
 function pintarReloj() {
   const ahora = relojPC(), hora = horaLocal(ahora).slice(11);
+  if (!$('config').hidden) pintarHoras(ahora);
   if (esPantalla) {
     $('relojTele').textContent = hora;
     $('fechaTele').textContent = ahora.toLocaleDateString('es-MX',{dateStyle:'full'});
@@ -1222,10 +1338,12 @@ function opcionesArea(tab, empleados) {
 }
 function criterio(tab) {
   const texto = normalizar($('buscar'+tab).value), area = $('area'+tab).value;
+  const exacto = $('buscar'+tab).dataset.idExacto;
   return (id,nombre,valor) => (!area || area === claveArea(valor)) &&
-    (!texto || normalizar(nombre).includes(texto) || normalizar(id).includes(texto));
+    (exacto !== undefined ? String(id) === exacto : !texto || normalizar(nombre).includes(texto) || normalizar(id).includes(texto));
 }
 function limpiarFiltros(tab) {
+  delete $('buscar'+tab).dataset.idExacto;
   $('buscar'+tab).value = $('area'+tab).value = '';
   if (tab === 'Reporte') {
     estadoElegido = 'todos';
@@ -1246,7 +1364,8 @@ for (const tab of ['Reporte','Empleados']) {
     }
   };
   $('buscar'+tab).value = localStorage.getItem('buscar'+tab) || '';
-  $('buscar'+tab).oninput = $('area'+tab).onchange = actualizar;
+  $('buscar'+tab).oninput = evento => { delete evento.target.dataset.idExacto; actualizar(); };
+  $('area'+tab).onchange = actualizar;
   $('limpiar'+tab).onclick = () => { limpiarFiltros(tab); actualizar(); };
 }
 $('ordenEmpleados').onchange = () => {
@@ -1718,6 +1837,7 @@ async function consultarPagos() {
 }
 
 function abrir(id) {
+  const entraConfig = id === 'config' && $('config').hidden;
   for (const boton of tabs) {
     const activo = boton.dataset.tab === id;
     $(boton.dataset.tab).hidden = !activo;
@@ -1735,6 +1855,7 @@ function abrir(id) {
   } else if (id === 'mensual') cargarMes();
   else if (id === 'horarios') pintarHorarios();
   else if (id === 'empleados') pintarEmpleados();
+  else if (entraConfig && guardado) probarConexion();
   if (id === 'reporte' || id === 'estadisticas') actualizarReporte();
 }
 for (const boton of tabs) boton.onclick = () => abrir(boton.dataset.tab);
@@ -1776,18 +1897,31 @@ function recordarClave(valor) {
   else sessionStorage.removeItem('clave');
 }
 function pintarClave() {
+  $('proteccion').className = 'badge ' + (D.con_clave ? 'green' : 'gray');
+  $('proteccion').textContent = D.con_clave ? 'Protegido' : 'Sin contraseña';
+  $('editarClave').textContent = !$('formClave').hidden ? 'Cancelar' : D.con_clave ? 'Cambiar o quitar' : 'Poner contraseña';
   $('bloquear').hidden = $('quitarClave').hidden = $('actual').parentElement.hidden = !D.con_clave;
   $('actual').required = !!D.con_clave;
   $('ponerClave').textContent = D.con_clave ? 'Cambiar contraseña' : 'Guardar contraseña';
   if (!D.con_clave) recordarClave('');
 }
+function mostrarClave(visible) {
+  $('formClave').hidden = !visible;
+  $('editarClave').setAttribute('aria-expanded',visible);
+  $('estadoClave').textContent = '';
+  $('formClave').reset();
+  pintarClave();
+  if (visible) $(D.con_clave ? 'actual' : 'nueva').focus();
+}
+$('editarClave').onclick = () => mostrarClave($('formClave').hidden);
 function bloquear() {
   sesion++;
+  limpiarLectura();
   revisionEstado++;
   revisionHoy++;
   ultimoEvento = undefined;
   recordarClave('');
-  $('formClave').reset();
+  mostrarClave(false);
   $('editor').close();
   $('ficha').close();
   revisionMes++; revisionStats++; revisionPagos++;
@@ -1826,6 +1960,7 @@ $('entrar').onsubmit = async evento => {
       pintarEstado();
       pintarClave();
     } else if (!await cargar(datos)) return;
+    if (!$('config').hidden) probarConexion();
     await verReporte();
   } catch (e) {
     $('errorAcceso').textContent = e.message;
@@ -1853,8 +1988,7 @@ async function cambiarClave(quitar) {
     revisionEstado++;
     recordarClave(nueva);
     D.con_clave = !!nueva;
-    pintarClave();
-    $('formClave').reset();
+    mostrarClave(false);
     $('estadoClave').className = '';
     $('estadoClave').textContent = nueva ? 'Contraseña guardada.' : 'Contraseña eliminada.';
   } catch (e) { $('estadoClave').textContent = e.message; }
@@ -1867,9 +2001,14 @@ function controles() {
   for (const id of ['empleados','horarios']) $(id).inert = ocupado || !guardado;
   // La región de estado de la hora debe seguir accesible durante la consulta.
   for (const campo of document.querySelectorAll('#config input')) campo.disabled = ocupado || !guardado;
-  for (const b of [...sincronizadores, $('consultarHora'), $('ajustarHora'), $('salir')]) {
+  for (const interruptor of intervalos) {
+    $(interruptor.dataset.minutos).disabled = interruptor.disabled || !interruptor.checked;
+  }
+  for (const b of [...sincronizadores, $('consultarHora'), $('ajustarHora'), $('salir'), $('probarConexion')]) {
     b.disabled = ocupado || consultando || !guardado;
   }
+  if (probando) $('probarConexion').disabled = $('consultarHora').disabled = $('ajustarHora').disabled = true;
+  $('editarClave').disabled = ocupado || !guardado;
   $('guardar').disabled = ocupado || consultando;
   $('descartar').disabled = ocupado;
   $('consultar').disabled = ocupado || consultando;
@@ -2016,6 +2155,13 @@ function pintarEmpleados() {
     return (orden === 'area' && compararAreas(areaDe(a),areaDe(b))) || comparar(a.nombre,b.nombre) || id;
   });
   $('cantidadEmpleados').textContent = `Mostrando ${lista.length} de ${D.empleados.length}`;
+  const idReloj = $('buscarEmpleados').dataset.idExacto;
+  if (idReloj && infoReloj?.usuarios.some(u => String(u.id) === idReloj) && !D.empleados.some(e => String(e.id) === idReloj)) {
+    editando = null;
+    $('tEmpleados').innerHTML = `<div class="empty"><h3>El ID ${esc(idReloj)} solo está en el reloj</h3>
+      <p>Se agregará a Empleados cuando descargues las checadas.</p></div>`;
+    return;
+  }
   $('tEmpleados').innerHTML = lista.map(({e,i})=>
     `<button class="columnasEmpleado" data-fila="${i}" aria-expanded="${e === editando}">${resumenEmpleado(e)}</button>`
   ).join('') || (D.empleados.length ? '<p class="empty">No hay empleados con estos filtros.</p>' :
@@ -2377,7 +2523,17 @@ function pintar() {
   horarioAbierto = null;
   $('buscarHorarios').value = '';
   $('nuevoFestivo').reset();
-  for (const id of [...camposConexion,'auto_minutos','alerta_minutos']) $(id).value = D.config[id];
+  conexionGuardada = {...D.config};
+  for (const id of camposConexion) $(id).value = D.config[id];
+  for (const interruptor of intervalos) {
+    const id = interruptor.dataset.minutos;
+    interruptor.checked = D.config[id] > 0;
+    $(id).value = D.config[id] || 15;
+  }
+  $('conexionPendiente').hidden = true;
+  $('ipReloj').textContent = D.config.ip || '—';
+  pintarComparacion();
+  controles();
   $('iniciar_con_windows').checked = D.config.iniciar_con_windows;
   $('version').textContent = D.version ? 'Versión ' + D.version : '';
   pintarEstado();
@@ -2397,11 +2553,21 @@ function pintarEstado() {
     indicador.hidden = false;
     indicador.classList.toggle('conectado', tiempo_real);
     indicador.textContent = tiempo_real ? 'En tiempo real' : 'Tiempo real desconectado';
-    indicador.title = tiempo_real ? '' : 'La descarga automática de respaldo sigue activa.';
+    indicador.title = tiempo_real ? '' : 'Consulta el estado del reloj en Checador.';
   }
   if ($('motivo').textContent !== ultimo_error) $('motivo').textContent = ultimo_error;
   $('errorDescarga').hidden = !ultimo_error;
-  $('total').textContent = `Checadas guardadas: ${D.total_checadas ?? 0}`;
+  $('total').textContent = (D.total_checadas ?? 0).toLocaleString('es-MX');
+  $('ultimaReloj').textContent = !ultima_sync ? 'Nunca' : !minutos ? 'Hace un momento' :
+    minutos < 60 ? `Hace ${minutos} min` : minutos < 1440 ? `Hace ${Math.floor(minutos/60)} h` :
+    `Hace ${Math.floor(minutos/1440)} ${minutos < 2880 ? 'día' : 'días'}`;
+  $('ultimaReloj').title = $('ultima').title;
+  $('rutaDatos').textContent = D.carpeta || 'Ruta no disponible';
+  const respaldos = D.respaldos || [];
+  const fecha = respaldos[0]?.match(/^checador-(\d{4}-\d{2}-\d{2})\.json$/);
+  $('fechaRespaldo').textContent = fecha ? fechaLegible(fecha[1]) : 'Sin respaldos';
+  $('numeroRespaldos').textContent = respaldos.length;
+  pintarConexion();
 }
 const tiposChecada = {
   'Entrada':['green','entrada'], 'Salida a comer':['amber','comida'],
@@ -2513,6 +2679,16 @@ async function refrescarEstado() {
       consultarHoy();
       cargarMes();
     }
+    if (!esPantalla && !ocupado && datos.empleados.length > areasGuardadas.size) incorporarAltas(datos.empleados);
+    if (estado?.ultimo_error && estado.ultimo_error !== D.estado?.ultimo_error && !probando && !/checador\.json/i.test(estado.ultimo_error)) {
+      limpiarLectura();
+      errorReloj = estado.ultimo_error;
+      pintarComparacion();
+    } else if (estado?.ultima_sync && estado.ultima_sync !== D.estado?.ultima_sync && !estado.ultimo_error) {
+      errorReloj = '';
+    }
+    D.carpeta = datos.carpeta;
+    D.respaldos = datos.respaldos;
     D.estado = estado;
     D.total_checadas = total_checadas;
     $('sinConexion').hidden = true;
@@ -2537,19 +2713,42 @@ function puedeActualizarReporte() {
     $('pendiente').hidden && (!$('reporte').hidden || !$('estadisticas').hidden) &&
     !document.activeElement.matches('input');
 }
-function actualizarFiltro() {
-  areasGuardadas = new Map(D.empleados.map(e=>[e.id,areaDe(e)]));
-  opcionesArea('Reporte',D.empleados);
+// Una descarga automática puede dar de alta empleados mientras hay cambios sin guardar.
+// Añadirlos a las dos listas evita perderlos tanto al guardar como al descartar el borrador.
+function incorporarAltas(empleados) {
+  const nuevos = empleados.filter(e => !areasGuardadas.has(e.id));
+  if (!nuevos.length) return;
+  const original = JSON.parse(guardado);
+  const ids = new Set(D.empleados.map(e => e.id));
+  for (const e of nuevos) {
+    prepararEmpleado(e);
+    original.empleados.push(e);
+    if (!ids.has(e.id)) D.empleados.push(e);
+  }
+  guardado = JSON.stringify(original);
+  actualizarFiltro(original.empleados);
+  cambios();
+  pintarComparacion();
+  if (!$('empleados').hidden && !editando) pintarEmpleados();
+}
+function actualizarFiltro(empleados = D.empleados) {
+  areasGuardadas = new Map(empleados.map(e=>[e.id,areaDe(e)]));
+  opcionesArea('Reporte',empleados);
   const seleccionado = filtro.value;
   filtro.innerHTML = '<option value="">Todos los empleados</option>' +
-    D.empleados.map(e => `<option value="${esc(e.id)}">${esc(e.nombre)} · ID ${esc(e.id)}</option>`).join('');
-  if (D.empleados.some(e => e.id === seleccionado)) filtro.value = seleccionado;
+    empleados.map(e => `<option value="${esc(e.id)}">${esc(e.nombre)} · ID ${esc(e.id)}</option>`).join('');
+  if (empleados.some(e => e.id === seleccionado)) filtro.value = seleccionado;
 }
 $('config').oninput = ({target:t}) => {
   if (t.closest('#formClave') || t.id === 'sonido') return;
-  if (camposConexion.includes(t.id)) $('lectura').replaceChildren();
-  if (t.type === 'checkbox') D.config[t.id] = t.checked;
+  if (t.dataset.minutos) {
+    const campo = $(t.dataset.minutos);
+    campo.disabled = !t.checked;
+    if (t.checked && !campo.checkValidity()) campo.value = 15;
+    D.config[campo.id] = t.checked ? +campo.value : 0;
+  } else if (t.type === 'checkbox') D.config[t.id] = t.checked;
   else D.config[t.id] = t.type === 'number' ? (t.value === '' ? null : +t.value) : t.value.trim();
+  if (camposConexion.includes(t.id)) $('conexionPendiente').hidden = !cambioConexion();
   cambios();
 };
 $('tEmpleados').oninput = ({target:t}) => {
@@ -2667,7 +2866,10 @@ function validar() {
         ediciones.set(e,panel);
         abrir('empleados');
         editarEmpleado(e,'id');
-      } else abrir(t.closest('section').id);
+      } else {
+        if (t.closest('#conexion')) mostrarConexion(true);
+        abrir(t.closest('section').id);
+      }
       t.focus();
       t.reportValidity();
       return false;
@@ -2676,6 +2878,18 @@ function validar() {
   return true;
 }
 
+function prepararEmpleado(e) {
+  e.area ??= '';
+  e.ingreso ??= '';
+  e.sueldo_hora ??= 0;
+  if (!Array.isArray(e.horarios)) e.horarios = typeof e.horario === 'number' ? [e.horario] : [];
+  if (!Array.isArray(e.vacaciones)) e.vacaciones = [];
+  for (const v of e.vacaciones) {
+    v.tipo ||= 'Vacaciones';
+    v.nota ??= '';
+  }
+  delete e.horario;
+}
 async function cargar(datos) {
   progreso('Cargando datos…');
   try {
@@ -2688,18 +2902,7 @@ async function cargar(datos) {
     D.config.alerta_minutos ??= 0;
     sincronizarHora(D.ahora);
     D.config.iniciar_con_windows ??= true;
-    for (const e of D.empleados) {
-      e.area ??= '';
-      e.ingreso ??= '';
-      e.sueldo_hora ??= 0;
-      if (!Array.isArray(e.horarios)) e.horarios = typeof e.horario === 'number' ? [e.horario] : [];
-      if (!Array.isArray(e.vacaciones)) e.vacaciones = [];
-      for (const v of e.vacaciones) {
-        v.tipo ||= 'Vacaciones';
-        v.nota ??= '';
-      }
-      delete e.horario;
-    }
+    for (const e of D.empleados) prepararEmpleado(e);
     guardado = JSON.stringify(borrador());
     pintar();
     actualizarFiltro();
@@ -2716,9 +2919,12 @@ async function cargar(datos) {
 }
 async function guardar() {
   if (ocupado || consultando || !guardado || !validar()) return false;
+  const nuevaConexion = cambioConexion();
   progreso('Guardando cambios…');
   try {
     await api('/api/guardar', borrador());
+    revisionEstado++;
+    if (nuevaConexion) limpiarLectura();
     guardado = JSON.stringify(borrador());
     cambios();
     pintar();
@@ -2731,7 +2937,11 @@ async function guardar() {
   } finally { progreso(); }
 }
 $('guardar').onclick = async () => {
-  if (await guardar()) await verReporte();
+  const nuevaConexion = cambioConexion();
+  if (await guardar()) {
+    if (nuevaConexion && !$('config').hidden) probarConexion();
+    await verReporte();
+  }
 };
 
 async function sincronizar() {
@@ -2743,56 +2953,200 @@ async function sincronizar() {
   try {
     const r = await api('/api/sincronizar', {});
     if (!await cargar()) return;
+    if (!$('config').hidden && !infoReloj) probarConexion();
     aviso(`Descarga completa. Checadas nuevas: ${r.checadas_nuevas}. Empleados nuevos: ${r.empleados_nuevos}.`);
   } catch (e) {
-    aviso('No se pudieron descargar las checadas. Revisa la conexión con el reloj. ' + e.message, true);
+    limpiarLectura();
+    errorReloj = e.message;
+    pintarConexion();
+    pintarComparacion();
+    if ($('config').hidden) aviso('No se pudieron descargar las checadas. Revisa la conexión con el reloj. ' + e.message, true);
+    else $('falloReloj').scrollIntoView({block:'nearest'});
     await refrescarEstado();
   } finally { progreso(); }
   await verReporte();
 }
 for (const boton of sincronizadores) boton.onclick = sincronizar;
 
-async function horaChecador(ajustar) {
-  if (ocupado || consultando || !guardado) return;
-  const conexion = JSON.parse(guardado).config;
-  if (camposConexion.some(k => conexion[k] !== D.config[k])) {
-    if (!confirm('Cambiaste la conexión del checador. ¿Guardar todos los cambios antes de continuar?') || !await guardar()) return;
-    await verReporte();
-    if ($('config').hidden) return;
+function mostrarConexion(visible) {
+  $('conexion').hidden = !visible;
+  $('editarConexion').setAttribute('aria-expanded',visible);
+  $('editarConexion').querySelector('span').textContent = visible ? 'Ocultar conexión' : 'Editar conexión';
+}
+$('editarConexion').onclick = () => {
+  mostrarConexion($('conexion').hidden);
+  if (!$('conexion').hidden) $('ip').focus();
+};
+const cambioConexion = () => camposConexion.some(k => conexionGuardada[k] !== D.config[k]);
+async function confirmarConexion() {
+  if (!cambioConexion()) return true;
+  if (!confirm('Cambiaste la conexión del checador. ¿Guardar todos los cambios antes de continuar?') || !await guardar()) return false;
+  await verReporte();
+  return !$('config').hidden;
+}
+function limpiarLectura() {
+  // Invalidar respuestas tardías de la conexión o sesión anterior.
+  revisionReloj++;
+  probando = false;
+  infoReloj = null;
+  errorReloj = '';
+  diferenciaMs = null;
+  $('lectura').textContent = '';
+}
+function explicarError(mensaje) {
+  if (/checador\.json/i.test(mensaje)) return mensaje;
+  if (/contraseña/i.test(mensaje)) return 'El reloj rechazó la contraseña de comunicación. Revísala en «Editar conexión».';
+  if (/IP inválida/i.test(mensaje)) return 'La dirección IP no es válida. Corrígela en «Editar conexión».';
+  if (/no se pudo leer la respuesta/i.test(mensaje)) return mensaje;
+  const motivo = /rechaz|refused|10061/i.test(mensaje) ? 'El reloj rechazó la conexión. Revisa el puerto.' :
+    /inválida|inesperada|paquete/i.test(mensaje) ? 'El reloj envió una respuesta que no se pudo leer.' :
+    'El reloj no respondió.';
+  return motivo + ' Comprueba que esté encendido, revisa el cable de red y confirma la IP en «Editar conexión».';
+}
+function pintarConexion() {
+  const {tiempo_real:vivo, ultimo_error, ultima_sync} = D.estado || {};
+  const disponible = infoReloj || diferenciaMs !== null || (ultima_sync && !ultimo_error);
+  const color = probando ? 'violet' : errorReloj ? 'rose' : vivo ? 'green' : disponible ? 'amber' : 'gray';
+  const texto = probando ? 'Probando conexión…' : errorReloj ? 'Sin conexión' : vivo ? 'Conectado en tiempo real' :
+    disponible ? 'Conectado, sin tiempo real' : 'Sin comprobar';
+  $('senalReloj').className = 'tile ' + color;
+  if ($('estadoConexion').textContent !== texto) {
+    $('senalReloj').innerHTML = probando ? '<i class="spinner"></i>' : icono('huella');
+    $('estadoConexion').className = color;
+    $('estadoConexion').textContent = texto;
   }
+  const motivo = errorReloj || ultimo_error;
+  const aviso = errorReloj ? explicarError(errorReloj) : ultimo_error ? 'Última descarga fallida. ' + explicarError(ultimo_error) : '';
+  $('falloReloj').hidden = probando || !motivo;
+  if ($('falloReloj').textContent !== aviso) $('falloReloj').textContent = aviso;
+  $('falloReloj').title = motivo || '';
+  $('respuestaReloj').textContent = infoReloj ? infoReloj.ms + ' ms' : '—';
+  $('cantidadReloj').textContent = infoReloj ? infoReloj.usuarios.length.toLocaleString('es-MX') : '—';
+  pintarHoras(relojPC());
+}
+function pintarComparacion() {
+  const resumen = $('resumenComparacion'), lista = $('diferencias');
+  lista.hidden = true;
+  lista.replaceChildren();
+  resumen.className = '';
+  if (!infoReloj) {
+    resumen.textContent = probando ? 'Consultando registros…' : 'Prueba la conexión para comparar los registros.';
+    return;
+  }
+  const porId = usuarios => new Map(usuarios.filter(u => String(u.id).trim()).map(u => [String(u.id).trim(),u.nombre]));
+  const reloj = porId(infoReloj.usuarios), programa = porId(D.empleados);
+  function grupo(origen, destino, titulo, ayuda) {
+    const faltan = [...origen].filter(([id]) => !destino.has(id));
+    if (faltan.length) {
+      const enlaces = faltan.map(([id,nombre]) =>
+        `<button data-empleado="${esc(id)}" title="Ver ID ${esc(id)} en Empleados">${esc(nombre ? nombre + ' · ' : '')}ID ${esc(id)} ↗</button>`);
+      lista.insertAdjacentHTML('beforeend',`<div><strong>${titulo} (${faltan.length})</strong><p>${ayuda}</p>
+        <div class="row">${enlaces.join('')}</div></div>`);
+    }
+    return faltan.length;
+  }
+  const cantidad = grupo(reloj,programa,'Solo en el reloj','Se agregarán al programa al descargar las checadas.') +
+    grupo(programa,reloj,'Solo en el programa','No podrán checar hasta que se registren en el reloj.');
+  lista.hidden = !cantidad;
+  resumen.className = 'badge ' + (cantidad ? 'amber' : 'green');
+  resumen.textContent = cantidad ? cantidad + (cantidad === 1 ? ' diferencia' : ' diferencias') : 'Todos los registros coinciden';
+}
+$('diferencias').onclick = evento => {
+  const boton = evento.target.closest('[data-empleado]');
+  if (!boton) return;
+  const buscador = $('buscarEmpleados');
+  limpiarFiltros('Empleados');
+  buscador.value = buscador.dataset.idExacto = boton.dataset.empleado;
+  editando = null;
+  abrir('empleados');
+  $('tEmpleados').parentElement.scrollTop = 0;
+  buscador.focus();
+  $('tituloEmpleados').scrollIntoView({block:'nearest'});
+};
+function medirHora(hora) {
+  const reloj = new Date(hora.replace(' ','T'));
+  if (horaLocal(reloj) !== hora) throw new Error('El reloj devolvió una fecha u hora inválida.');
+  diferenciaMs = reloj.getTime() - Math.floor(relojPC().getTime()/1000)*1000;
+}
+function pintarHoras(pc) {
+  const reloj = diferenciaMs === null ? null : new Date(pc.getTime() + diferenciaMs);
+  const formato = reloj && iso(reloj) !== iso(pc) ? 0 : 11;
+  $('horaPC').textContent = horaLocal(pc).slice(formato);
+  $('horaEquipo').textContent = reloj ? horaLocal(reloj).slice(formato) : '—';
+  const fuera = Math.abs(diferenciaMs) > 60000;
+  $('ajustarHora').hidden = !fuera;
+  const etiqueta = $('diferenciaHora');
+  etiqueta.hidden = !reloj;
+  if (reloj) {
+    etiqueta.className = 'badge ' + (fuera ? 'amber' : 'green');
+    etiqueta.textContent = fuera ? (diferenciaMs > 0 ? 'Adelantado ' : 'Atrasado ') +
+      Math.round(Math.abs(diferenciaMs)/60000) + ' min' : 'En hora';
+  }
+}
+async function probarConexion() {
+  if (probando || !guardado) return;
+  limpiarLectura();
+  const revision = revisionReloj;
+  probando = true;
+  pintarConexion();
+  pintarComparacion();
+  controles();
+  try {
+    const info = await api('/api/info_reloj');
+    if (revision !== revisionReloj) return;
+    medirHora(info.hora);
+    infoReloj = info;
+  } catch (e) {
+    if (revision !== revisionReloj) return;
+    errorReloj = e.message;
+  } finally {
+    if (revision === revisionReloj) {
+      probando = false;
+      pintarConexion();
+      pintarComparacion();
+      controles();
+    }
+  }
+}
+$('probarConexion').onclick = async () => {
+  if (await confirmarConexion()) probarConexion();
+};
+$('abrirCarpeta').onclick = async () => {
+  $('abrirCarpeta').disabled = true;
+  try { await api('/api/abrir_carpeta', {}); }
+  catch (e) { aviso('No se pudo abrir la carpeta. ' + e.message,true); }
+  finally { $('abrirCarpeta').disabled = false; }
+};
+async function horaChecador(ajustar) {
+  if (ocupado || consultando || probando || !guardado || !await confirmarConexion()) return;
   if (ajustar && !confirm(`¿Poner la fecha y hora de esta computadora en el checador (${D.config.ip})?`)) return;
   const lectura = $('lectura');
   ocupado = true;
   controles();
-  lectura.classList.remove('rose');
+  lectura.className = 'violet';
   lectura.textContent = ajustar ? 'Ajustando la hora…' : 'Consultando la hora del checador…';
-  lectura.scrollIntoView({block:'nearest'});
   try {
     if (ajustar) {
-      const hora = horaLocal(new Date());
+      const hora = horaLocal(relojPC());
       await api('/api/ajustar_hora', {hora});
+      diferenciaMs = 0;
       lectura.textContent = `Hora ajustada a ${hora}. Puedes consultarla de nuevo para verificarla.`;
     } else {
       const {hora} = await api('/api/hora_reloj');
-      const ahora = new Date();
-      const reloj = new Date(hora.replace(' ', 'T'));
-      if (horaLocal(reloj) !== hora) throw new Error('El reloj devolvió una fecha u hora inválida.');
-      const segundos = reloj.getTime() / 1000 - Math.floor(ahora.getTime() / 1000);
-      const diferencia = Math.sign(segundos) * Math.round(Math.abs(segundos) / 60);
-      const sentido = diferencia > 0 ? ' adelantado' : diferencia < 0 ? ' atrasado' : '';
-      lectura.innerHTML = `<div class="bar programa"><div>Checador<strong>${esc(hora)}</strong></div>
-        <div>Computadora<strong>${esc(horaLocal(ahora))}</strong></div>
-        <div>Diferencia<strong>${Math.abs(diferencia)} min${sentido}</strong></div></div>`;
+      medirHora(hora);
+      lectura.textContent = 'Hora del checador consultada. ' + hora;
     }
+    lectura.className = 'green';
+    errorReloj = '';
+    pintarConexion();
   } catch (e) {
-    lectura.classList.add('rose');
+    lectura.className = 'rose';
     lectura.textContent = `No se pudo ${ajustar ? 'ajustar' : 'consultar'} la hora. ${e.message}`;
   } finally {
     ocupado = false;
     controles();
     if (!$('config').hidden && document.activeElement === document.body) {
-      $(ajustar ? 'ajustarHora' : 'consultarHora').focus({preventScroll:true});
-      lectura.scrollIntoView({block:'nearest'});
+      $(ajustar && !$('ajustarHora').hidden ? 'ajustarHora' : 'consultarHora').focus({preventScroll:true});
     }
   }
 }
@@ -3373,7 +3727,10 @@ if (esPantalla) setInterval(() => {
   lista.scrollTop = final ? 0 : lista.scrollTop + Math.max(1,lista.clientHeight * .8);
 }, 8000);
 async function iniciar() {
-  if (await cargar()) verReporte();
+  if (await cargar()) {
+    if (!$('config').hidden) probarConexion();
+    verReporte();
+  }
   else if (esPantalla && $('acceso').hidden) {
     $('estadoTele').textContent = 'Sin conexión · Reintentando…';
     setTimeout(iniciar,10000);

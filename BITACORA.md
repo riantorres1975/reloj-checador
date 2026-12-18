@@ -201,3 +201,21 @@
   - Datos respaldados en `respaldo_antes_v16_2026-12-18.json`.
   - Se conservan los 5 empleados, los 6 horarios y las 3 checadas, en tiempo real.
 - **Limitación:** no hay turnos que crucen la medianoche; el cálculo tampoco los soporta.
+
+### Versión 1.7.0: pestaña Checador rediseñada (pedido por el usuario)
+- **Claude (backend, 9 pruebas pasan):**
+  - `GET /api/info_reloj`, solo lectura: tiempo de conexión, hora del reloj y usuarios registrados en él.
+  - `POST /api/abrir_carpeta`: abre la carpeta de datos.
+  - `/api/datos` trae `carpeta` y la lista de `respaldos`.
+- **Codex (terminado):**
+  - **Estado del reloj:** tarjeta en verde, ámbar o rojo con qué revisar si falla; IP; tiempo de respuesta; hora del reloj contra la de la PC, con ajuste; última descarga; checadas; y empleados en el reloj.
+  - **Comparación** de los empleados del reloj con los del programa, con enlace a cada uno.
+  - **Secciones compactas** con interruptores: conexión plegable, automático, seguridad, datos y respaldos, y "acerca de".
+- **Claude, prueba con el reloj real (solo lectura):** responde en 183 ms y su hora coincide con la PC. Detectó correctamente que el ID 5 está en el programa y no en el reloj.
+- **Error encontrado y corregido (Claude):** la descarga fallaba con "Formato de checadas desconocido (66 bytes)".
+  - Causa: tras borrar las checadas, el CLK-960 manda los registros de 22 bytes sin el bloque de huella "SS21".
+  - Corrección: ahora se reconocen las dos formas, y el conteo del reloj decide el tamaño, para no confundirlos con registros de 8 o 16 bytes.
+  - Prueba nueva en `checadas_clk960`. Verificado contra el reloj real: descarga sin error.
+- **Mejora (Claude):** al conectarse o reconectarse, el tiempo real primero descarga lo que se checó mientras no había red. Esto también ocurre cada 5 minutos sin eventos, aunque la descarga automática esté apagada. Si la descarga falla, el tiempo real sigue funcionando.
+  - Antes, con la descarga automática en 0 (como está instalada), las checadas hechas durante un corte de red no llegaban hasta descargarlas a mano.
+- Instalado; los datos se respaldaron en `respaldo_antes_v17_2026-12-18.json`. Las capturas del README se tomaron con datos inventados.
