@@ -319,3 +319,12 @@
   - Se conservan los 5 empleados, las checadas y la contraseña (hash).
   - Conexión al reloj establecida. El servidor sigue solo en 127.0.0.1, porque el acceso por red está apagado.
 - **Pendiente por decisión del usuario:** día festivo trabajado (pago triple), prima dominical y prima vacacional.
+
+### Versión 1.8.1: inicio de registros (pedido: "borra todas las faltas antes del 18 para empezar desde hoy")
+- Las faltas no se guardan; se calculan para los días con horario sin checadas. Antes del 18 no hay checadas, porque se borraron el 17 para empezar de cero.
+- **Claude:** `config.inicio` ("YYYY-MM-DD"). Antes de esa fecha no se generan filas para nadie: ni faltas, ni calendario, ni estadísticas. No se usó la fecha de ingreso porque esa cuenta para las vacaciones por ley. Prueba agregada en `baja_e_historial`; 11 pruebas pasan.
+- **Datos del usuario:**
+  - Respaldo en `respaldo_antes_inicio_2026-12-18.json`.
+  - Inicio de registros 2026-12-18, anotado en el historial. Instalada la 1.8.1, conectada al reloj.
+- **Verificado con una copia de los datos** (se borró al terminar): el reporte del 1 al 18 de diciembre tiene 0 faltas y solo filas del 18.
+- Por ahora la fecha se cambia solo editando el archivo de datos. Falta un campo en la pantalla, que corresponde a Codex.

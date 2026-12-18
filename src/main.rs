@@ -34,6 +34,9 @@ struct Config {
     /// Abrir el programa desde otros equipos de la red (celular). Requiere contraseña; cambia al reiniciar.
     #[serde(default)]
     acceso_red: bool,
+    /// Inicio de registros "YYYY-MM-DD": antes de esta fecha no se calcula nada (ni faltas) para nadie.
+    #[serde(default)]
+    inicio: String,
 }
 
 fn cincuenta_mil() -> u64 {
@@ -49,7 +52,7 @@ fn si() -> bool {
 
 impl Default for Config {
     fn default() -> Self {
-        Config { ip: "192.168.68.101".into(), puerto: 4370, password: 0, auto_minutos: 15, iniciar_con_windows: true, alerta_minutos: 15, capacidad_reloj: 50_000, acceso_red: false }
+        Config { ip: "192.168.68.101".into(), puerto: 4370, password: 0, auto_minutos: 15, iniciar_con_windows: true, alerta_minutos: 15, capacidad_reloj: 50_000, acceso_red: false, inicio: String::new() }
     }
 }
 
@@ -375,7 +378,7 @@ fn campos_cambiados(antes: &impl Serialize, despues: &impl Serialize) -> Vec<Str
         "area" => "área", "vacaciones" => "ausencias", "ingreso" => "fecha de ingreso", "sueldo_hora" => "sueldo por hora",
         "comida_salida" => "salida a comer", "comida_entrada" => "regreso de comida", "dias" => "días",
         "auto_minutos" => "descarga automática", "alerta_minutos" => "aviso de no llegada", "iniciar_con_windows" => "iniciar con Windows",
-        "password" => "contraseña de comunicación", "capacidad_reloj" => "capacidad del reloj", "acceso_red" => "acceso desde la red",
+        "password" => "contraseña de comunicación", "capacidad_reloj" => "capacidad del reloj", "acceso_red" => "acceso desde la red", "inicio" => "inicio de registros",
         otro => otro,
     }.to_string();
     a.as_object().map_or(vec![], |o| o.iter().filter(|(k, v)| b.get(k.as_str()) != Some(*v)).map(|(k, _)| nombre(k)).collect())
@@ -679,7 +682,10 @@ fn checadas_del_dia(db: &Db, id: &str, d: NaiveDate) -> Vec<(NaiveDateTime, bool
 
 fn dia(db: &Db, e: &Empleado, d: NaiveDate, hoy: NaiveDate) -> Option<Fila> {
     // Dado de baja: sin filas después de su último día (las de antes se conservan).
-    if NaiveDate::parse_from_str(&e.baja, "%Y-%m-%d").is_ok_and(|b| d > b) {
+    // Antes del inicio de registros: nada (los días previos al arranque no cuentan como falta).
+    if NaiveDate::parse_from_str(&e.baja, "%Y-%m-%d").is_ok_and(|b| d > b)
+        || NaiveDate::parse_from_str(&db.config.inicio, "%Y-%m-%d").is_ok_and(|i| d < i)
+    {
         return None;
     }
     let p = checadas_del_dia(db, &e.id, d);
@@ -1038,6 +1044,9 @@ fn manejar(compartido: &Compartido, metodo: &Method, url: &str, cuerpo: &str) ->
             if i.config.auto_minutos > 1440 || i.config.alerta_minutos > 1440 {
                 return Err("Los minutos deben ser de 0 a 1440".into());
             }
+            if !i.config.inicio.is_empty() && NaiveDate::parse_from_str(&i.config.inicio, "%Y-%m-%d").is_err() {
+                return Err("Fecha de inicio de registros inválida".into());
+            }
             if !(100..=1_000_000).contains(&i.config.capacidad_reloj) {
                 return Err("La capacidad del reloj debe ser de 100 a 1,000,000 checadas".into());
             }
@@ -1392,6 +1401,11 @@ mod tests {
         assert_eq!(filas.iter().filter(|f| f.empleado == "1").count(), 3);
         let h: Vec<&str> = db.historial.iter().map(|c| c.detalle.as_str()).collect();
         assert_eq!(h, ["Ana (ID 1): cambió área", "Baja: Beto (ID 2) desde 2026-12-14", "Empleado agregado: Caro (ID 3)", "Horario Oficina: cambió tolerancia"]);
+        // Inicio de registros el martes 15: el lunes 14 ya no existe para nadie (ni como falta).
+        db.config.inicio = "2026-12-15".into();
+        let filas = reporte(&db, d("2026-12-14"), d("2026-12-16"), d("2026-12-17"));
+        assert!(filas.iter().all(|f| f.fecha != "2026-12-14") && filas.iter().any(|f| f.fecha == "2026-12-15"));
+        db.config.inicio.clear();
         // Sin cambios no se registra nada.
         let n = db.historial.len();
         let igual = (db.config.clone(), db.horarios.clone(), db.empleados.clone(), db.festivos.clone());
